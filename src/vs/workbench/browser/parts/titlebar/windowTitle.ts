@@ -40,6 +40,7 @@ import { IDecorationsService } from '../../../services/decorations/common/decora
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
 import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/common/folderLocations.js';
 import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
+import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { getFocusedSessionChatSource, IFocusedSessionHostService } from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionWorkspaceTitle } from '../../../services/sessions/browser/sessionWorkspaceTitle.js';
 import { getSessionWorkspaceDisplayInfo } from '../../../services/sessions/common/sessionWorkspaceDisplay.js';
@@ -185,8 +186,7 @@ export class WindowTitle extends Disposable {
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IWorkspaceFolderLocationService private readonly folderLocationService: IWorkspaceFolderLocationService,
 		@IAgentsModeService agentsModeService: IAgentsModeService,
-		@IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService,
-		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService,
+		@IInstantiationService instantiationService: IInstantiationService,
 		@IThemeService themeService: IThemeService
 	) {
 		super();
@@ -200,6 +200,7 @@ export class WindowTitle extends Disposable {
 				return undefined;
 			}
 			const windowWorkspace = agentsModeService.getWindowWorkspace();
+			const sessionWorkspacesService = instantiationService.invokeFunction(accessor => accessor.get(ISessionWorkspacesService));
 			if (isWorkspaceIdentifier(windowWorkspace)) {
 				sessionWorkspacesService.workspaces.read(reader);
 				const workspace = sessionWorkspacesService.getWorkspace(windowWorkspace.configPath);
@@ -216,7 +217,7 @@ export class WindowTitle extends Disposable {
 			if (!isEmptyWorkspaceIdentifier(windowWorkspace)) {
 				return undefined;
 			}
-			const source = getFocusedSessionChatSource(focusedSessionHostService);
+			const source = instantiationService.invokeFunction(accessor => getFocusedSessionChatSource(accessor.get(IFocusedSessionHostService)));
 			const info = getSessionWorkspaceDisplayInfo(source.session.read(reader), source.chat.read(reader), reader, sessionWorkspacesService);
 			return info && { label: info.label, icon: info.icon, branch: info.branch };
 		});

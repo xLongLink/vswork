@@ -5,7 +5,7 @@
 
 import { VSBuffer } from '../../../base/common/buffer.js';
 import { Event } from '../../../base/common/event.js';
-import { URI, UriComponents } from '../../../base/common/uri.js';
+import { URI } from '../../../base/common/uri.js';
 import {
 	MessageBoxOptions,
 	MessageBoxReturnValue,
@@ -16,17 +16,12 @@ import {
 	SaveDialogReturnValue
 } from '../../../base/parts/sandbox/common/electronTypes.js';
 import { ISerializableCommandAction } from '../../action/common/action.js';
-import { AgentHostEditorUpdate, IAgentHostEditorState, IAgentsWindowInvitation } from '../../chat/common/agentsWindowInvitation.js';
 import { INativeOpenDialogOptions } from '../../dialogs/common/dialogs.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { IV8Profile } from '../../profiling/common/profiling.js';
 import { AuthInfo, Credentials } from '../../request/common/request.js';
 import { IPartsSplash } from '../../theme/common/themeService.js';
 import {
-	AgentsWindowOpenSource,
-	IAgentsLauncherOptions,
-	IAgentsWindowDraft,
-	IAgentsWindowWorkspace,
 	IColorScheme,
 	IOpenedAuxiliaryWindow,
 	IOpenedMainWindow,
@@ -113,23 +108,6 @@ export interface INativeZipProgress {
 
 export interface INativeZipResult {
 	readonly skippedFiles: readonly { readonly path: string; readonly error: string }[];
-}
-
-export interface IOpenAgentsWindowOptions {
-	readonly folderUri?: UriComponents;
-	/** Use the invoking editor's folder only for a fresh composer, without replacing an existing session or user choice. */
-	readonly folderUriIsDefault?: boolean;
-	/** Reveal a session or the new-session composer; otherwise preserve the view of an already-open window. */
-	readonly reveal?: UriComponents | 'new';
-	/** The remote authority of the editor window whose own agent host, on that remote machine, owns the revealed session. */
-	readonly revealRemoteAuthority?: string;
-	/** Session to spotlight after a contextual invitation, even when it is not opened. */
-	readonly onboardingSessionResource?: UriComponents;
-	readonly source?: AgentsWindowOpenSource;
-	/** Copy a draft only when explicitly revealing the new-session composer. */
-	readonly draft?: IAgentsWindowDraft;
-	/** The multi-root workspace of the invoking editor window, to select it instead of {@link folderUri} where workspaces are enabled. */
-	readonly workspace?: IAgentsWindowWorkspace;
 }
 
 export interface ICPUProperties {
@@ -322,7 +300,6 @@ export interface ICommonNativeHostService {
 
 	readonly onDidChangeDisplay: Event<void>;
 	readonly onDidChangeGPUCompositing: Event<boolean>;
-	readonly onDidChangeAgentHostEditorState: Event<IAgentHostEditorState>;
 
 	readonly onDidSuspendOS: Event<void>;
 	readonly onDidResumeOS: Event<unknown>;
@@ -350,20 +327,6 @@ export interface ICommonNativeHostService {
 
 	openWindow(options?: IOpenEmptyWindowOptions): Promise<void>;
 	openWindow(toOpen: IWindowOpenable[], options?: IOpenWindowOptions): Promise<void>;
-
-	openAgentsWindow(options?: IOpenAgentsWindowOptions): Promise<void>;
-
-	/**
-	 * Asks the Agents window to show the Agents Launcher, opening the Agents window first when none is open. An open Agents
-	 * window is not brought to the front: the Agents Launcher shows and focuses its own window.
-	 */
-	showAgentsLauncher(options?: IAgentsLauncherOptions): Promise<void>;
-
-	getAgentHostEditorState(legacyEditorSessionCount: number): Promise<IAgentHostEditorState>;
-	updateAgentHostEditorState(update: AgentHostEditorUpdate): Promise<void>;
-	claimAgentsWindowInvitation(resource: UriComponents, developerMode: boolean): Promise<IAgentsWindowInvitation | undefined>;
-	markAgentsWindowInvitationShown(id: string): Promise<void>;
-	releaseAgentsWindowInvitation(id: string): Promise<void>;
 
 	/**
 	 * Registers this window's set of system-wide (OS global) keybindings with the main process,

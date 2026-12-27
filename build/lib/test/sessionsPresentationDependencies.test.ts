@@ -310,7 +310,7 @@ suite('Sessions presentation entry isolation', () => {
 
 	test('mobile registers every service its code injects that the web Agents window registers', () => {
 		const mobile = collectServiceUsage(collectSourceDependencies('src/vs/sessions/agents.web.mobile.main.internal.ts'));
-		const web = collectServiceUsage(collectSourceDependencies('src/vs/sessions/sessions.web.main.internal.ts'));
+		const web = collectServiceUsage(collectSourceDependencies('src/vs/sessions/sessions.web.main.ts'));
 		const missing = [...mobile.injected]
 			.filter(([service]) => !mobile.isRegistered(service) && web.isRegistered(service))
 			.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
@@ -325,14 +325,13 @@ suite('Sessions presentation entry isolation', () => {
 	});
 
 	for (const entry of [
-		'src/vs/sessions/sessions.web.main.internal.ts',
-		'src/vs/sessions/sessions.desktop.main.ts',
 		'src/vs/workbench/workbench.web.main.internal.ts',
 		'src/vs/workbench/workbench.desktop.main.ts',
 	]) {
-		test(`${entry} excludes dedicated mobile UI, CSS and defaults`, () => {
+		test(`${entry} excludes the Agents window and editor session UI`, () => {
 			const dependencies = collectSourceDependencies(entry);
-			const unexpected = [...dependencies].filter(isMobileEntryFile);
+			const unexpected = [...dependencies].filter(file => file.startsWith('src/vs/sessions/') ||
+				file.includes('/contrib/sessions/browser/agentsView/') || file.endsWith('/chat.shared.contribution.ts'));
 			assert.deepStrictEqual(unexpected, []);
 		});
 	}
@@ -344,21 +343,10 @@ suite('Sessions presentation entry isolation', () => {
 		});
 	}
 
-	test('background assets stay in regular workbenches and out of the mobile package', async () => {
-		const backgrounds = ['koi-dark-static.webp', 'koi-dark.webp', 'koi-light-static.webp', 'koi-light.webp']
-			.map(file => `vs/sessions/services/chatBackground/browser/media/${file}`);
-		const resources = await Promise.all((['web', 'desktop', 'server-web', 'mobile'] as const).map(target =>
-			getResourcePaths(path.join(repositoryRoot, 'src'), target)));
-		assert.deepStrictEqual(resources.map(files => files.filter(file => backgrounds.includes(file))), [
-			backgrounds, backgrounds, backgrounds, [],
-		]);
-	});
-
 	test('entries that load the Settings editor also register the Agents mode service it injects', () => {
 		const settingsEditor = 'src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts';
 		const agentsModeRegistration = 'src/vs/workbench/services/agentsMode/browser/browserAgentsModeService.ts';
 		const entries = [
-			'src/vs/sessions/sessions.desktop.main.ts',
 			'src/vs/sessions/sessions.web.main.ts',
 			'src/vs/sessions/agents.web.mobile.main.ts',
 			'src/vs/workbench/workbench.desktop.main.ts',
@@ -369,7 +357,7 @@ suite('Sessions presentation entry isolation', () => {
 			return dependencies.has(settingsEditor) && !dependencies.has(agentsModeRegistration);
 		});
 		assert.deepStrictEqual(missing, []);
-		assert.ok(collectSourceDependencies('src/vs/sessions/sessions.desktop.main.ts').has(settingsEditor), 'the Agents window loads the Settings editor');
+		assert.ok(collectSourceDependencies('src/vs/workbench/workbench.desktop.main.ts').has(settingsEditor));
 	});
 
 	test('the desktop editor only loads the inactive Agents mode service', () => {

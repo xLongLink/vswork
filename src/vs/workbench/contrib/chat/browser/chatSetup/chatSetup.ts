@@ -16,7 +16,6 @@ import { EnablementState } from '../../../../services/extensionManagement/common
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 
 const defaultChat = {
-	chatExtensionId: product.defaultChatAgent?.chatExtensionId ?? '',
 	chatRefreshTokenCommand: product.defaultChatAgent?.chatRefreshTokenCommand ?? '',
 	providerExtensionId: product.defaultChatAgent?.providerExtensionId ?? ''
 };
@@ -152,8 +151,11 @@ export function refreshTokens(commandService: ICommandService): void {
  * @param quality The product quality (`stable`, `insider`, or `undefined` for OSS).
  * @returns The upgrade URL with a `return_to` query parameter appended.
  */
-export function buildUpgradeUrlWithRedirect(baseUpgradeUrl: string, urlProtocol: string, quality: string | undefined): string {
-	const vscodeUri = `${urlProtocol}://${defaultChat.chatExtensionId}/upgrade-success`;
+export function buildUpgradeUrlWithRedirect(baseUpgradeUrl: string, urlProtocol: string, quality: string | undefined, chatExtensionId: string): string {
+	if (!chatExtensionId) {
+		return baseUpgradeUrl;
+	}
+	const vscodeUri = `${urlProtocol}://${chatExtensionId}/upgrade-success`;
 	const redirectHost = quality === 'stable' ? 'vscode.dev' : 'insiders.vscode.dev';
 	const returnTo = `https://${redirectHost}/redirect?url=${encodeURIComponent(vscodeUri)}`;
 

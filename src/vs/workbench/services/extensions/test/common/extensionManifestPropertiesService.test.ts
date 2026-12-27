@@ -7,11 +7,7 @@ import assert from 'assert';
 import { isWeb } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import {
-	ConfigurationScope,
-	Extensions as ConfigurationExtensions,
-	IConfigurationRegistry
-} from '../../../../../platform/configuration/common/configurationRegistry.js';
+import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import {
 	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
@@ -306,28 +302,13 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 		});
 	}
 
-	test('registers sessions window support configuration without editor window contributions', () => {
+	test('keeps Agents Window support out of editor settings', () => {
 		testObject = createTestObject();
 		const property = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
 			EXTENSIONS_SUPPORT_AGENTS_WINDOW
 		];
 
-		assert.deepStrictEqual(
-			{
-				type: property?.type,
-				scope: property?.scope,
-				default: property?.default,
-				additionalProperties: property?.additionalProperties,
-				valueTypes: Object.values(property?.patternProperties ?? {}).map(value => value.type)
-			},
-			{
-				type: 'object',
-				scope: ConfigurationScope.APPLICATION,
-				default: {},
-				additionalProperties: false,
-				valueTypes: ['boolean']
-			}
-		);
+		assert.strictEqual(property, undefined);
 	});
 
 	test('supports product allow-listed extensions regardless of declarations when not configured', () => {

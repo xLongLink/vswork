@@ -58,6 +58,7 @@ import {
 	IAccountPolicyGateService
 } from '../../../../../../services/policies/common/accountPolicyService.js';
 import { TestProductService } from '../../../../../../test/common/workbenchTestServices.js';
+import { testChatAgent } from '../../../../../../test/common/testChatAgent.js';
 import { ChatInputPart, IChatModeChangeEvent } from '../../../../browser/widget/input/chatInputPart.js';
 import { ChatMode, CustomChatMode, IChatMode, IChatModes } from '../../../../common/chatModes.js';
 import { ChatConfiguration, ChatModeKind } from '../../../../common/constants.js';
@@ -470,7 +471,7 @@ suite('ChatInputPart mode validation', () => {
 		instantiationService.stub(IExtensionService, {});
 		instantiationService.stub(ILogService, logService);
 		instantiationService.stub(IWorkbenchEnvironmentService, { remoteAuthority: isWeb ? 'test-remote' : undefined, isSessionsWindow: false });
-		instantiationService.stub(IProductService, TestProductService);
+		instantiationService.stub(IProductService, { ...TestProductService, defaultChatAgent: testChatAgent });
 		instantiationService.stub(IContextKeyService, store.add(new MockContextKeyService()));
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IHostService, { hasFocus: true, onDidChangeFocus: Event.None });

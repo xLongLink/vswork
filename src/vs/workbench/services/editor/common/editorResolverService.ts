@@ -99,25 +99,6 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationE
 const editorAssociationsConfigurationNode: IConfigurationNode = {
 	...workbenchConfigurationNodeBase,
 	properties: {
-		[markdownDefaultEditorAgentsWindowSettingId]: {
-			type: 'string',
-			enum: ['auto', 'on', 'off'],
-			enumDescriptions: [
-				localize(
-					'editor.markdownDefaultEditorInAgentsWindow.auto',
-					'Use the Markdown editor unless screen-reader mode is enabled, in which case use the text editor.'
-				),
-				localize('editor.markdownDefaultEditorInAgentsWindow.on', 'Always use the Markdown editor.'),
-				localize('editor.markdownDefaultEditorInAgentsWindow.off', 'Use Markdown Preview.')
-			],
-			default: 'auto',
-			tags: ['experimental', 'accessibility'],
-			experiment: { mode: 'startup' },
-			markdownDescription: localize(
-				'editor.markdownDefaultEditorInAgentsWindow',
-				'Controls the default editor for Markdown files and diffs in the Agents window. Explicit `#workbench.editorAssociations#` and `#workbench.diffEditorAssociations#` take precedence.'
-			)
-		},
 		[editorsAssociationsSettingId]: {
 			type: 'object',
 			markdownDescription: localize(

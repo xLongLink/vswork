@@ -64,7 +64,7 @@ import {
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
 import { ILayoutSettings } from '../../../../services/configuration/common/configuration.js';
-import { terminalContribConfiguration } from '../../../terminal/terminalContribExports.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminal/terminalContribExports.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
@@ -151,11 +151,10 @@ suite('SettingsTargetsWidget Agents mode', () => {
 suite('SettingsEditor2', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-	assert.ok(terminalContribConfiguration);
 	const configurationNode: IConfigurationNode = {
 		id: 'managedEditorPresentationTest',
 		properties: {
-			...Object.fromEntries(Object.entries(terminalContribConfiguration).filter(([, property]) => property.managedSettingsPresentation)),
+			...Object.fromEntries(Object.entries(terminalChatAgentToolsConfiguration).filter(([, property]) => property.managedSettingsPresentation)),
 			'test.managedGeneric': {
 				type: 'boolean',
 				managedSettingsPresentation: read => (read('test.genericPolicy') === false ? false : undefined)

@@ -31,6 +31,9 @@ async function main() {
 	}
 
 	const HOST = args.host ?? 'localhost';
+	if (!args.mobile && !args.mock) {
+		throw new Error('Use --mobile for the phone build or --mock for the session test fixture.');
+	}
 	const PORT = parseInt(args.port ?? '8081', 10);
 
 	const server = http.createServer((req, res) => {
@@ -112,7 +115,7 @@ function getSessionsHTML(host: string, port: number, cssModules: string[], useMo
 	// workbench. The mock variant swaps in the same mock services as desktop.
 	const entryModule = useMobile
 		? (useMock ? 'test/agents.web.mobile.test.internal' : 'agents.web.mobile.main.internal')
-		: (useMock ? 'test/sessions.web.test.internal' : 'sessions.web.main.internal');
+		: 'test/sessions.web.test.internal';
 
 	// Expose safe-area insets without disabling browser zoom.
 	const viewportMeta = useMobile
