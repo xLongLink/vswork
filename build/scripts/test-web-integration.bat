@@ -10,7 +10,7 @@ set "TEMP=%TMP%"
 IF "%~1" == "" (
 	set AUTHORITY=vscode-remote://test+test/
 	:: backward to forward slashed
-	set EXT_PATH=%CD:\=/%/extensions
+	set EXT_PATH=%CD:\=/%/src/extensions
 
 	:: Download nodejs executable for remote
 	call bun run task node

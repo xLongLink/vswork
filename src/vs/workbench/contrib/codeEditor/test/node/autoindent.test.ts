@@ -198,7 +198,7 @@ suite('Auto-Indentation - Ruby', () => {
 		const languageId = 'ruby-test';
 		disposables.add(instantiationService.get(ILanguageService).registerLanguage({ id: languageId }));
 
-		const configPath = join(FileAccess.asFileUri('').fsPath, '..', 'extensions', 'ruby', 'language-configuration.json');
+		const configPath = join(FileAccess.asFileUri('').fsPath, '..', 'src', 'extensions', 'ruby', 'language-configuration.json');
 		const config: ILanguageConfiguration = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 		const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 		disposables.add(languageConfigurationService.register(languageId, LanguageConfigurationFileHandler.extractValidConfig(languageId, config)));
@@ -516,7 +516,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 	});
 
 	test('Issue #255500: reindent lines beginning with string literals', () => {
-		const configPath = join(FileAccess.asFileUri('').fsPath, '..', 'extensions', 'json', 'language-configuration.json');
+		const configPath = join(FileAccess.asFileUri('').fsPath, '..', 'src', 'extensions', 'json', 'language-configuration.json');
 		const config = <ILanguageConfiguration>parse(fs.readFileSync(configPath, { encoding: 'utf-8' }), []);
 		disposables.add(languageConfigurationService.register(languageId, LanguageConfigurationFileHandler.extractValidConfig(languageId, config), 100));
 		disposables.add(registerStringTokenizationSupport(instantiationService, languageId));

@@ -105,7 +105,7 @@ suite('CodeTunnelCli', () => {
 				{
 					command: 'cargo',
 					args: ['run', '--', 'tunnel', '--name', 'host'],
-					cwd: join(appRoot, 'cli')
+					cwd: join(appRoot, 'src', 'cli')
 				}
 			]
 		);
