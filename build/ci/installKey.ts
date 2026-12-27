@@ -9,7 +9,7 @@ import { getElectronVersion } from '../lib/electronVersion.ts';
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 	'*package.json', '*bun.lock', '*bunfig.toml', '*.npmrc',
 	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/toolchain.ts',
-	'build/ci/installKey.ts'
+	'build/docker/bun.Dockerfile', 'build/docker/bunImage.ts', 'build/ci/installKey.ts'
 ], { encoding: 'utf8' });
 
 const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -20,7 +20,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 	if (file.startsWith('build/artcraft/patches/') || /^build\/npm\/(update-all-grammars|update-distro|update-localization-extension|mixin-telemetry-docs)\.ts$/.test(file)) {
 		continue;
 	}
-	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') ||
+	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') || file.startsWith('build/docker/') ||
 		file === 'build/ci/installKey.ts' || file === '.npmrc' || file.endsWith('.patch');
 	const owner = manifests.has(file) ? 'root' : separateRoots.findLast(dir => file.startsWith(`${dir}/`)) ?? 'root';
 	let value = entry;
@@ -30,7 +30,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		if (!hooks.length) {
 			delete manifest.scripts;
 		} else if (file === 'package.json' && hooks.length === 1 && hooks[0] === 'postinstall' && manifest.scripts.postinstall === 'bun build/npm/postinstall.ts') {
-			// Unknown install hooks can call arbitrary scripts. The standard hook invokes only build/npm code.
+			// Unknown install hooks can call arbitrary scripts.
 			manifest.scripts = { postinstall: manifest.scripts.postinstall };
 		}
 		value = `${file}\0${JSON.stringify(manifest)}`;
