@@ -23,8 +23,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:css-language-features-client compile-extension:css-language-features-server",
-    "watch": "bun run --cwd ../.. task watch-extension:css-language-features-client watch-extension:css-language-features-server",
+    "compile": "bun run --cwd ../../.. task compile-extension:css-language-features-client compile-extension:css-language-features-server",
+    "watch": "bun run --cwd ../../.. task watch-extension:css-language-features-client watch-extension:css-language-features-server",
     "test": "bun run --cwd server test",
     "update-dependencies": "bun install vscode-languageclient@latest"
   },

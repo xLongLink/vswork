@@ -91,10 +91,10 @@
   "main": "./out/extension.js",
   "browser": "./dist/browser/extension.js",
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:github-authentication",
-    "compile-web": "node esbuild.browser.mts",
-    "watch": "bun run --cwd ../.. task watch-extension:github-authentication",
-    "watch-web": "node esbuild.browser.mts --watch",
+    "compile": "bun run --cwd ../../.. task compile-extension:github-authentication",
+    "compile-web": "bun esbuild.browser.mts",
+    "watch": "bun run --cwd ../../.. task watch-extension:github-authentication",
+    "watch-web": "bun esbuild.browser.mts --watch",
     "vscode:prepublish": "bun run compile"
   },
   "dependencies": {

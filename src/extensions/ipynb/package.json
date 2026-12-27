@@ -156,9 +156,9 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:ipynb && bun run build-notebook",
-    "watch": "bun run --cwd ../.. task watch-extension:ipynb",
-    "build-notebook": "node ./esbuild.notebook.mts"
+    "compile": "bun run --cwd ../../.. task compile-extension:ipynb && bun run build-notebook",
+    "watch": "bun run --cwd ../../.. task watch-extension:ipynb",
+    "build-notebook": "bun ./esbuild.notebook.mts"
   },
   "dependencies": {
     "@enonic/fnv-plus": "^1.3.0",

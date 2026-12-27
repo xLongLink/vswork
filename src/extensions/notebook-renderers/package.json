@@ -42,9 +42,9 @@
 		]
 	},
 	"scripts": {
-		"compile": "bun run --cwd ../.. task compile-extension:notebook-renderers && bun run build-notebook",
-		"watch": "bun run --cwd ../.. task watch-extension:notebook-renderers",
-		"build-notebook": "node ./esbuild.notebook.mts"
+		"compile": "bun run --cwd ../../.. task compile-extension:notebook-renderers && bun run build-notebook",
+		"watch": "bun run --cwd ../../.. task watch-extension:notebook-renderers",
+		"build-notebook": "bun ./esbuild.notebook.mts"
 	},
 	"devDependencies": {
 		"@types/jsdom": "^21.1.0",

@@ -6,6 +6,7 @@
 //@ts-check
 
 import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'url';
 import * as path from 'path';
 import * as os from 'os';
@@ -14,6 +15,8 @@ const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const { defineConfig } = require('@vscode/test-cli');
+const gitWorkspace = mkdtempSync(path.join(os.tmpdir(), 'vscode-git-'));
+process.on('exit', () => rmSync(gitWorkspace, { recursive: true, force: true }));
 
 /**
  * A list of extension folders who have opted into tests, or configuration objects.
@@ -84,6 +87,11 @@ const extensions = [
 		workspaceFolder: `src/extensions/vscode-api-tests/testworkspace.code-workspace`,
 		mocha: { timeout: 60_000 },
 		files: 'src/extensions/vscode-api-tests/out/workspace-tests/**/*.test.js',
+	},
+	{
+		label: 'git',
+		workspaceFolder: gitWorkspace,
+		mocha: { timeout: 60_000 }
 	},
 	{
 		label: 'git-base',

@@ -22,8 +22,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:extension-editing",
-    "watch": "bun run --cwd ../.. task watch-extension:extension-editing"
+    "compile": "bun run --cwd ../../.. task compile-extension:extension-editing",
+    "watch": "bun run --cwd ../../.. task watch-extension:extension-editing"
   },
   "dependencies": {
     "jsonc-parser": "^3.2.0",

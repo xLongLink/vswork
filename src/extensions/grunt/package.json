@@ -14,8 +14,8 @@
     "Other"
   ],
   "scripts": {
-    "compile": "bun run --cwd ../.. task compile-extension:grunt",
-    "watch": "bun run --cwd ../.. task watch-extension:grunt"
+    "compile": "bun run --cwd ../../.. task compile-extension:grunt",
+    "watch": "bun run --cwd ../../.. task watch-extension:grunt"
   },
   "dependencies": {},
   "devDependencies": {

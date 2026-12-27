@@ -317,14 +317,14 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 call :should_run_suite css || goto skip_css
 echo.
 echo ### CSS tests
-call %SCRIPT_DIR%\node-electron.bat %SCRIPT_DIR%\..\..\src\extensions\css-language-features/server/test/index.mts
+bun "%SCRIPT_DIR%\..\..\test\integration\languageServer.ts" css
 if %errorlevel% neq 0 exit /b %errorlevel%
 :skip_css
 
 call :should_run_suite html || goto skip_html
 echo.
 echo ### HTML tests
-call %SCRIPT_DIR%\node-electron.bat %SCRIPT_DIR%\..\..\src\extensions\html-language-features/server/test/index.mts
+bun "%SCRIPT_DIR%\..\..\test\integration\languageServer.ts" html
 if %errorlevel% neq 0 exit /b %errorlevel%
 :skip_html
 

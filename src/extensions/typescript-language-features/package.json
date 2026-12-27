@@ -51,13 +51,13 @@
     "sinon": "^12.0.1"
   },
   "scripts": {
-    "vscode:prepublish": "bun run --cwd ../.. task compile-extension:typescript-language-features",
+    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:typescript-language-features",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
-    "bundle-web": "node ./esbuild.browser.mts",
-    "typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit",
+    "bundle-web": "bun ./esbuild.browser.mts",
+    "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
-    "watch-bundle-web": "node ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit --watch"
+    "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
+    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
   },
   "activationEvents": [
     "onLanguage:javascript",

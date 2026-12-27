@@ -157,17 +157,17 @@
 		]
 	},
 	"scripts": {
-		"compile": "bun run --cwd ../.. task compile-extension:pdf-preview && bun run build-webview",
-		"watch": "bun run build-webview && bun run --cwd ../.. task watch-extension:pdf-preview",
+		"compile": "bun run --cwd ../../.. task compile-extension:pdf-preview && bun run build-webview",
+		"watch": "bun run build-webview && bun run --cwd ../../.. task watch-extension:pdf-preview",
 		"vscode:prepublish": "bun run build-ext && bun run build-webview",
-		"build-ext": "bun run --cwd ../.. task compile-extension:pdf-preview",
-		"build-webview": "node ./esbuild.webview.mts",
+		"build-ext": "bun run --cwd ../../.. task compile-extension:pdf-preview",
+		"build-webview": "bun ./esbuild.webview.mts",
 		"compile-web": "bun run --parallel bundle-web typecheck-web",
-		"bundle-web": "node ./esbuild.browser.mts",
-		"typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit",
+		"bundle-web": "bun ./esbuild.browser.mts",
+		"typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
 		"watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
-		"watch-bundle-web": "node ./esbuild.browser.mts --watch",
-		"watch-typecheck-web": "node ../../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit --watch"
+		"watch-bundle-web": "bun ./esbuild.browser.mts --watch",
+		"watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
 	},
 	"dependencies": {
 		"pdfjs-dist": "6.4.299"
