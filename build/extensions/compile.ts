@@ -6,7 +6,7 @@
 import fs from 'node:fs/promises';
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import fancyLog from 'fancy-log';
+import log from '../lib/log.ts';
 import ts from 'typescript';
 import { BuildLifecycle } from '../lib/buildEvents.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
@@ -19,8 +19,8 @@ import { watchBuild } from '../lib/watchBuild.ts';
 import { mapWithConcurrency } from '../client/transpile.ts';
 
 const lifecycle = new BuildLifecycle(
-	() => fancyLog('Starting compilation'),
-	() => fancyLog('Finished compilation'),
+	() => log('Starting compilation'),
+	() => log('Finished compilation'),
 );
 
 const typescript = /\.[cm]?ts$/;

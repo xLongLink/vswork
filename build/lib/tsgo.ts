@@ -5,7 +5,7 @@
 
 import ansiColors from 'ansi-colors';
 import { spawn } from 'bun';
-import fancyLog from 'fancy-log';
+import log from './log.ts';
 import * as path from 'path';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
@@ -24,9 +24,9 @@ export async function spawnTsgo(projectPath: string, config: { taskName: string;
 		.filter(line => line && !line.startsWith('✓ No type errors'));
 
 	if (!config.quiet || code !== 0 || lines.length) {
-		fancyLog(`${ansiColors.green(config.taskName)} ${path.relative(root, projectPath)}: ${Date.now() - start}ms`);
+		log(`${ansiColors.green(config.taskName)} ${path.relative(root, projectPath)}: ${Date.now() - start}ms`);
 		for (const line of lines) {
-			fancyLog(line);
+			log(line);
 		}
 	}
 	if (code !== 0) {
