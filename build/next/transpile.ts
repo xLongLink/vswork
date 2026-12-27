@@ -26,10 +26,12 @@ const transformOptions: esbuild.TransformOptions = {
 	}),
 };
 
-const oxc = process.versions.bun ? import('oxc-transform') : undefined;
+type TransformMode = 'development' | 'esbuild';
+let oxc: Promise<typeof import('oxc-transform')> | undefined;
 
-async function transformSource(srcPath: string, source: string): Promise<string> {
-	if (oxc) {
+async function transformSource(srcPath: string, source: string, mode: TransformMode): Promise<string> {
+	if (mode === 'development' && process.versions.bun) {
+		oxc ??= import('oxc-transform');
 		const result = await (await oxc).transform(srcPath, source, {
 			sourceType: 'module',
 			target: 'es2024',
@@ -53,9 +55,9 @@ async function transformSource(srcPath: string, source: string): Promise<string>
 	return result.code;
 }
 
-export async function transpileFile(srcPath: string, destPath: string): Promise<void> {
+export async function transpileFile(srcPath: string, destPath: string, mode: TransformMode = 'development'): Promise<void> {
 	const source = await fs.promises.readFile(srcPath, 'utf-8');
-	const code = await transformSource(srcPath, source);
+	const code = await transformSource(srcPath, source, mode);
 	await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
 	await fs.promises.writeFile(destPath, adjustEsmUrl(code));
 }
@@ -103,7 +105,7 @@ export async function mapWithConcurrency<T, R>(items: readonly T[], concurrency:
 	return results;
 }
 
-export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[]): Promise<void> {
+export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[], mode: TransformMode = 'development'): Promise<void> {
 	const destinations = new Set<string>();
 	for (const changedPath of changedPaths) {
 		if (!changedPath.startsWith('src/')) {
@@ -149,7 +151,7 @@ export async function applyIncrementalClientChanges(repoRoot: string, outDir: st
 		if (operation.kind === 'copy') {
 			await copyFile(operation.sourcePath, operation.destinationPath);
 		} else if (operation.kind === 'transpile') {
-			await transpileFile(operation.sourcePath, operation.destinationPath);
+			await transpileFile(operation.sourcePath, operation.destinationPath, mode);
 		}
 	});
 }

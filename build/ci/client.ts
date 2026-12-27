@@ -1,17 +1,15 @@
 /* SPDX-License-Identifier: MIT */
 
-import { execFileSync } from 'node:child_process';
-import { hash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { $, CryptoHasher, file, write } from 'bun';
 import { getGitCommitDate } from '../lib/date.ts';
 import { browserLibraries } from '../npm/browserLibraries.ts';
 import { applyIncrementalClientChanges } from '../next/transpile.ts';
 
-const manifest = '.build/client-files.json';
-const previous = new Map<string, string>(existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : []);
+const manifest = file('.build/client-files.json');
+const previous = new Map<string, string>((await manifest.exists()) ? await manifest.json() : []);
 const isClientFile = (file: string) => file.startsWith('src/') && !file.endsWith('/') && !file.includes('/.') && !file.includes('/node_modules/');
 const current = new Map<string, string>();
-const index = execFileSync('git', ['ls-files', '-s', '-z', '--', 'src'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+const index = await $`git ls-files -s -z -- src`.text();
 for (const entry of index.split('\0').filter(Boolean)) {
 	const tab = entry.indexOf('\t');
 	const file = entry.slice(tab + 1);
@@ -20,10 +18,10 @@ for (const entry of index.split('\0').filter(Boolean)) {
 	}
 }
 for (const entry of browserLibraries) {
-	const file = `${entry}.js`;
-	current.set(file, hash('sha256', readFileSync(file)));
+	const source = `${entry}.js`;
+	current.set(source, CryptoHasher.hash('sha256', await file(source).bytes(), 'hex'));
 }
-if (previous.size && existsSync('out/date') && [...previous.keys()].every(isClientFile)) {
+if (previous.size && (await file('out/date').exists()) && [...previous.keys()].every(isClientFile)) {
 	const changed = [...current.keys()].filter(file => current.get(file) !== previous.get(file));
 	for (const file of previous.keys()) {
 		if (!current.has(file)) {
@@ -31,9 +29,9 @@ if (previous.size && existsSync('out/date') && [...previous.keys()].every(isClie
 		}
 	}
 	console.log(`Updating ${changed.length} client files`);
-	await applyIncrementalClientChanges(process.cwd(), 'out', changed);
-	writeFileSync('out/date', getGitCommitDate());
+	await applyIncrementalClientChanges(process.cwd(), 'out', changed, 'esbuild');
+	await write('out/date', getGitCommitDate());
 } else {
-	execFileSync('bun', ['run', 'transpile-client-esbuild'], { stdio: 'inherit' });
+	await $`bun run transpile-client-esbuild`;
 }
-writeFileSync(manifest, JSON.stringify([...current]));
+await write(manifest, JSON.stringify([...current]));

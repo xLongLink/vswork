@@ -17,9 +17,7 @@ const timestampRegex = /^\[\d{2}:\d{2}:\d{2}\]\s*/;
  * Absolute path to the TypeScript 7 (native) compiler entrypoint. TS7 is
  * installed under the `@typescript/native` alias, a package name that only
  * exists at the repository root and never collides with the `typescript`
- * (<= 6.x) that individual extensions install locally. Resolving it explicitly
- * and invoking it via `node` guarantees we always run TS7, regardless of the
- * node_modules layout of the project being compiled.
+ * (<= 6.x) that individual extensions install locally.
  */
 const ts7TscPath = path.join(path.dirname(createRequire(import.meta.url).resolve('@typescript/native/package.json')), 'bin', 'tsc');
 

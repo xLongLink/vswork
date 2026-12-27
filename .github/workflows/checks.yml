@@ -210,7 +210,7 @@ jobs:
         id: compile
         shell: bash
         run: |
-          node build/ci/client.ts
+          bun build/ci/client.ts
           tar -cf - out | zstd -T0 -1 -o "$RUNNER_TEMP/client.tar.zst"
       - uses: actions/upload-artifact@v4
         id: share
@@ -310,7 +310,7 @@ jobs:
           if [[ "$SUITE" == quality ]]; then
             args=()
             if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
-            node build/oxlint.ts "${args[@]}" &
+            bun run oxlint "${args[@]}" &
             jobs+=("$!")
             bun run hygiene "${args[@]}" &
             jobs+=("$!")
