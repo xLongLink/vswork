@@ -143,7 +143,7 @@ jobs:
         if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
         run: |
           suites=(quality node)
-          shards=8
+          shards=6
           if [[ '${{ steps.select.outcome }}' == success ]]; then
             files=$(wc -l < .build/test-plan/unit.txt)
             if (( files < 300 )); then shards=1; elif (( files < 900 )); then shards=2; else shards=4; fi
