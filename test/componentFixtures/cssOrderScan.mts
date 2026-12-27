@@ -22,8 +22,8 @@
  *
  * Intended for a scheduled CI job; runs against an already-running `serve`
  * (see `component-explorer-attach.json`). Prerequisites: start the serve, e.g.
- * `npm run serve-out-rspack`, then run:
- *   node test/componentFixtures/cssOrderScan.mts [--out <dir>] [--fixture-id-regex <rx>]
+ * `bun run serve-out-rspack`, then run:
+ *   bun test/componentFixtures/cssOrderScan.mts [--out <dir>] [--fixture-id-regex <rx>]
  *     [--time-budget-minutes <n>] [--batch-size <n>]
  */
 

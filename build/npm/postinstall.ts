@@ -6,12 +6,12 @@
 import * as fs from 'fs';
 import path from 'path';
 import * as os from 'os';
-import * as child_process from 'child_process';
+import { $ } from 'bun';
 import { createHash } from 'node:crypto';
 import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
-import { getNativeBuildEnv, headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { getNativeBuildEnv, headerOverlayDir, nodeGypArgs, readNativeBuildConfig } from './nativeBuildEnv.ts';
 import { getMinimumNodeVersion, getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
@@ -24,47 +24,17 @@ function log(dir: string, message: string) {
 	}
 }
 
-/**
- * Runs `command` and throws if it fails. It throws instead of exiting, so that the postinstall
- * waits for the installs that run next to it (see `main`) before it reports the failure.
- */
-function run(command: string, args: string[], opts: child_process.SpawnSyncOptions) {
-	log(opts.cwd as string || '.', '$ ' + command + ' ' + args.join(' '));
-
-	const result = child_process.spawnSync(command, args, opts);
-
-	if (result.error) {
-		throw new Error(`Failed to spawn ${command}: ${result.error}`);
-	} else if (result.status !== 0) {
-		throw new Error(`${command} exited with ${result.status !== null ? `code ${result.status}` : `signal ${result.signal}`}`);
+async function runBun(args: string[], cwd: string, env: NodeJS.ProcessEnv): Promise<string> {
+	const result = await $`${process.execPath} ${args} 2>&1`.cwd(cwd).env(env).quiet().nothrow();
+	if (result.exitCode !== 0) {
+		throw new Error(`bun ${args.join(' ')} exited with code ${result.exitCode}\n${result.text()}`);
 	}
-}
-
-function spawnAsync(command: string, args: string[], opts: child_process.SpawnOptions): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const child = child_process.spawn(command, args, { ...opts, stdio: ['ignore', 'pipe', 'pipe'] });
-		let output = '';
-		child.stdout?.on('data', (data: Buffer) => { output += data.toString(); });
-		child.stderr?.on('data', (data: Buffer) => { output += data.toString(); });
-		child.on('error', reject);
-		child.on('close', (code) => {
-			if (code !== 0) {
-				reject(new Error(`Process exited with code: ${code}\n${output}`));
-			} else {
-				resolve(output);
-			}
-		});
-	});
+	return result.text();
 }
 
 async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
 	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'build/runtimes' || dir === '.build/distro/npm/remote')) {
-		const syncOpts: child_process.SpawnSyncOptions = {
-			env,
-			cwd: root,
-			stdio: 'inherit',
-			shell: true,
-		};
+		const sudo = (args: string[]) => $`sudo ${args}`.cwd(root).env(env);
 		const userinfo = os.userInfo();
 		const bunVersion = getPinnedBunVersion(root);
 		if (!bunVersion) {
@@ -75,7 +45,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
 		const containerPlatform = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM'];
 		log(dir, `Installing dependencies inside container ${process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME']}...`);
 
-		run('sudo', [
+		await sudo([
 			'docker', 'run',
 			...(containerPlatform ? ['--platform', containerPlatform] : []),
 			'-e', 'GITHUB_TOKEN',
@@ -84,15 +54,15 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
 			'-v', `${process.env['VSCODE_NPMRC_PATH']}:/root/.npmrc`,
 			'-w', path.resolve('/root/vscode', dir),
 			process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'],
-			'sh', '-c', `\"chown -R root:root ${path.resolve('/root/vscode', dir)} && export PATH="/root/vscode/.build/nodejs-musl/usr/local/bin:$PATH" && npm i -g node-gyp-build bun@${bunVersion} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}\"`
-		], syncOpts);
-		run('sudo', ['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, `${path.resolve(root, dir)}`], syncOpts);
+			'sh', '-c', `chown -R root:root ${path.resolve('/root/vscode', dir)} && export PATH="/root/vscode/.build/nodejs-musl/usr/local/bin:$PATH" && npm i -g node-gyp-build bun@${bunVersion} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}`
+		]);
+		await sudo(['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.resolve(root, dir)]);
 		if (fs.existsSync(path.join(root, '.build', 'bun-store-container'))) {
-			run('sudo', ['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.join(root, '.build', 'bun-store-container')], syncOpts);
+			await sudo(['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.join(root, '.build', 'bun-store-container')]);
 		}
 	} else {
 		log(dir, 'Installing dependencies...');
-		const output = await spawnAsync('bun', ['install', '--frozen-lockfile'], { env, cwd: path.join(root, dir) });
+		const output = await runBun(['install', '--frozen-lockfile'], path.join(root, dir), env);
 		if (output.trim()) {
 			for (const line of output.trim().split('\n')) {
 				log(dir, line);
@@ -164,7 +134,7 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 		throw new Error(`Missing nativeBuild.modules in ${dir}/package.json`);
 	}
 	const modules = path.join(dir, dir === root ? '' : 'server', 'node_modules');
-	const nodeGyp = nodeGypPath(root);
+	const nodeGyp = nodeGypArgs(root);
 	const settings = getNativeBuildEnv(nativeBuild);
 	applyEnv(env, settings);
 	const inputs = createHash('sha256').update(JSON.stringify([
@@ -204,9 +174,9 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 			}
 		}
 		log(dir, 'Building ' + name);
-		await spawnAsync(process.execPath, [nodeGyp, 'rebuild', '--jobs=4'], { cwd, env });
+		await runBun([...nodeGyp, 'rebuild', '--jobs=4'], cwd, env);
 		if (name === 'node-pty') {
-			await spawnAsync(process.execPath, ['scripts/post-install.js'], { cwd, env });
+			await runBun(['scripts/post-install.js'], cwd, env);
 		}
 		const outputs = nativeOutputs(release);
 		fs.writeFileSync(stamp, target + JSON.stringify(outputs));
@@ -283,7 +253,7 @@ async function main() {
 
 	// CI generates these after unpacking all three installations on the test runner.
 	if (!process.env.VSWORK_CACHED_ROOTS) {
-		child_process.execFileSync('bun', [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
+		await $`${process.execPath} ${path.join(import.meta.dirname, 'browserLibraries.ts')}`;
 	}
 	finishCloudSandbox();
 }

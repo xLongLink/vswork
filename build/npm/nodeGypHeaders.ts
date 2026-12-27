@@ -19,9 +19,9 @@ export interface InstallNodeGypHeadersOptions {
 const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_RETRY_DELAYS_MS = [10_000, 30_000];
 
-function runNodeGyp(nodeGypScript: string, args: readonly string[], timeoutMs: number): Promise<string | undefined> {
+function runNodeGyp(args: readonly string[], timeoutMs: number): Promise<string | undefined> {
 	return new Promise(resolve => {
-		const child = child_process.spawn(process.execPath, [nodeGypScript, ...args], { stdio: 'inherit' });
+		const child = child_process.spawn(process.execPath, args, { stdio: 'inherit' });
 		let timedOut = false;
 		const timer = setTimeout(() => {
 			timedOut = true;
@@ -48,17 +48,16 @@ function runNodeGyp(nodeGypScript: string, args: readonly string[], timeoutMs: n
  * Runs `node-gyp install --ensure --dist-url <distUrl> <target>`, which downloads and unpacks
  * the headers into node-gyp's cache unless that version's headers are already there. The
  * preinstall runs this on every install. The headers come from nodejs.org or electronjs.org, and a
- * single failed or stalled download used to fail the whole dependency install. node-gyp is
- * run through the current Node.js directly, so the deadline kills node-gyp itself.
+ * single failed or stalled download used to fail the whole dependency install.
  */
-export async function installNodeGypHeaders(nodeGypScript: string, distUrl: string, target: string, options: InstallNodeGypHeadersOptions = {}): Promise<void> {
+export async function installNodeGypHeaders(nodeGyp: readonly string[], distUrl: string, target: string, options: InstallNodeGypHeadersOptions = {}): Promise<void> {
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const retryDelaysMs = options.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS;
 	const log = options.log ?? (message => console.warn(message));
 	const attempts = retryDelaysMs.length + 1;
 
 	for (let attempt = 1; ; attempt++) {
-		const failure = await runNodeGyp(nodeGypScript, ['install', '--ensure', '--dist-url', distUrl, target], timeoutMs);
+		const failure = await runNodeGyp([...nodeGyp, 'install', '--ensure', '--dist-url', distUrl, target], timeoutMs);
 		if (failure === undefined) {
 			return;
 		}

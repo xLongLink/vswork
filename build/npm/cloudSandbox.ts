@@ -9,21 +9,19 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 import { isExpectedElectronInstalled } from '../lib/electronVersion.ts';
-import { getMinimumNodeVersion, getPinnedBunVersion, isSupportedNodeVersion } from '../lib/toolchain.ts';
+import { getPinnedBunVersion } from '../lib/toolchain.ts';
 
 interface SandboxSetupOptions {
 	env: NodeJS.ProcessEnv;
 	platform: NodeJS.Platform;
 	arch: string;
-	nodeVersion: string;
-	nodeExecutable: string;
 	root: string;
 	home: string;
 	run: (command: string, args: readonly string[], captureOutput?: boolean) => string;
 }
 
 const packages = [
-	'build-essential', 'ca-certificates', 'curl', 'pkg-config', 'python3', 'util-linux', 'xz-utils',
+	'build-essential', 'ca-certificates', 'curl', 'pkg-config', 'python3', 'util-linux', 'unzip',
 	'libxkbfile-dev', 'libkrb5-dev', 'libgtk-3-dev', 'libgbm-dev', 'libnss3', 'libasound2-dev',
 	'xvfb', 'rpm',
 ];
@@ -43,8 +41,6 @@ function sandboxOptions(overrides: Partial<SandboxSetupOptions>): SandboxSetupOp
 	return {
 		env, platform, root,
 		arch: overrides.arch ?? process.arch,
-		nodeVersion: overrides.nodeVersion ?? process.versions.node,
-		nodeExecutable: overrides.nodeExecutable ?? process.execPath,
 		home: overrides.home ?? os.homedir(),
 		run: overrides.run ?? ((command, args, captureOutput = false) => {
 			const output = execFileSync(command, args, {
@@ -60,16 +56,12 @@ function sandboxOptions(overrides: Partial<SandboxSetupOptions>): SandboxSetupOp
 /**
  * Prepare native-build and graphical prerequisites only in Mission Control cloud sandboxes.
  */
-export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}): string | undefined {
+export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}): void {
 	const options = sandboxOptions(overrides);
 	if (!options) {
 		return undefined;
 	}
-	const { run, root, home, nodeVersion, arch } = options;
-	const requiredVersion = getMinimumNodeVersion(root);
-	if (arch !== 'x64' && arch !== 'arm64') {
-		throw new Error(`Cloud Sandbox setup: unsupported architecture ${arch}.`);
-	}
+	const { run } = options;
 
 	// Query all packages so missing prerequisites do not make dpkg-query itself fail.
 	const installed = new Set(run('dpkg-query', ['-W', '-f=${Package} ${Status}\\n'], true)
@@ -86,132 +78,82 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 		run(command, [...apt, 'update']);
 		run(command, [...apt, 'install', '-y', '--no-install-recommends', ...missing]);
 	}
-
-	const directory = path.join(home, '.local', 'share', 'vscode-cloud-sandbox');
-	const nodeDirectory = path.join(directory, `node-v${requiredVersion}-linux-${arch}`);
-	const node = path.join(nodeDirectory, 'bin', 'node');
-	if (options.nodeExecutable !== node && isSupportedNodeVersion(nodeVersion, requiredVersion)) {
-		return options.nodeExecutable;
-	}
-
-	const archiveName = `node-v${requiredVersion}-linux-${arch}.tar.xz`;
-	const baseURL = `https://nodejs.org/dist/v${requiredVersion}`;
-	fs.mkdirSync(directory, { recursive: true });
-	if (!fs.existsSync(node) || run(node, ['--version'], true).trim() !== `v${requiredVersion}`) {
-		const temporaryDirectory = fs.mkdtempSync(path.join(directory, 'download-'));
-		try {
-			const archive = path.join(temporaryDirectory, archiveName);
-			const checksums = path.join(temporaryDirectory, 'SHASUMS256.txt');
-			const download = ['--fail', '--location', '--show-error', '--retry', '3', '--connect-timeout', '30', '--max-time', '300'];
-			run('curl', [...download, `${baseURL}/${archiveName}`, '--output', archive]);
-			run('curl', [...download, `${baseURL}/SHASUMS256.txt`, '--output', checksums]);
-			const expected = fs.readFileSync(checksums, 'utf8').split('\n')
-				.find(line => line.trim().split(/\s+/)[1] === archiveName)?.split(/\s+/)[0];
-			const actual = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
-			if (!expected || actual !== expected) {
-				throw new Error(`Cloud Sandbox setup: checksum verification failed for ${archiveName}.`);
-			}
-			run('tar', ['-xJf', archive, '-C', temporaryDirectory]);
-			const extracted = path.join(temporaryDirectory, `node-v${requiredVersion}-linux-${arch}`);
-			if (run(path.join(extracted, 'bin', 'node'), ['--version'], true).trim() !== `v${requiredVersion}`) {
-				throw new Error(`Cloud Sandbox setup: the downloaded Node.js version does not match v${requiredVersion}.`);
-			}
-			fs.rmSync(nodeDirectory, { recursive: true, force: true });
-			fs.renameSync(extracted, nodeDirectory);
-		} finally {
-			fs.rmSync(temporaryDirectory, { recursive: true, force: true });
-		}
-	}
-
-	const executables = ['node', 'npm', 'npx'];
-	for (const executable of executables) {
-		fs.accessSync(path.join(nodeDirectory, 'bin', executable), fs.constants.X_OK);
-	}
-	const resolveBinDirectory = (executable: string) => options.env.PATH?.split(path.delimiter).find(directory => {
-		if (!path.isAbsolute(directory)) {
-			return false;
-		}
-		try {
-			fs.accessSync(path.join(directory, executable), fs.constants.X_OK);
-			return true;
-		} catch (error) {
-			const code = (error as NodeJS.ErrnoException).code;
-			if (code === 'ENOENT' || code === 'EACCES') {
-				return false;
-			}
-			throw error;
-		}
-	});
-	const binDirectory = resolveBinDirectory('node');
-	if (!binDirectory) {
-		throw new Error('Cloud Sandbox setup: cannot find the existing Node.js executable on PATH.');
-	}
-	for (const executable of executables) {
-		const target = path.join(nodeDirectory, 'bin', executable);
-		const destinationDirectory = resolveBinDirectory(executable) ?? binDirectory;
-		const destination = path.join(destinationDirectory, executable);
-		if (destination === target) {
-			continue;
-		}
-		const temporaryLink = path.join(destinationDirectory, `.${executable}-vscode-cloud-${process.pid}`);
-		fs.symlinkSync(target, temporaryLink);
-		try {
-			fs.renameSync(temporaryLink, destination);
-		} finally {
-			fs.rmSync(temporaryLink, { force: true });
-		}
-	}
-	if (run('node', ['--version'], true).trim() !== `v${requiredVersion}`) {
-		throw new Error('Cloud Sandbox setup: the required Node.js version is not selected on PATH.');
-	}
-	console.log(`Cloud Sandbox: selected Node.js ${requiredVersion} on PATH; continuing setup with the downloaded runtime.`);
-	return node;
 }
 
-/**
- * Provide the Bun version pinned in the root `package.json` on PATH, next to the selected Node.js
- * executable. Bun is installed into the sandbox's own folder, not into a global npm prefix.
- */
-export function prepareCloudSandboxBun(overrides: Partial<SandboxSetupOptions> = {}): void {
+function currentBunVersion(options: SandboxSetupOptions, executable = 'bun'): string | undefined {
+	try {
+		return options.run(executable, ['--version'], true).trim();
+	} catch {
+		return undefined;
+	}
+}
+
+export function prepareCloudSandboxBun(overrides: Partial<SandboxSetupOptions> = {}): string | undefined {
 	const options = sandboxOptions(overrides);
 	if (!options) {
 		return;
 	}
-	const version = getPinnedBunVersion(options.root);
+	const { root, home, env, arch, run } = options;
+	if (arch !== 'x64' && arch !== 'arm64') {
+		throw new Error(`Cloud Sandbox setup: unsupported architecture ${arch}.`);
+	}
+	const version = getPinnedBunVersion(root);
 	if (!version) {
 		throw new Error('Cloud Sandbox setup: package.json must pin bun in its packageManager field.');
 	}
-	const currentVersion = () => {
-		try {
-			return options.run('bun', ['--version'], true).trim();
-		} catch {
-			return undefined;
-		}
-	};
-	if (currentVersion() === version) {
-		return;
+	if (currentBunVersion(options) === version) {
+		return 'bun';
 	}
-	const directory = path.join(options.home, '.local', 'share', 'vscode-cloud-sandbox', `bun-${version}`);
-	const target = path.join(directory, 'node_modules', '.bin', 'bun');
-	if (!fs.existsSync(target)) {
+	const dirs = env.PATH?.split(path.delimiter).filter(dir => path.isAbsolute(dir)) ?? [];
+	const bin = dirs.find(dir => fs.existsSync(path.join(dir, 'bun')))
+		?? dirs.find(dir => dir === path.join(home, '.local/bin') || fs.existsSync(path.join(dir, 'node')));
+	if (!bin) {
+		throw new Error('Cloud Sandbox setup: cannot find a directory for Bun on PATH.');
+	}
+	const directory = path.join(home, '.local/share/vscode-cloud-sandbox', `bun-${version}`);
+	const target = path.join(directory, 'bun');
+	if (!fs.existsSync(target) || currentBunVersion(options, target) !== version) {
+		const name = `bun-linux-${arch === 'arm64' ? 'aarch64' : 'x64'}`;
+		const base = `https://github.com/oven-sh/bun/releases/download/bun-v${version}`;
 		fs.mkdirSync(directory, { recursive: true });
-		options.run('npm', ['install', '--prefix', directory, '--no-save', '--no-package-lock', '--no-audit', '--no-fund', `bun@${version}`]);
+		const temp = fs.mkdtempSync(path.join(directory, 'download-'));
+		try {
+			const download = (file: string) => {
+				const output = path.join(temp, file);
+				run('curl', ['--fail', '--location', '--show-error', '--retry', '3', '--connect-timeout', '30', '--max-time', '300', `${base}/${file}`, '--output', output]);
+				return output;
+			};
+			const archive = download(`${name}.zip`);
+			const checksums = fs.readFileSync(download('SHASUMS256.txt'), 'utf8');
+			const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
+			if (!checksums.split(/\r?\n/).includes(`${digest}  ${name}.zip`)) {
+				throw new Error(`Cloud Sandbox setup: checksum verification failed for ${name}.zip.`);
+			}
+			run('unzip', ['-q', archive, `${name}/bun`, '-d', temp]);
+			const executable = path.join(temp, name, 'bun');
+			if (currentBunVersion(options, executable) !== version) {
+				throw new Error(`Cloud Sandbox setup: downloaded Bun does not match ${version}.`);
+			}
+			fs.renameSync(executable, target);
+		} finally {
+			fs.rmSync(temp, { recursive: true, force: true });
+		}
 	}
-	const binDirectory = options.env.PATH?.split(path.delimiter).find(directory => path.isAbsolute(directory) && fs.existsSync(path.join(directory, 'node')));
-	if (!binDirectory) {
-		throw new Error('Cloud Sandbox setup: cannot find the Node.js executable on PATH.');
+	if (path.join(bin, 'bun') === target) {
+		return target;
 	}
-	const temporaryLink = path.join(binDirectory, `.bun-vscode-cloud-${process.pid}`);
-	fs.symlinkSync(target, temporaryLink);
+	fs.mkdirSync(bin, { recursive: true });
+	const link = path.join(bin, `.bun-vscode-cloud-${process.pid}`);
+	fs.symlinkSync(target, link);
 	try {
-		fs.renameSync(temporaryLink, path.join(binDirectory, 'bun'));
+		fs.renameSync(link, path.join(bin, 'bun'));
 	} finally {
-		fs.rmSync(temporaryLink, { force: true });
+		fs.rmSync(link, { force: true });
 	}
-	if (currentVersion() !== version) {
+	if (currentBunVersion(options) !== version) {
 		throw new Error(`Cloud Sandbox setup: bun ${version} is not selected on PATH.`);
 	}
-	console.log(`Cloud Sandbox: selected bun ${version} on PATH.`);
+	return target;
 }
 
 /**
@@ -271,7 +213,7 @@ export function finishCloudSandbox(overrides: Partial<SandboxSetupOptions> = {})
 		.update(fs.readFileSync(path.join(options.root, 'node_modules', '@playwright', 'test', 'package.json')))
 		.digest('hex');
 	const installed = fs.existsSync(stateFile) && fs.readFileSync(stateFile, 'utf8') === state;
-	options.run('bun', ['run', 'playwright', 'install', ...(installed ? [] : ['--with-deps'])]);
+	options.run('bun', ['run', 'playwright-install', ...(installed ? [] : ['--with-deps'])]);
 	fs.mkdirSync(path.dirname(stateFile), { recursive: true });
 	fs.writeFileSync(stateFile, state);
 }

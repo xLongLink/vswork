@@ -138,15 +138,16 @@ export default new class Header implements CreateRule {
 		return {
 			Program(node: ESTree.Program) {
 				const text = sourceCode.text;
+				const first = node.body[0] ?? node;
 				const report = (message: string, fixLines: readonly string[] | undefined, replace: readonly Comment[] | undefined) => {
 					context.report({
-						loc: node.loc,
+						loc: { start: first.loc.start, end: node.loc.end },
 						message,
 						data: { commentType: style },
 						fix: fixLines && ((fixer: Fixer) => {
 							const header = commentText(style, fixLines, eol, newlines);
 							if (!replace) {
-								return fixer.insertTextBefore(node, header);
+								return fixer.insertTextBefore(first, header);
 							}
 							const start = replace[0].range[0];
 							let end = replace[replace.length - 1].range[1];

@@ -5,7 +5,7 @@
 
 import path from 'path';
 import fs from 'fs';
-import { execSync } from 'child_process';
+import { spawnSync, write } from 'bun';
 
 const root = path.join(import.meta.dirname, '..', '..');
 
@@ -16,10 +16,14 @@ const root = path.join(import.meta.dirname, '..', '..');
  */
 export function getGitCommitDate(): string {
 	try {
-		return execSync('git log -1 --format=%cI HEAD', { cwd: root, encoding: 'utf8' }).trim();
+		const result = spawnSync(['git', 'log', '-1', '--format=%cI', 'HEAD'], { cwd: root });
+		if (result.success) {
+			return result.stdout.toString().trim();
+		}
 	} catch {
-		return new Date().toISOString();
+		// Git is optional in source archives.
 	}
+	return new Date().toISOString();
 }
 
 /**
@@ -28,15 +32,9 @@ export function getGitCommitDate(): string {
  * all use the same date.
  */
 export function writeISODate(outDir: string) {
-	const result = () => new Promise<void>((resolve, _) => {
-		const outDirectory = path.join(root, outDir);
-		fs.mkdirSync(outDirectory, { recursive: true });
-
-		const date = getGitCommitDate();
-		fs.writeFileSync(path.join(outDirectory, 'date'), date, 'utf8');
-
-		resolve();
-	});
+	const result = async () => {
+		await write(path.join(root, outDir, 'date'), getGitCommitDate());
+	};
 	result.taskName = 'build-date-file';
 	return result;
 }

@@ -1,2 +1,3 @@
 $scriptPath = Join-Path $PSScriptRoot "xterm-update.mts"
-node $scriptPath (Get-Location)
+bun $scriptPath (Get-Location)
+exit $LASTEXITCODE

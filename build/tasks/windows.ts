@@ -43,7 +43,7 @@ async function packageInnoSetup(iss: string, definitions: Record<string, unknown
 	const args = [
 		iss,
 		...defs,
-		`/sesrp=node ${signWin32Path} $f`
+		`/sesrp=bun $q${signWin32Path}$q $f`
 	];
 
 	const child = cp.spawn(innoSetupPath, args, { stdio: ['ignore', 'inherit', 'inherit'] });
