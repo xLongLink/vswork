@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, jsonEditor } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Readable } from 'node:stream';
-import { through, merge } from './lib/streams.ts';
-import { type BuildFile as File, readFiles, writeFiles } from './lib/buildFiles.ts';
+import { merge } from './lib/streams.ts';
+import { readFiles, writeFiles } from './lib/buildFiles.ts';
 import * as util from './lib/util.ts';
 import { getVersion } from './lib/getVersion.ts';
 import { readISODate, writeISODate } from './lib/date.ts';
@@ -136,35 +136,16 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			packageJsonUpdates.desktopName = `${product.applicationName}.desktop`;
 		}
 
-		let packageJsonContents: string;
-		const packageJsonStream = readFiles(['package.json'], { base: '.' })
-			.pipe(jsonEditor(packageJsonUpdates))
-			.pipe(through(function (file: File) {
-				packageJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
-
-		let productJsonContents: string;
-		const productJsonStream = readFiles(['product.json'], { base: '.' })
-			.pipe(jsonEditor((json: Record<string, unknown>) => {
-				json.commit = commit;
-				json.nlsMetadataHash = computeNLSMetadataHash(path.join(import.meta.dirname, '..', out), commit);
-				json.date = readISODate(out);
-				json.checksums = checksums;
-				json.version = version;
-				// Stamp dictationRuntime from the per-platform results file
-				// produced by `build/dictation-runtime/produce.ts`. Local dev /
-				// unsupported target: file absent → undefined → not stamped.
-				const dictationRuntime = readDictationRuntimeResults();
-				if (dictationRuntime) {
-					json.dictationRuntime = dictationRuntime;
-				}
-				return json;
-			}))
-			.pipe(through(function (file: File) {
-				productJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
+		const manifest = readManifest('package.json', packageJsonUpdates);
+		const dictationRuntime = readDictationRuntimeResults();
+		const productFile = readManifest('product.json', {
+			commit,
+			nlsMetadataHash: computeNLSMetadataHash(path.join(import.meta.dirname, '..', out), commit),
+			date: readISODate(out),
+			checksums,
+			version,
+			...(dictationRuntime && { dictationRuntime })
+		});
 
 		const license = readFiles([product.licenseFileName, 'ThirdPartyNotices.txt'], { base: '.', allowEmpty: true });
 
@@ -226,8 +207,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			], 'node_modules.asar'));
 
 		const mergeStreams = [
-			packageJsonStream,
-			productJsonStream,
+			Readable.from([manifest, productFile]),
 			license,
 			api,
 			telemetry,
@@ -364,8 +344,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 
 		result = inlineMeta(result, {
 			targetPaths: getBootstrapEntryPointsForTarget('desktop').map(entry => `${entry}.js`),
-			packageJsonFn: () => packageJsonContents,
-			productJsonFn: () => productJsonContents
+			packageJson: manifest.contents.toString()
 		});
 
 		await util.streamToPromise(result.pipe(writeFiles(destination)).resume());

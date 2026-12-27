@@ -88,8 +88,7 @@ function prepareDebPackage(arch: string) {
 			function (f) {
 				size += f.contents.length;
 			},
-			function () {
-				const that = this;
+			function (done) {
 				readFiles('resources/linux/debian/control.template', { base: '.' })
 					.pipe(replace('@@NAME@@', product.applicationName))
 					.pipe(replace('@@VERSION@@', packageJson.version + '-' + linuxPackageRevision))
@@ -98,7 +97,9 @@ function prepareDebPackage(arch: string) {
 					.pipe(replace('@@RECOMMENDS@@', debianRecommendedDependencies.join(', ')))
 					.pipe(replace('@@INSTALLEDSIZE@@', Math.ceil(size / 1024).toString()))
 					.pipe(rename('DEBIAN/control'))
-					.pipe(through(function (f) { that.emit('data', f); }, function () { that.emit('end'); }));
+					.on('data', file => this.push(file))
+					.once('error', done)
+					.once('end', done);
 			}));
 
 		const prerm = readFiles('resources/linux/debian/prerm.template', { base: '.' })

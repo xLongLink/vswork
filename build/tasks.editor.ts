@@ -151,7 +151,7 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 		// place the .d.ts in the esm folder
 		readFiles('src/vs/monaco.d.ts')
 			.pipe(through(function (data: File) {
-				this.emit('data', new File({
+				this.push(new File({
 					path: data.path.replace(/monaco\.d\.ts/, 'editor.api.d.ts'),
 					base: data.base,
 					contents: Buffer.from(toExternalDTS(data.contents.toString()))
@@ -173,7 +173,7 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				});
 
 				data.contents = Buffer.from(JSON.stringify(json, null, '  '));
-				this.emit('data', data);
+				this.push(data);
 			}))
 			.pipe(writeFiles('out-monaco-editor-core')),
 
@@ -181,7 +181,7 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 		readFiles('build/monaco/version.txt')
 			.pipe(through(function (data) {
 				data.contents = Buffer.from(`monaco-editor-core: https://github.com/microsoft/vscode/tree/${sha1}`);
-				this.emit('data', data);
+				this.push(data);
 			}))
 			.pipe(writeFiles('out-monaco-editor-core')),
 	);

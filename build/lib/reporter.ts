@@ -112,7 +112,7 @@ export function createReporter(id?: string): IReporter {
 		errors.length = 0;
 		errorLog.onStart();
 
-		return through(undefined, function () {
+		return through(undefined, function (done) {
 			errorLog.onEnd();
 
 			if (emitError && errors.length > 0) {
@@ -123,9 +123,9 @@ export function createReporter(id?: string): IReporter {
 				errors.__logged__ = true;
 
 				const err = new ReporterError(`Found ${errors.length} errors`);
-				this.emit('error', err);
+				done(err);
 			} else {
-				this.emit('end');
+				done();
 			}
 		});
 	};

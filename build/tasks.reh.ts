@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, jsonEditor } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
 import { gunzipSync } from 'node:zlib';
 import * as path from 'path';
 import { Readable } from 'stream';
@@ -144,8 +144,7 @@ function fetchNodejsFromInternalFeed(feed: string, assetName: string, version: s
 					throw new Error(`Checksum mismatch for ${assetName} (expected ${checksumSha256}, actual ${actual})`);
 				}
 			}
-			result.emit('data', new File({ path: path.basename(filePath), contents }));
-			result.emit('end');
+			result.end(new File({ path: path.basename(filePath), contents }));
 		} catch (err) {
 			result.emit('error', err);
 		}
@@ -312,27 +311,13 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		const name = product.nameShort;
 
-		let packageJsonContents = '';
-		const packageJsonStream = readFiles(['runtimes/server/package.json'], { base: 'runtimes/server' })
-			.pipe(jsonEditor({ name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' }))
-			.pipe(through(function (file: File) {
-				packageJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
-
-		let productJsonContents = '';
-		const productJsonStream = readFiles(['product.json'], { base: '.' })
-			.pipe(jsonEditor((json: Record<string, unknown>) => {
-				json.commit = commit;
-				json.nlsMetadataHash = computeNLSMetadataHash(path.join(REPO_ROOT, sourceFolderName), commit);
-				json.date = readISODate(sourceFolderName);
-				json.version = version;
-				return json;
-			}))
-			.pipe(through(function (file: File) {
-				productJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
+		const manifest = readManifest('runtimes/server/package.json', { name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' });
+		const productFile = readManifest('product.json', {
+			commit,
+			nlsMetadataHash: computeNLSMetadataHash(path.join(REPO_ROOT, sourceFolderName), commit),
+			date: readISODate(sourceFolderName),
+			version
+		});
 
 		const license = readFiles(['runtimes/server/LICENSE'], { base: 'runtimes/server', allowEmpty: true });
 
@@ -363,8 +348,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		}
 
 		let result: NodeJS.ReadWriteStream = merge(
-			packageJsonStream,
-			productJsonStream,
+			Readable.from([manifest, productFile]),
 			license,
 			sources,
 			deps,
@@ -417,8 +401,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		result = inlineMeta(result, {
 			targetPaths: getBootstrapEntryPointsForTarget(type === 'reh' ? 'server' : 'server-web').map(entry => `${entry}.js`),
-			packageJsonFn: () => packageJsonContents,
-			productJsonFn: () => productJsonContents
+			packageJson: manifest.contents.toString()
 		});
 
 		return result.pipe(writeFiles(destination));

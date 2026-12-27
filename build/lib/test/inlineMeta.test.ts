@@ -30,8 +30,7 @@ suite('Bootstrap package metadata', () => {
 				contents: Buffer.from(original)
 			}))), {
 				targetPaths: getBootstrapEntryPointsForTarget(target).map(entry => `${entry}.js`),
-				packageJsonFn: () => packageJson,
-				productJsonFn: () => '{}'
+				packageJson
 			});
 			const output = await collectStream<File>(stream);
 			assert.deepStrictEqual(output.map(file => ({

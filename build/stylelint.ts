@@ -116,8 +116,8 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 			}
 		}
 
-		this.emit('data', file);
-	}, function () {
+		this.push(file);
+	}, function (done) {
 		if (errorCount > 0) {
 			reporter('All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `./scripts/test-documentation.sh|bat.`', false);
 		}
@@ -136,7 +136,7 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 				false
 			);
 		}
-		this.emit('end');
+		done();
 	});
 }
 
@@ -168,11 +168,11 @@ function stylelint(sources: string[] = Array.from(stylelintFilter), explicit = f
 		}, explicit))
 		.pipe(through(function (this, file: FileWithLines) {
 			fileCount++;
-			this.emit('data', file);
-		}, function () {
+			this.push(file);
+		}, function (done) {
 			console.info(`Stylelint: checked ${fileCount} CSS file${fileCount === 1 ? '' : 's'} in ${Date.now() - started}ms.`);
-			this.emit('end');
-		}));
+			done();
+		})).resume();
 }
 
 /**

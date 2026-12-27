@@ -538,14 +538,14 @@ function createL10nBundleForExtension(extensionFolderName: string, prefixWithBui
 					? { ...value, comment: previous.comment.concat(value.comment) }
 					: value;
 			}
-		}, function () {
+		}, function (done) {
 			if (Object.keys(messages).length) {
 				this.push(new File({
 					path: `extensions/${extensionFolderName}/bundle.l10n.json`,
 					contents: Buffer.from(JSON.stringify(messages))
 				}));
 			}
-			this.push(null);
+			done();
 		}));
 }
 
@@ -556,9 +556,8 @@ export const EXTERNAL_EXTENSIONS = [
 ];
 
 export function createXlfFilesForExtensions(): ThroughStream {
-	let counter: number = 0;
-	let folderStreamEnded: boolean = false;
-	let folderStreamEndEmitted: boolean = false;
+	let pending = 0;
+	let finish: (() => void) | undefined;
 	return through<string>(function (this: ThroughStream, extensionFolder) {
 		const folderStream = this;
 		const stat = fs.statSync(extensionFolder);
@@ -574,7 +573,7 @@ export function createXlfFilesForExtensions(): ThroughStream {
 		const manifestJson = JSON.parse(manifest);
 		const extensionId = manifestJson.publisher + '.' + manifestJson.name;
 
-		counter++;
+		pending++;
 		let _l10nMap: Map<string, l10nJsonFormat>;
 		function getL10nMap() {
 			if (!_l10nMap) {
@@ -614,7 +613,7 @@ export function createXlfFilesForExtensions(): ThroughStream {
 				this.emit('error', new Error(`${file.path} is not a valid extension nls file`));
 				return;
 			}
-		}, function () {
+		}, function (done) {
 			if (_l10nMap?.size > 0) {
 				const xlfFile = new File({
 					path: path.join(extensionsProject, extensionId + '.xlf'),
@@ -622,18 +621,16 @@ export function createXlfFilesForExtensions(): ThroughStream {
 				});
 				folderStream.push(xlfFile);
 			}
-			this.push(null);
-			counter--;
-			if (counter === 0 && folderStreamEnded && !folderStreamEndEmitted) {
-				folderStreamEndEmitted = true;
-				folderStream.push(null);
+			done();
+			if (--pending === 0) {
+				finish?.();
 			}
 		}));
-	}, function () {
-		folderStreamEnded = true;
-		if (counter === 0) {
-			folderStreamEndEmitted = true;
-			this.push(null);
+	}, function (done) {
+		if (pending === 0) {
+			done();
+		} else {
+			finish = done;
 		}
 	});
 }
@@ -783,7 +780,7 @@ export function prepareI18nPackFiles(resultingTranslationPaths: TranslationPath[
 		).catch(reason => {
 			errors.push(reason);
 		});
-	}, function () {
+	}, function (done) {
 		Promise.all(parsePromises)
 			.then(() => {
 				if (errors.length > 0) {
@@ -799,7 +796,7 @@ export function prepareI18nPackFiles(resultingTranslationPaths: TranslationPath[
 
 					resultingTranslationPaths.push({ id: extensionId, resourceName: `extensions/${extensionId}.i18n.json` });
 				}
-				this.push(null);
+				done();
 			})
 			.catch((reason) => {
 				this.emit('error', reason);
@@ -824,9 +821,9 @@ export function prepareIslFiles(language: Language): ThroughStream {
 		).catch(reason => {
 			this.emit('error', reason);
 		});
-	}, function () {
+	}, function (done) {
 		Promise.all(parsePromises)
-			.then(() => { this.push(null); })
+			.then(() => { done(); })
 			.catch(reason => {
 				this.emit('error', reason);
 			});

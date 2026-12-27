@@ -118,7 +118,7 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 			// The file goes inside of xx.asar
 			out.push(file.contents);
 		}
-	}, function () {
+	}, function (done) {
 
 		const finish = () => {
 			{
@@ -142,7 +142,7 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 				path: destFilename,
 				contents: contents
 			}));
-			this.push(null);
+			done();
 		};
 
 		// Call finish() only when all file inserts have finished...

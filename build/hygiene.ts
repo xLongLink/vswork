@@ -31,7 +31,7 @@ function filter(globs: readonly string[]) {
 	const matches = createGlobFilter(globs, false);
 	return through(function (file: BuildFile) {
 		if (matches(file.relative)) {
-			this.emit('data', file);
+			this.push(file);
 		}
 	});
 }
@@ -53,7 +53,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	const checkedFiles = new Set<string>();
 	const productJson = through(function (file: BuildFile) {
 		if (file.relative !== 'product.json' || process.env['BUILD_SOURCEVERSION']) {
-			this.emit('data', file);
+			this.push(file);
 			return;
 		}
 		checkedFiles.add(file.relative);
@@ -64,13 +64,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 			errorCount++;
 		}
 
-		this.emit('data', file);
+		this.push(file);
 	});
 
 	const checkUnicode = createGlobFilter(unicodeFilter, false);
 	const unicode = through(function (file: BuildFileWithLines) {
 		if (!checkUnicode(file.relative)) {
-			this.emit('data', file);
+			this.push(file);
 			return;
 		}
 		checkedFiles.add(file.relative);
@@ -107,7 +107,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 			}
 		});
 
-		this.emit('data', file);
+		this.push(file);
 	});
 
 	const indentation = through(function (file: BuildFileWithLines) {
@@ -131,7 +131,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 			}
 		});
 
-		this.emit('data', file);
+		this.push(file);
 	});
 
 	const copyrights = through(function (file: BuildFileWithLines) {
@@ -143,7 +143,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 			errorCount++;
 		}
 
-		this.emit('data', file);
+		this.push(file);
 	});
 
 	const formatPaths: string[] = [];
@@ -157,13 +157,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		} else {
 			formatPaths.push(name);
 		}
-		this.emit('data', file);
-	}, function () {
+		this.push(file);
+	}, function (done) {
 		if (!checkFormatting(formatPaths)) {
 			console.error('Run bun run format to fix formatting.');
 			errorCount++;
 		}
-		this.emit('end');
+		done();
 	});
 
 	const input = Array.isArray(some) ? hygieneFiles(some) : some ?? readFiles([...all], { base: '.', allowEmpty: true });
@@ -176,7 +176,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	]);
 	const trackCheckedFile = () => through(function (file: BuildFile) {
 		checkedFiles.add(file.relative);
-		this.emit('data', file);
+		this.push(file);
 	});
 
 	const result = input
@@ -203,15 +203,15 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				.pipe(trackCheckedFile())
 				.pipe(through(function (file: BuildFile) {
 					lintPaths.push(file.relative.replace(/\\/g, '/'));
-					this.emit('data', file);
-				}, async function () {
+					this.push(file);
+				}, async function (done) {
 					try {
 						if (lintPaths.length) {
 							errorCount += await oxlint(lintPaths);
 						}
-						this.emit('end');
+						done();
 					} catch (error) {
-						this.emit('error', error);
+						done(error);
 					}
 				}))
 		);
@@ -236,21 +236,21 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				if (process.env['TRAVIS'] && count % 10 === 0) {
 					process.stdout.write('.');
 				}
-				this.emit('data', data);
+				this.push(data);
 			},
-			function () {
+			function (done) {
 				process.stdout.write('\n');
 				console.log(`Hygiene checked ${checkedFiles.size} file${checkedFiles.size === 1 ? '' : 's'} in ${Date.now() - started}ms.`);
 				if (requestedPaths && checkedFiles.size === 0) {
-					this.emit('error', `No hygiene-eligible files matched the requested paths: ${requestedPaths.join(', ')}`);
+					done(new Error(`No hygiene-eligible files matched the requested paths: ${requestedPaths.join(', ')}`));
 				} else if (errorCount > 0) {
-					this.emit('error', `Hygiene failed with ${errorCount} errors. Check build/hygiene.ts.`);
+					done(new Error(`Hygiene failed with ${errorCount} errors. Check build/hygiene.ts.`));
 				} else {
-					this.emit('end');
+					done();
 				}
 			}
 		)
-	);
+	).resume();
 }
 
 function createGitIndexBuildFiles(paths: string[]): Promise<BuildFile[]> {

@@ -146,12 +146,12 @@ export function toPackagedLayout(dependencies: readonly IProductionDependency[])
 					return copy;
 				});
 				for (const copy of copies) {
-					this.emit('data', copy);
+					this.push(copy);
 				}
 				return;
 			}
 		}
-		this.emit('data', file);
+		this.push(file);
 	});
 }
 

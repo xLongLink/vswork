@@ -20,25 +20,25 @@ type FileWithSourcemap = File & { sourceMap: sm.RawSourceMap };
 export function nls(options: { preserveEnglish: boolean }): NodeJS.ReadWriteStream {
 	let base: string;
 	const files: FileWithSourcemap[] = [];
-	return through<FileWithSourcemap>(file => files.push(file), function () {
+	return through<FileWithSourcemap>(file => files.push(file), function (done) {
 		// Message indices depend on processing files in a stable order.
 		for (const f of files.sort((a, b) => a.path.localeCompare(b.path))) {
 			if (!f.sourceMap) {
-				return this.emit('error', new Error(`File ${f.relative} does not have sourcemaps.`));
+				return done(new Error(`File ${f.relative} does not have sourcemaps.`));
 			}
 
 			const source = f.sourceMap.sources[0];
 			if (!source) {
-				return this.emit('error', new Error(`File ${f.relative} does not have a source in the source map.`));
+				return done(new Error(`File ${f.relative} does not have a source in the source map.`));
 			}
 
 			const typescript = f.sourceMap.sourcesContent![0];
 			if (!typescript) {
-				return this.emit('error', new Error(`File ${f.relative} does not have the original content in the source map.`));
+				return done(new Error(`File ${f.relative} does not have the original content in the source map.`));
 			}
 
 			base = f.base;
-			this.emit('data', _nls.patchFile(f, typescript, options));
+			this.push(_nls.patchFile(f, typescript, options));
 		}
 		const emit = (name: string, text: string) => this.push(new File({ base, path: `${base}/${name}`, contents: Buffer.from(text) }));
 		emit('nls.metadata.json', JSON.stringify({ keys: _nls.moduleToNLSKeys, messages: _nls.moduleToNLSMessages }, null, '\t'));
@@ -48,7 +48,7 @@ export function nls(options: { preserveEnglish: boolean }): NodeJS.ReadWriteStre
  * Copyright (C) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------*/
 globalThis._VSCODE_NLS_MESSAGES=${serializeNlsData(_nls.allNLSMessages)};`);
-		this.push(null);
+		done();
 	});
 }
 

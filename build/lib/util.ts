@@ -92,7 +92,7 @@ export interface FilterStream extends NodeJS.ReadWriteStream {
 export function filter(fn: (data: any) => boolean): FilterStream {
 	const result = through(function (data) {
 		if (fn(data)) {
-			this.emit('data', data);
+			this.push(data);
 		} else {
 			result.restore.push(data);
 		}
@@ -136,7 +136,7 @@ export function untar(): Transform {
 						mode: entry.mode,
 						mtime: entry.mtime
 					});
-					self.emit('data', file);
+					self.push(file);
 				});
 			} else {
 				entry.resume();
