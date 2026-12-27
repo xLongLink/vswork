@@ -2,6 +2,7 @@
 	"compilerOptions": {
 		"module": "ES2022",
 		"moduleResolution": "bundler",
+		"types": ["node", "mocha"],
 		"noImplicitAny": true,
 		"removeComments": false,
 		"preserveConstEnums": true,

@@ -16,7 +16,7 @@ const options = minimist(process.argv.slice(2), {
 });
 
 if (options.help) {
-	console.info(`Usage: node ${path.basename(process.argv[1])} [options]`);
+	console.info(`Usage: bun ${path.basename(process.argv[1])} [options]`);
 	console.info('Options:');
 	console.info('  --commit, -c <commit>           The commit to test (required)');
 	console.info(`  --quality, -q <quality>         The quality to test (required, "stable", "insider" or "exploration")`);

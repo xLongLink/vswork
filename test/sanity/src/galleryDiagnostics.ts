@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { execFile } from 'child_process';
-import fetch from 'node-fetch';
 import { Page, Request, Response } from 'playwright';
 import { TestContext } from './context.js';
 
@@ -188,10 +187,11 @@ export class GalleryRequestMonitor {
 		const result: GalleryProbe = { startedAt: new Date().toISOString(), method: request.method(), url: request.url(), requestHeaders };
 		const start = Date.now();
 		try {
+			const body = request.method() === 'GET' || request.method() === 'HEAD' ? null : request.postDataBuffer();
 			const response = await fetch(request.url(), {
 				method: request.method(),
 				headers: requestHeaders,
-				body: request.method() === 'GET' || request.method() === 'HEAD' ? undefined : (request.postDataBuffer() ?? undefined),
+				body: body && new Uint8Array(body),
 				signal: AbortSignal.timeout(30_000)
 			});
 			result.status = response.status;

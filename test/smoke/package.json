@@ -4,22 +4,20 @@
   "license": "MIT",
   "main": "./src/main.js",
   "scripts": {
-    "compile": "bun run --cwd ../automation compile && bun run tsc",
+    "compile": "bun run --cwd ../automation compile && bun run --bun tsc",
     "watch-automation": "cd ../automation && bun run watch",
-    "watch-smoke": "bun run tsc --watch --preserveWatchOutput",
+    "watch-smoke": "bun run --bun tsc --watch --preserveWatchOutput",
     "watch": "bun run --parallel watch-automation watch-smoke"
   },
   "dependencies": {
     "graceful-fs": "^4.2.11",
-    "minimist": "^1.2.8",
-    "node-fetch": "^2.6.7"
+    "minimist": "^1.2.8"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/minimist": "^1.2.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "@types/node-fetch": "^2.5.10",
     "@vscode/test-electron": "^2.4.0",
     "mocha": "^10.8.2"
   }

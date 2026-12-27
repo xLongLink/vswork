@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import driver from '../../../src/vs/workbench/services/driver/common/driver.ts' with { type: 'text' };
 
-const driver = new URL('../../../src/vs/workbench/services/driver/common/driver.ts', import.meta.url);
-const definition = /\/\/\*START([\s\S]*?)\/\/\*END/.exec(await readFile(driver, 'utf8'))?.[1].trim();
+const definition = /\/\/\*START([\s\S]*?)\/\/\*END/.exec(driver)?.[1].trim();
 if (!definition) {
-	throw new Error(`Missing driver definition between //*START and //*END in ${driver}`);
+	throw new Error('Missing driver definition between //*START and //*END in driver.ts');
 }
 
 const contents = `/*---------------------------------------------------------------------------------------------

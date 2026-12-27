@@ -83,7 +83,7 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
 		const [name, inlineValue] = argument.startsWith('--') && argument.includes('=') ? [argument.slice(0, argument.indexOf('=')), argument.slice(argument.indexOf('=') + 1)] : [argument, undefined];
 		switch (name) {
 			case '--help':
-				writeStdout('Usage: node build/scripts/code-oss-launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--agents] [--disable-workspace-trust] -- <Code OSS arguments>\n');
+				writeStdout('Usage: bun build/scripts/code-oss-launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--agents] [--disable-workspace-trust] -- <Code OSS arguments>\n');
 				process.exit(0);
 			case '--agents': agents = true; break;
 			case '--session-title': sessionTitle = inlineValue ?? value(index++, name); break;
@@ -134,7 +134,8 @@ async function main(): Promise<number> {
 	const options = parseArguments(args, fromPowerShell);
 
 	const repo = path.resolve(options.repo ?? process.cwd());
-	const codeScript = path.join(repo, 'scripts', process.platform === 'win32' ? 'code.bat' : 'code.sh');
+	const script = process.platform === 'win32' ? 'code.bat' : 'code.sh';
+	const codeScript = existsSync(path.join(repo, 'build/scripts', script)) ? path.join(repo, 'build/scripts', script) : path.join(repo, 'scripts', script);
 	if (!existsSync(codeScript)) {
 		throw new UsageError(options.repo ? `Could not find a Code OSS launcher at ${codeScript}. Pass --repo <vscode-repo-root>.` : `Could not find a vscode checkout in ${repo}. Pass --repo <vscode-repo-root>.`);
 	}

@@ -5,14 +5,13 @@
   "type": "module",
   "main": "./out/index.js",
   "scripts": {
-    "compile": "tsc",
-    "start": "node ./out/index.js"
+    "compile": "bun run --bun tsc",
+    "start": "bun ./src/index.ts"
   },
   "dependencies": {
     "minimist": "^1.2.8",
     "mocha": "^11.7.5",
     "mocha-junit-reporter": "^2.2.1",
-    "node-fetch": "^3.3.2",
     "playwright": "^1.57.0"
   },
   "devDependencies": {
