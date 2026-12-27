@@ -12,6 +12,7 @@ export const browserLibraries = [
 	'src/vs/base/browser/dompurify/dompurify',
 	'src/vs/base/common/marked/marked',
 	'src/vs/base/common/semver/semver',
+	'src/vs/base/common/yaml-parser',
 ];
 
 if (import.meta.main) {
