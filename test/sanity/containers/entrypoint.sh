@@ -19,6 +19,10 @@ fi
 export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
 echo "Running sanity tests"
+case "$(uname -m)" in
+	armv6l|armv7l|armv8l) set -- node /root/out/index.js "$@" ;;
+	*) set -- bun /root/src/index.ts "$@" ;;
+esac
 for arg in "$@"; do
 	if [ "$arg" = "--setuid-sandbox" ]; then
 		# Only the dedicated setuid pass needs a non-root runner and privileged package installation.
@@ -35,7 +39,7 @@ for arg in "$@"; do
 		chown sanity /root
 		mkdir -p /root/screenshots /root/crash-dumps
 		chown -R sanity /root/screenshots /root/crash-dumps
-		exec runuser -u sanity -- node /root/out/index.js "$@"
+		exec runuser -u sanity -- "$@"
 	fi
 done
-node /root/out/index.js "$@"
+exec "$@"

@@ -33,28 +33,27 @@ async function runBun(args: string[], cwd: string, env: NodeJS.ProcessEnv): Prom
 }
 
 async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
-	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'build/runtimes' || dir === '.build/distro/npm/remote')) {
+	const container = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'];
+	if (container && (dir === 'build/runtimes' || dir === '.build/distro/npm/remote')) {
+		const { bunImage } = await import('../docker/bunImage.ts');
 		const sudo = (args: string[]) => $`sudo ${args}`.cwd(root).env(env);
 		const userinfo = os.userInfo();
-		const bunVersion = getPinnedBunVersion(root);
-		if (!bunVersion) {
-			throw new Error('The root package.json must pin bun in its packageManager field.');
-		}
 		const storeDir = '/root/vscode/.build/bun-store-container';
 		const buildServer = dir === 'build/runtimes' ? ' && bun /root/vscode/build/npm/postinstall.ts --server-native' : '';
 		const containerPlatform = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM'];
-		log(dir, `Installing dependencies inside container ${process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME']}...`);
+		const platform = containerPlatform ? ['--platform', containerPlatform] : [];
+		log(dir, `Installing dependencies inside container ${container}...`);
+		const image = await bunImage(container, platform, true);
 
 		await sudo([
-			'docker', 'run',
-			...(containerPlatform ? ['--platform', containerPlatform] : []),
+			'docker', 'run', '--rm', ...platform,
 			'-e', 'GITHUB_TOKEN',
 			'-v', `${process.env['VSCODE_HOST_MOUNT']}:/root/vscode`,
 			'-v', `${process.env['VSCODE_HOST_MOUNT']}/.build/.gitconfig-distro:/root/.gitconfig`,
 			'-v', `${process.env['VSCODE_NPMRC_PATH']}:/root/.npmrc`,
 			'-w', path.resolve('/root/vscode', dir),
-			process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'],
-			'sh', '-c', `chown -R root:root ${path.resolve('/root/vscode', dir)} && export PATH="/root/vscode/.build/nodejs-musl/usr/local/bin:$PATH" && npm i -g node-gyp-build bun@${bunVersion} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}`
+			image,
+			'sh', '-c', `chown -R root:root ${path.resolve('/root/vscode', dir)} && bun install --frozen-lockfile --cache-dir ${storeDir}${buildServer}`
 		]);
 		await sudo(['chown', '-R', `${userinfo.uid}:${userinfo.gid}`, path.resolve(root, dir)]);
 		if (fs.existsSync(path.join(root, '.build', 'bun-store-container'))) {
