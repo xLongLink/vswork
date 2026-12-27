@@ -1,6 +1,9 @@
 name: Prepare test runtime
 description: Restore the client and Electron, or warm one baseline on main
 inputs:
+  client-key:
+    required: true
+    description: Compiled client cache key from dependency preparation
   shared:
     default: 'false'
     description: Use the client transpiled by the dependency job
@@ -30,7 +33,7 @@ runs:
           out
           !out/vs/artcraft
           .build/client-files.json
-        key: client-${{ hashFiles('build/next/*.ts', '!build/next/build-fast.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/lib/prepareClient.ts') }}
+        key: ${{ inputs.client-key }}
     - name: Transpile client
       if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
       shell: bash
