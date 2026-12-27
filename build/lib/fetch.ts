@@ -8,8 +8,7 @@ import VinylFile from 'vinyl';
 import log from 'fancy-log';
 import ansiColors from 'ansi-colors';
 import crypto from 'crypto';
-import through2 from 'through2';
-import { Readable, Stream, type Duplex } from 'stream';
+import { Readable, type Duplex } from 'stream';
 
 export interface IFetchOptions {
 	base?: string;
@@ -40,15 +39,15 @@ export function fetchUrls(urls: string[] | string, options: IFetchOptions): Dupl
 
 	return Readable.from(urls).pipe(mapStream<string, VinylFile | void>((data: string, cb) => {
 		const url = [options.base, data].join('');
-		fetchUrl(url, options).then(file => {
-			cb(undefined, file);
+		fetchUrl(url, options).then(contents => {
+			cb(undefined, new VinylFile({ cwd: '/', base: options.base, path: url, contents }));
 		}, error => {
 			cb(error);
 		});
 	}));
 }
 
-export async function fetchUrl(url: string, options: IFetchOptions, retries = 10, retryDelay = 1000): Promise<VinylFile> {
+export async function fetchUrl(url: string, options: IFetchOptions, retries = 10, retryDelay = 1000): Promise<Buffer> {
 	const verbose = !!options.verbose || !!process.env['CI'] || !!process.env['BUILD_ARTIFACTSTAGINGDIRECTORY'] || !!process.env['GITHUB_WORKSPACE'];
 	try {
 		let startTime = 0;
@@ -84,12 +83,7 @@ export async function fetchUrl(url: string, options: IFetchOptions, retries = 10
 				if (verbose) {
 					log(`Fetched response body buffer: ${ansiColors.magenta(`${(contents as Buffer).byteLength} bytes`)}`);
 				}
-				return new VinylFile({
-					cwd: '/',
-					base: options.base,
-					path: url,
-					contents
-				});
+				return contents;
 			}
 			let err = `Request ${ansiColors.magenta(url)} failed with status code: ${response.status}`;
 			if (response.status === 403) {
@@ -160,36 +154,24 @@ interface IGitHubRelease {
 	assets: { name: string; url: string }[];
 }
 
-/**
- * @param repo for example `Microsoft/vscode`
- * @param version for example `16.17.1` - must be a valid releases tag
- * @param assetName for example (name) => name === `win-x64-node.exe` - must be an asset that exists
- * @returns a stream with the asset as file
- */
-export function fetchGithub(repo: string, options: IGitHubAssetOptions): Stream {
+export async function fetchGithub(repo: string, options: IGitHubAssetOptions): Promise<Buffer> {
 	if (!/^[a-f0-9]{64}$/.test(options.checksumSha256)) {
 		throw new Error(`Missing or invalid SHA-256 for GitHub release asset ${repo}@${options.version}`);
 	}
 	const cleanRepo = repo.replace(/^\/|\/$/g, '');
-	return fetchUrls(`/repos/${cleanRepo}/releases/tags/v${options.version}`, {
-		base: 'https://api.github.com',
+	const data = await fetchUrl(`https://api.github.com/repos/${cleanRepo}/releases/tags/v${options.version}`, {
 		verbose: options.verbose,
 		nodeFetchOptions: { headers: ghApiHeaders }
-	}).pipe(through2.obj(async function (file, _enc, callback) {
-		const release = JSON.parse(file.contents.toString()) as IGitHubRelease;
-		const assetFilter = typeof options.name === 'string' ? (name: string) => name === options.name : options.name;
-		const asset = release.assets.find(a => assetFilter(a.name));
-		if (!asset) {
-			return callback(new Error(`Could not find asset in release of ${repo} @ ${options.version}`));
-		}
-		try {
-			callback(null, await fetchUrl(asset.url, {
-				nodeFetchOptions: { headers: ghDownloadHeaders },
-				verbose: options.verbose,
-				checksumSha256: options.checksumSha256
-			}));
-		} catch (error) {
-			callback(error);
-		}
-	}));
+	});
+	const release = JSON.parse(data.toString()) as IGitHubRelease;
+	const matches = typeof options.name === 'string' ? (name: string) => name === options.name : options.name;
+	const asset = release.assets.find(a => matches(a.name));
+	if (!asset) {
+		throw new Error(`Could not find asset in release of ${repo} @ ${options.version}`);
+	}
+	return fetchUrl(asset.url, {
+		nodeFetchOptions: { headers: ghDownloadHeaders },
+		verbose: options.verbose,
+		checksumSha256: options.checksumSha256
+	});
 }

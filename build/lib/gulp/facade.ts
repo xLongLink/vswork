@@ -24,7 +24,6 @@ import jsonEditor_ from 'gulp-json-editor';
 import mergeJson_ from 'gulp-merge-json';
 import bom_ from 'gulp-bom';
 import buffer_ from 'gulp-buffer';
-import vinylZip_ from '@vscode/gulp-vinyl-zip';
 import sort_ from 'gulp-sort';
 import g from 'gulp';
 
@@ -66,7 +65,6 @@ export const jsonEditor = jsonEditor_;
 export const mergeJson = mergeJson_;
 export const bom = bom_;
 export const buffer = buffer_;
-export const vinylZip = vinylZip_;
 export const sort = sort_;
 
 export const gulp = {

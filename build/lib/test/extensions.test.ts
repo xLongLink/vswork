@@ -4,14 +4,45 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { collectStream } from './collectStream.ts';
+import { createHash } from 'node:crypto';
+import { pipeline } from 'node:stream/promises';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { suite, test } from 'node:test';
-import type VinylFile from 'vinyl';
-import { createVscodeignoreFilter, getSharedExtensionDependencyStream, isPackagedTypeScriptFile } from '../extensions.ts';
-import { cleanNodeModules } from '../util.ts';
+import { ZipFile } from 'yazl';
+import { ensureBuiltInExtension } from '../builtInExtensions.ts';
+import { createVscodeignoreFilter, copySharedDependency, isPackagedTypeScriptFile } from '../extensions.ts';
+
+test('a verified VSIX replaces the cached extension only after its manifest is validated', async t => {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vswork-vsix-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const vsix = path.join(root, 'test.vsix');
+	const zip = new ZipFile();
+	zip.addBuffer(Buffer.from('{"version":"2.0.0"}'), 'extension/package.json');
+	zip.addBuffer(Buffer.from('entry'), 'extension/dist/main.js');
+	zip.addBuffer(Buffer.from('outside'), 'other.txt');
+	zip.end();
+	await pipeline(zip.outputStream, fs.createWriteStream(vsix));
+
+	const metadata = { id: 'test', publisherDisplayName: 'publisher', publisherId: { publisherId: 'id', publisherName: 'publisher', displayName: 'publisher', flags: '' } };
+	const extension = { name: 'publisher.test', repo: '', version: '2.0.0', vsix, metadata, sha256: createHash('sha256').update(fs.readFileSync(vsix)).digest('hex') };
+	const destination = path.join(root, extension.name);
+	const manifest = path.join(destination, 'package.json');
+	fs.mkdirSync(destination);
+	fs.writeFileSync(manifest, '{"version":"1.0.0"}');
+	await assert.rejects(ensureBuiltInExtension({ ...extension, sha256: '0'.repeat(64) }, root), /Checksum mismatch/);
+	await assert.rejects(ensureBuiltInExtension({ ...extension, version: '3.0.0' }, root), /Unexpected version/);
+	assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).version, '1.0.0');
+
+	await ensureBuiltInExtension(extension, root);
+	assert.equal(fs.readFileSync(path.join(destination, 'dist/main.js'), 'utf8'), 'entry');
+	assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).__metadata.id, metadata.id);
+	assert.ok(!fs.existsSync(path.join(destination, 'other.txt')));
+	fs.unlinkSync(vsix);
+	assert.equal(await ensureBuiltInExtension(extension, root), destination);
+	assert.deepStrictEqual(fs.readdirSync(root), [extension.name]);
+});
 
 suite('isPackagedTypeScriptFile', () => {
 	test('keeps package.json and lib, without the compiler, typescriptServices and most declarations', () => {
@@ -56,8 +87,8 @@ suite('isPackagedTypeScriptFile', () => {
 	});
 });
 
-suite('getSharedExtensionDependencyStream', () => {
-	test('places the files of a package in Bun\'s virtual store at their destination, for the module filters', async t => {
+suite('copySharedDependency', () => {
+	test('places the files of a package in Bun\'s virtual store at their destination, for the module filters', t => {
 		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-extensions-'));
 		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 		const folder = path.join(root, 'node_modules', '.bun', 'x@1.0.0', 'node_modules', 'x');
@@ -68,10 +99,10 @@ suite('getSharedExtensionDependencyStream', () => {
 		const moduleIgnore = path.join(root, '.moduleignore');
 		fs.writeFileSync(moduleIgnore, 'x/README.md\n');
 
-		const packaged = await collectStream<VinylFile>(getSharedExtensionDependencyStream(folder, 'extensions/node_modules/x')
-			.pipe(cleanNodeModules(moduleIgnore)));
-
-		assert.deepStrictEqual(packaged.filter(file => !file.isDirectory()).map(file => file.relative.split(path.sep).join('/')), ['extensions/node_modules/x/index.js']);
+		copySharedDependency(folder, 'extensions/node_modules/x', root, [moduleIgnore]);
+		const packaged = path.join(root, 'extensions/node_modules/x');
+		assert.deepStrictEqual(fs.readdirSync(packaged), ['index.js']);
+		assert.strictEqual(fs.readFileSync(path.join(packaged, 'index.js'), 'utf8'), 'index.js');
 	});
 });
 

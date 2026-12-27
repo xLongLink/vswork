@@ -42,7 +42,7 @@ suite('fetchUrl', () => {
 					response.end();
 				}
 			}, 100);
-		}, async url => (await fetchUrl(url, { idleTimeout: 1000 }, 0)).contents?.toString());
+		}, async url => (await fetchUrl(url, { idleTimeout: 1000 }, 0)).toString());
 
 		assert.deepStrictEqual({ stalled, slow }, {
 			stalled: { message: 'No data received for 300 ms', abortedBeforeTheWholeDownloadTimeout: true },
@@ -52,9 +52,9 @@ suite('fetchUrl', () => {
 });
 
 suite('fetchGithub', () => {
-	test('rejects missing or malformed release asset checksums before downloading', () => {
+	test('rejects missing or malformed release asset checksums before downloading', async () => {
 		for (const checksumSha256 of ['', 'not-a-digest']) {
-			assert.throws(() => fetchGithub('publisher/repo', {
+			await assert.rejects(fetchGithub('publisher/repo', {
 				version: '1.0.0',
 				name: 'extension.vsix',
 				checksumSha256,

@@ -15,7 +15,6 @@ import { getFlatProductionDependencies, toPackagedLayout } from './lib/dependenc
 import vfs from 'vinyl-fs';
 import packageJson from '../package.json' with { type: 'json' };
 import { compileApiProposalNamesTask, copyCodiconsTask } from './lib/compilation.ts';
-import * as extensions from './lib/extensions.ts';
 import { runEsbuildBundle } from './lib/esbuild.ts';
 
 const REPO_ROOT = path.dirname(import.meta.dirname);
@@ -83,12 +82,7 @@ function packageTask(sourceFolderName: string, destinationFolderName: string) {
 	};
 }
 
-const compileWebExtensionsBuildTask = task.define('compile-web-extensions-build', task.series(
-	task.define('clean-web-extensions-build', util.rimraf('.build/web/extensions')),
-	task.define('bundle-web-extensions-build', () => extensions.packageAllLocalExtensionsStream(true).pipe(gulp.dest('.build/web'))),
-	task.define('bundle-marketplace-web-extensions-build', () => extensions.packageMarketplaceExtensionsStream(true).pipe(gulp.dest('.build/web'))),
-	task.define('bundle-web-extension-media-build', () => extensions.buildExtensionMedia(false, '.build/web/extensions')),
-));
+const compileWebExtensionsBuildTask = task.define('compile-web-extensions-build', async () => (await import('./ci/extensions.ts')).packageWebExtensions());
 task.task(compileWebExtensionsBuildTask);
 
 const dashed = (str: string) => (str ? `-${str}` : ``);

@@ -8,7 +8,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, suite, test } from 'node:test';
-import { createTsgoStream, spawnTsgo } from '../tsgo.ts';
+import { spawnTsgo } from '../tsgo.ts';
 
 suite('tsgo', () => {
 	let root: string;
@@ -36,12 +36,7 @@ suite('tsgo', () => {
 		await assert.rejects(fs.access(path.join(root, 'entry.js')), { code: 'ENOENT' });
 	});
 
-	test('reports compiler failures through the watch stream', async () => {
-		const stream = createTsgoStream(path.join(root, 'missing.json'), { taskName: 'test', noEmit: true });
-		const error = await new Promise<Error>((resolve, reject) => {
-			stream.once('end', () => reject(new Error('Expected a stream error')));
-			stream.once('error', resolve);
-		});
-		assert.match(error.message, /tsgo exited with code/);
+	test('rejects failed compiler runs', async () => {
+		await assert.rejects(spawnTsgo(path.join(root, 'missing.json'), { taskName: 'test', noEmit: true }), /tsgo exited with code/);
 	});
 });
