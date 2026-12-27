@@ -75,10 +75,8 @@ async function packageWeb(bundle: string) {
 	});
 }
 
-if (import.meta.main) {
-	process.chdir(root);
-	const minify = process.argv.includes('--minify');
-	if (!process.argv.includes('--ci')) {
+export async function buildWeb(minify: boolean, ci: boolean) {
+	if (!ci) {
 		writeApiProposalNames();
 		await writeISODate('out-build')();
 	}
@@ -87,4 +85,9 @@ if (import.meta.main) {
 	const sourceMaps = minify ? `https://main.vscode-cdn.net/sourcemaps/${getVersion(root)}/core` : undefined;
 	await runBundle('web', minify, sourceMaps);
 	await packageWeb(bundleDirectory('web', minify));
+}
+
+if (import.meta.main) {
+	process.chdir(root);
+	await buildWeb(process.argv.includes('--minify'), process.argv.includes('--ci'));
 }

@@ -3,47 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { spawn as _spawn } from 'child_process';
-import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
-
-async function spawn(cmd: string, args: string[], opts?: Parameters<typeof _spawn>[2]) {
-	return new Promise<void>((c, e) => {
-		const child = _spawn(cmd, args, { shell: true, stdio: 'inherit', env: process.env, ...opts });
-		child.on('close', code => code === 0 ? c() : e(`Returned ${code}`));
-	});
-}
-
-async function main() {
-	await spawn('bun', ['install', '--frozen-lockfile']);
-
-	for (const extension of readdirSync('src/extensions')) {
-		try {
-			const packageJSON = JSON.parse(readFileSync(join('src/extensions', extension, 'package.json')).toString());
-			if (!(packageJSON && packageJSON.scripts && packageJSON.scripts['update-grammar'])) {
-				continue;
-			}
-		} catch {
-			continue;
-		}
-
-		await spawn('bun', ['run', 'update-grammar'], { cwd: `src/extensions/${extension}` });
-	}
-
-	// run integration tests
-
-	if (process.platform === 'win32') {
-		_spawn('.\\build\\scripts\\test-integration.bat', [], { shell: true, env: process.env, stdio: 'inherit' });
-	} else {
-		_spawn('/bin/bash', ['./build/scripts/test-integration.sh'], { env: process.env, stdio: 'inherit' });
-	}
-}
+import { $, file, Glob } from 'bun';
+import { dirname } from 'node:path';
 
 if (import.meta.main) {
-	try {
-		await main();
-	} catch (err) {
-		console.error(err);
-		process.exit(1);
+	await $`bun run setup`;
+	const manifests = new Glob('src/extensions/*/package.json');
+	for (const manifest of [...manifests.scanSync()].sort()) {
+		const pkg = await file(manifest).json().catch(() => undefined);
+		if (pkg?.scripts?.['update-grammar']) {
+			await $`bun run update-grammar`.cwd(dirname(manifest));
+		}
 	}
+
+	const integration = process.platform === 'win32'
+		? ['cmd.exe', '/c', 'build\\scripts\\test-integration.bat']
+		: ['/bin/bash', './build/scripts/test-integration.sh'];
+	process.exitCode = await Bun.spawn(integration, { stdio: ['inherit', 'inherit', 'inherit'] }).exited;
 }
