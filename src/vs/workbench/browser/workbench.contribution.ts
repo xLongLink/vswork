@@ -100,7 +100,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			[NEW_TAB_BUTTON_SETTING]: {
 				'type': 'boolean',
 				tags: ['experimental', 'onExp'],
-				'markdownDescription': localize('newTabButton', "Controls whether the editor tab bar shows a button to open a new tab, such as a new untitled file or a chat."),
+				'markdownDescription': localize('newTabButton', "Controls whether the editor tab bar shows a button to open a new tab, such as a new untitled file."),
 				'default': false,
 				// The treatment keeps the name of the setting before its rename, so that existing assignments still apply
 				experiment: { mode: 'auto', name: 'config.workbench.editor.experimental.newTabButton' }
@@ -416,7 +416,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			},
 			'workbench.editor.openLinksInModalOnMiddleClick': {
 				'type': 'boolean',
-				'description': localize('openLinksInModalOnMiddleClick', "Controls whether middle-clicking a link in chat or the Markdown editor opens the target in a modal editor overlay."),
+				'description': localize('openLinksInModalOnMiddleClick', "Controls whether middle-clicking a link in the Markdown editor opens the target in a modal editor overlay."),
 				'default': false
 			},
 			'workbench.editor.swipeToNavigate': {
@@ -563,29 +563,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'description': localize('suggestCommands', "Controls whether the command palette should have a list of commonly used commands."),
 				'default': false
 			},
-			'workbench.commandPalette.experimental.askChatLocation': {
-				'type': 'string',
-				tags: ['experimental'],
-				'description': localize('askChatLocation', "Controls where the command palette should ask chat questions."),
-				'default': 'chatView',
-				enum: ['chatView', 'quickChat'],
-				enumDescriptions: [
-					localize('askChatLocation.chatView', "Ask chat questions in the Chat view."),
-					localize('askChatLocation.quickChat', "Ask chat questions in Quick Chat.")
-				]
-			},
-			'workbench.commandPalette.showAskInChat': {
-				'type': 'boolean',
-				tags: ['experimental'],
-				'description': localize('showAskInChat', "Controls whether the command palette shows 'Ask in Chat' option at the bottom."),
-				'default': true
-			},
-			'workbench.commandPalette.experimental.enableNaturalLanguageSearch': {
-				'type': 'boolean',
-				tags: ['experimental'],
-				'description': localize('enableNaturalLanguageSearch', "Controls whether the command palette should include similar commands. You must have an extension installed that provides Natural Language support."),
-				'default': true
-			},
 			'workbench.quickOpen.closeOnFocusLost': {
 				'type': 'boolean',
 				'description': localize('closeOnFocusLost', "Controls whether Quick Open should close automatically once it loses focus."),
@@ -651,8 +628,8 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 			'workbench.secondarySideBar.defaultVisibility': {
 				'type': 'string',
 				'enum': ['hidden', 'visibleInWorkspace', 'visible', 'maximizedInWorkspace', 'maximized'],
-				'default': 'visibleInWorkspace',
-				'description': localize('secondarySideBarDefaultVisibility', "Controls the default visibility of the secondary side bar in workspaces or empty windows that are opened for the first time. Can be overridden by the agent sessions startup editor setting."),
+				'default': 'hidden',
+				'description': localize('secondarySideBarDefaultVisibility', "Controls the default visibility of the secondary side bar in workspaces or empty windows that are opened for the first time."),
 				'enumDescriptions': [
 					localize('workbench.secondarySideBar.defaultVisibility.hidden', "The secondary side bar is hidden by default."),
 					localize('workbench.secondarySideBar.defaultVisibility.visibleInWorkspace', "The secondary side bar is visible by default if a workspace is opened."),
@@ -786,11 +763,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'default': 'ui',
 				'scope': ConfigurationScope.WINDOW
 			},
-			'workbench.settings.showAISearchToggle': {
-				'type': 'boolean',
-				'default': true,
-				'description': localize('settings.showAISearchToggle', "Controls whether the AI search results toggle is shown in the search bar in the Settings editor after doing a search and once AI search results are available."),
-			},
 			'workbench.hover.delay': {
 				'type': 'number',
 				'description': localize('workbench.hover.delay', "Controls the delay in milliseconds after which the hover is shown for workbench items (ex. some extension provided tree view items). Already visible items may require a refresh before reflecting this setting change."),
@@ -912,7 +884,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				],
 				'default': ModernUIEditorTabStyle.Connected,
 				'tags': ['experimental'],
-				'markdownDescription': localize({ key: 'modernUIEditorTabStyle', comment: ['{0} is a placeholder for a setting identifier.'] }, "Controls the editor tab style when {0} is enabled, and the chat and side-panel tab style in the Agents window. High contrast themes retain explicit selection and focus borders.", '`#workbench.experimental.modernUI#`'),
+				'markdownDescription': localize({ key: 'modernUIEditorTabStyle', comment: ['{0} is a placeholder for a setting identifier.'] }, "Controls the editor tab style when {0} is enabled. High contrast themes retain explicit selection and focus borders.", '`#workbench.experimental.modernUI#`'),
 			},
 		}
 	});

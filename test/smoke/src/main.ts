@@ -463,7 +463,7 @@ const smokeTestSuite = describe(`VSCode Smoke Tests (${opts.web ? 'Web' : 'Elect
 	if (!opts.web && !opts.remote) { setupBrowserViewTests(logger); }
 	// Native policy fixtures modify OS state outside the test profile; opt in only on disposable runners so you don't break your own machine.
 	if (!opts.web && !opts.remote && process.env.VSCODE_SMOKE_TEST_POLICY === '1') { setupPolicyTests(logger); }
-	setupAccessibilityTests(logger, opts, quality);
+	setupAccessibilityTests(logger, opts);
 });
 
 if (shard && shard.total > 1) {

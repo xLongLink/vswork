@@ -221,32 +221,18 @@ import './contrib/notebook/browser/notebook.contribution.js';
 // Speech
 import './contrib/speech/browser/speech.contribution.js';
 
-// Chat
-import './contrib/chat/browser/chat.shared.contribution.js';
-import './contrib/chat/browser/sessionObserver/sessionObserver.contribution.js';
+// Services used by the workbench and extension host
+import './contrib/chat/browser/chatServices.js';
 import './contrib/chat/browser/chat.contribution.js';
-import './contrib/chat/browser/chat.view.contribution.js';
 import './contrib/inlineChat/browser/inlineChat.contribution.js';
 
-// Copilot Voice
-import './contrib/agentsVoice/browser/agentsVoice.contribution.js';
-import './contrib/mcp/browser/mcp.contribution.js';
-import './contrib/mcp/browser/mcp.view.contribution.js';
+import './contrib/mcp/browser/mcpServices.js';
 import './contrib/chat/browser/chatSessions/chatSessions.contribution.js';
 import './contrib/sessions/browser/editorWindow/editorWindowSessions.contribution.js';
-// Agent Feedback on the changes of the chat an editor window shows, while its experimental setting is on
-import './contrib/sessions/browser/agentFeedback/editorWindowAgentFeedback.contribution.js';
-import './contrib/sessionChanges/browser/sessionChanges.contribution.js';
-import './contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.js';
-import './contrib/sessions/browser/chatView/chatViewOpenInChatPart.contribution.js';
 import './contrib/sessions/providers/agentsView/browser/agentsViewProviders.contribution.js';
-// Worktree support of the editor window, not of the Agents window or its mobile package
-import './contrib/chat/browser/contextContrib/chatContext.contribution.js';
-import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
-import './contrib/sessions/browser/chatView/chatViewSessionsList.contribution.js';
-// Continue on > Web and Mobile for cloud and local sessions
-// Forwarded ports of the cloud sandbox a chat runs in
 import './contrib/sessions/browser/sessionPorts/editorWindowSessionPorts.contribution.js';
+import './contrib/sessionChanges/browser/sessionChanges.contribution.js';
+import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
 
 // Screenshot Tool
 import './contrib/screenshotTool/browser/screenshotTool.contribution.js';
@@ -412,14 +398,8 @@ import './contrib/welcomeWalkthrough/browser/walkThrough.contribution.js';
 import './contrib/welcomeViews/common/viewsWelcome.contribution.js';
 import './contrib/welcomeViews/common/newFile.contribution.js';
 
-// Welcome Onboarding
-import './contrib/welcomeOnboarding/browser/welcomeOnboarding.contribution.js';
-
 // Onboarding (scenario engine)
 import './contrib/onboarding/browser/onboarding.contribution.js';
-import './contrib/chat/browser/onboarding/modelPickerTryout.contribution.js';
-import './contrib/chat/browser/onboarding/agentsWindowTryouts.contribution.js';
-import './contrib/chat/browser/onboarding/agentPickerSpotlight.contribution.js';
 import './contrib/codeEditor/browser/diffEditorTryout.contribution.js';
 
 // Call Hierarchy
@@ -449,9 +429,6 @@ import './contrib/userDataProfile/browser/userDataProfile.contribution.js';
 
 // Continue Edit Session
 import './contrib/editSessions/browser/editSessions.contribution.js';
-
-// Remote Coding Agents
-import './contrib/remoteCodingAgents/browser/remoteCodingAgents.contribution.js';
 
 // Code Actions
 import './contrib/codeActions/browser/codeActions.contribution.js';
@@ -499,9 +476,6 @@ import './contrib/dropOrPasteInto/browser/dropOrPasteInto.contribution.js';
 
 // Edit Telemetry
 import './contrib/editTelemetry/browser/editTelemetry.contribution.js';
-
-// AI Tool Usage
-import './contrib/aiToolUsage/browser/aiToolUsage.contribution.js';
 
 // Opener
 import './contrib/opener/browser/opener.contribution.js';

@@ -46,7 +46,7 @@ import '../platform/customizationMarketplace/electron-browser/customizationMarke
 import './services/clipboard/electron-browser/clipboardService.js';
 import './services/contextmenu/electron-browser/contextmenuService.js';
 import './services/workspaces/electron-browser/workspaceEditingService.js';
-import './services/agentsMode/electron-browser/agentsMode.contribution.js';
+import './services/agentsMode/browser/browserAgentsModeService.js';
 import './services/configurationResolver/electron-browser/configurationResolverService.js';
 import './services/accessibility/electron-browser/accessibilityService.js';
 import './services/keybinding/electron-browser/nativeKeyboardLayout.js';
@@ -165,8 +165,6 @@ import './contrib/userDataSync/electron-browser/userDataSync.contribution.js';
 // Tags
 import './contrib/tags/electron-browser/workspaceTagsService.js';
 import './contrib/tags/electron-browser/tags.contribution.js';
-// AI Tool Usage
-import './contrib/aiToolUsage/electron-browser/aiToolUsage.contribution.js';
 // Performance
 import './contrib/performance/electron-browser/performance.contribution.js';
 
@@ -209,9 +207,6 @@ import './contrib/modernUI/electron-browser/frostedGlass.contribution.js';
 
 // Emergency Alert
 import './contrib/emergencyAlert/electron-browser/emergencyAlert.contribution.js';
-
-// MCP
-import './contrib/mcp/electron-browser/mcp.contribution.js';
 
 // Policy Export
 import './contrib/policyExport/electron-browser/policyExport.contribution.js';
