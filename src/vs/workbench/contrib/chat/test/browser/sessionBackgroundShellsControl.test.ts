@@ -211,7 +211,7 @@ suite('SessionBackgroundShellsControl', () => {
 		const startedAt = new Date(0).toISOString();
 		const description = 'Stop the non-exiting isolated test process and start it again with a fresh profile';
 		const shells = observableValue<readonly IChatBackgroundShell[]>('shells', [
-			{ id: 'described', description: `  ${description} `, command: 'kill -KILL 41810; ./scripts/code.sh', startedAt },
+			{ id: 'described', description: `  ${description} `, command: 'kill -KILL 41810; ./build/scripts/code.sh', startedAt },
 			{ id: 'unlabeled', description: ' ', command: 'npm test', startedAt },
 			{ id: 'repeated', description: 'npm run build', command: 'npm run build', startedAt }
 		]);

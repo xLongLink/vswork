@@ -83,7 +83,7 @@ async function installHeaders() {
 	const nodeGypScript = nodeGypPath(root);
 
 	const local = getHeaderInfo(path.join(import.meta.dirname, '..', '..'));
-	const remote = getHeaderInfo(path.join(import.meta.dirname, '..', '..', 'runtimes'));
+	const remote = getHeaderInfo(path.join(import.meta.dirname, '..', '..', 'build/runtimes'));
 
 	if (local !== undefined) {
 		// Both disturl and target come from a file checked into our repository

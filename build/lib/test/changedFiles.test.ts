@@ -49,9 +49,9 @@ suite('changedFiles', () => {
 					'.github/workflows/workspace_image/image.ts',
 					'README.md',
 					'src/vs/base/browser/ui/button/button.css',
-					'extensions/git/src/api/git.d.ts',
+					'src/extensions/git/src/api/git.d.ts',
 					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
-					'extensions/html-language-features/server/lib/jquery.d.ts',
+					'src/extensions/html-language-features/server/lib/jquery.d.ts',
 					'src/vs/workbench/contrib/debug/common/debugProtocol.d.ts',
 				),
 				...deleted('src/vs/base/common/async.ts'),
@@ -59,7 +59,7 @@ suite('changedFiles', () => {
 				kind: 'files',
 				files: [
 					'.github/workflows/workspace_image/image.ts',
-					'extensions/git/src/api/git.d.ts',
+					'src/extensions/git/src/api/git.d.ts',
 					'src/vs/base/common/arrays.ts',
 					'src/vs/base/common/strings.ts',
 					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
@@ -71,7 +71,7 @@ suite('changedFiles', () => {
 		test('lints every file when a change can affect unchanged files', () => {
 			assert.deepStrictEqual([
 				modified('oxlint.config.ts'),
-				modified('extensions/git/.oxlintrc.json'),
+				modified('src/extensions/git/.oxlintrc.json'),
 				modified('build/lint/code-no-any-casts.ts'),
 				modified('package.json'),
 				deleted('bun.lock'),
@@ -79,7 +79,7 @@ suite('changedFiles', () => {
 				modified('src/vs/base/common/arrays.ts', 'build/filters.ts'),
 			].map(changes => getLintScope(changes, noFiles)), [
 				{ kind: 'full', reason: 'oxlint.config.ts changed' },
-				{ kind: 'full', reason: 'extensions/git/.oxlintrc.json changed' },
+				{ kind: 'full', reason: 'src/extensions/git/.oxlintrc.json changed' },
 				{ kind: 'full', reason: 'build/lint/code-no-any-casts.ts changed' },
 				{ kind: 'full', reason: 'package.json changed' },
 				{ kind: 'full', reason: 'bun.lock changed' },
@@ -92,28 +92,28 @@ suite('changedFiles', () => {
 			const listed: (readonly string[])[] = [];
 			const listFiles = (folders: readonly string[]) => {
 				listed.push(folders);
-				return ['extensions/simple-browser/src/extension.ts', 'extensions/simple-browser/package.json', 'extensions/typescript-language-features/src/api.ts'];
+				return ['src/extensions/simple-browser/src/extension.ts', 'src/extensions/simple-browser/package.json', 'src/extensions/typescript-language-features/src/api.ts'];
 			};
 			assert.deepStrictEqual({
 				scopes: [
-					getLintScope(modified('src/vs/base/common/arrays.ts', 'extensions/simple-browser/src/extension.ts'), listFiles),
+					getLintScope(modified('src/vs/base/common/arrays.ts', 'src/extensions/simple-browser/src/extension.ts'), listFiles),
 					getLintScope(deleted('src/vscode-dts/vscode.proposed.externalUriOpener.d.ts'), listFiles),
-					getLintScope(modified('extensions/package.json'), listFiles),
+					getLintScope(modified('src/extensions/package.json'), listFiles),
 				],
 				listed,
 			}, {
 				scopes: [{
 					kind: 'files',
-					files: ['extensions/simple-browser/src/extension.ts', 'extensions/typescript-language-features/src/api.ts', 'src/vs/base/common/arrays.ts'],
-					reason: 'changed files, plus the extensions linted with type information because extensions/simple-browser/src/extension.ts changed',
+					files: ['src/extensions/simple-browser/src/extension.ts', 'src/extensions/typescript-language-features/src/api.ts', 'src/vs/base/common/arrays.ts'],
+					reason: 'changed files, plus the extensions linted with type information because src/extensions/simple-browser/src/extension.ts changed',
 				}, {
 					kind: 'files',
-					files: ['extensions/simple-browser/src/extension.ts', 'extensions/typescript-language-features/src/api.ts'],
+					files: ['src/extensions/simple-browser/src/extension.ts', 'src/extensions/typescript-language-features/src/api.ts'],
 					reason: 'changed files, plus the extensions linted with type information because src/vscode-dts/vscode.proposed.externalUriOpener.d.ts changed',
 				}, {
 					kind: 'files',
-					files: ['extensions/simple-browser/src/extension.ts', 'extensions/typescript-language-features/src/api.ts'],
-					reason: 'changed files, plus the extensions linted with type information because extensions/package.json changed',
+					files: ['src/extensions/simple-browser/src/extension.ts', 'src/extensions/typescript-language-features/src/api.ts'],
+					reason: 'changed files, plus the extensions linted with type information because src/extensions/package.json changed',
 				}],
 				listed: [typeAwareLintFolders, typeAwareLintFolders, typeAwareLintFolders],
 			});

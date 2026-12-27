@@ -308,7 +308,7 @@ async function runEachTestFileAlone() {
 		return 0;
 	}
 
-	console.error(`\n${failed.length} test file(s) failed when they ran alone in a fresh window. If they pass with other test files, they depend on what those load: make each test file import or register what it uses. Reproduce with ./scripts/test.sh --run <file>:`);
+	console.error(`\n${failed.length} test file(s) failed when they ran alone in a fresh window. If they pass with other test files, they depend on what those load: make each test file import or register what it uses. Reproduce with ./build/scripts/test.sh --run <file>:`);
 	for (const file of failed) {
 		console.error(`  ${file}`);
 		if (process.env.GITHUB_ACTIONS) {

@@ -218,43 +218,43 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 
 		if (platform === 'win32') {
 			all = merge(all, readFiles([
-				'resources/win32/bower.ico',
-				'resources/win32/c.ico',
-				'resources/win32/code.ico',
-				'resources/win32/config.ico',
-				'resources/win32/cpp.ico',
-				'resources/win32/csharp.ico',
-				'resources/win32/css.ico',
-				'resources/win32/default.ico',
-				'resources/win32/go.ico',
-				'resources/win32/html.ico',
-				'resources/win32/jade.ico',
-				'resources/win32/java.ico',
-				'resources/win32/javascript.ico',
-				'resources/win32/json.ico',
-				'resources/win32/less.ico',
-				'resources/win32/markdown.ico',
-				'resources/win32/php.ico',
-				'resources/win32/powershell.ico',
-				'resources/win32/python.ico',
-				'resources/win32/react.ico',
-				'resources/win32/ruby.ico',
-				'resources/win32/sass.ico',
-				'resources/win32/shell.ico',
-				'resources/win32/sql.ico',
-				'resources/win32/typescript.ico',
-				'resources/win32/vue.ico',
-				'resources/win32/xml.ico',
-				'resources/win32/yaml.ico',
-				'resources/win32/code_70x70.png',
-				'resources/win32/code_150x150.png'
-			], { base: '.' }));
+				'src/resources/win32/bower.ico',
+				'src/resources/win32/c.ico',
+				'src/resources/win32/code.ico',
+				'src/resources/win32/config.ico',
+				'src/resources/win32/cpp.ico',
+				'src/resources/win32/csharp.ico',
+				'src/resources/win32/css.ico',
+				'src/resources/win32/default.ico',
+				'src/resources/win32/go.ico',
+				'src/resources/win32/html.ico',
+				'src/resources/win32/jade.ico',
+				'src/resources/win32/java.ico',
+				'src/resources/win32/javascript.ico',
+				'src/resources/win32/json.ico',
+				'src/resources/win32/less.ico',
+				'src/resources/win32/markdown.ico',
+				'src/resources/win32/php.ico',
+				'src/resources/win32/powershell.ico',
+				'src/resources/win32/python.ico',
+				'src/resources/win32/react.ico',
+				'src/resources/win32/ruby.ico',
+				'src/resources/win32/sass.ico',
+				'src/resources/win32/shell.ico',
+				'src/resources/win32/sql.ico',
+				'src/resources/win32/typescript.ico',
+				'src/resources/win32/vue.ico',
+				'src/resources/win32/xml.ico',
+				'src/resources/win32/yaml.ico',
+				'src/resources/win32/code_70x70.png',
+				'src/resources/win32/code_150x150.png'
+			], { base: 'src' }));
 		} else if (platform === 'linux') {
 			const policyDest = readFiles('.build/policies/linux/**', { base: '.build/policies/linux' })
 				.pipe(rename(f => f.dirname = `policies/${f.dirname}`));
-			all = merge(all, readFiles('resources/linux/code.png', { base: '.' }), policyDest);
+			all = merge(all, readFiles('src/resources/linux/code.png', { base: 'src' }), policyDest);
 		} else if (platform === 'darwin') {
-			const shortcut = readFiles('resources/darwin/bin/code.sh')
+			const shortcut = readFiles('src/resources/darwin/bin/code.sh')
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(replace('@@NAME@@', product.nameShort))
 				.pipe(rename('bin/' + product.applicationName));
@@ -268,25 +268,25 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			.pipe(rename(file => file.dirname = path.join(app, file.dirname)));
 
 		if (platform === 'linux') {
-			result = merge(result, readFiles('resources/completions/bash/code', { base: '.' })
+			result = merge(result, readFiles('src/resources/completions/bash/code', { base: '.' })
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-			result = merge(result, readFiles('resources/completions/zsh/_code', { base: '.' })
+			result = merge(result, readFiles('src/resources/completions/zsh/_code', { base: '.' })
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename(function (f) { f.basename = '_' + product.applicationName; })));
 		}
 
 		if (platform === 'win32') {
-			result = merge(result, readFiles('resources/win32/bin/code.js', { base: 'resources/win32', allowEmpty: true }));
+			result = merge(result, readFiles('src/resources/win32/bin/code.js', { base: 'src/resources/win32', allowEmpty: true }));
 
 			if (versionedResourcesFolder) {
-				result = merge(result, readFiles('resources/win32/versioned/bin/code.cmd', { base: 'resources/win32/versioned' })
+				result = merge(result, readFiles('src/resources/win32/versioned/bin/code.cmd', { base: 'src/resources/win32/versioned' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder))
 					.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-				result = merge(result, readFiles('resources/win32/versioned/bin/code.sh', { base: 'resources/win32/versioned' })
+				result = merge(result, readFiles('src/resources/win32/versioned/bin/code.sh', { base: 'src/resources/win32/versioned' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@PRODNAME@@', product.nameLong))
 					.pipe(replace('@@VERSION@@', version))
@@ -297,11 +297,11 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(replace('@@QUALITY@@', quality!))
 					.pipe(rename(function (f) { f.basename = product.applicationName; f.extname = ''; })));
 			} else {
-				result = merge(result, readFiles('resources/win32/bin/code.cmd', { base: 'resources/win32' })
+				result = merge(result, readFiles('src/resources/win32/bin/code.cmd', { base: 'src/resources/win32' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-				result = merge(result, readFiles('resources/win32/bin/code.sh', { base: 'resources/win32' })
+				result = merge(result, readFiles('src/resources/win32/bin/code.sh', { base: 'src/resources/win32' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@PRODNAME@@', product.nameLong))
 					.pipe(replace('@@VERSION@@', version))
@@ -312,7 +312,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(rename(function (f) { f.basename = product.applicationName; f.extname = ''; })));
 			}
 
-			result = merge(result, readFiles('resources/win32/VisualElementsManifest.xml', { base: 'resources/win32' })
+			result = merge(result, readFiles('build/packaging/win32/VisualElementsManifest.xml', { base: 'build/packaging/win32' })
 				.pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder ? `${versionedResourcesFolder}\\` : ''))
 				.pipe(rename(product.nameShort + '.VisualElementsManifest.xml')));
 
@@ -323,7 +323,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 				result = merge(result, readFiles('.build/win32/appx/**', { base: '.build/win32' }));
 				const rawVersion = version.replace(/-\w+$/, '').split('.');
 				const appxVersion = `${rawVersion[0]}.0.${rawVersion[1]}.${rawVersion[2]}`;
-				result = merge(result, readFiles('resources/win32/appx/AppxManifest.xml', { base: '.' })
+				result = merge(result, readFiles('build/packaging/win32/appx/AppxManifest.xml', { base: '.' })
 					.pipe(replace('@@AppxPackageName@@', product.win32AppUserModelId))
 					.pipe(replace('@@AppxPackageVersion@@', appxVersion))
 					.pipe(replace('@@AppxPackageDisplayName@@', product.nameLong))
@@ -336,7 +336,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(rename(f => f.dirname = `appx/manifest`)));
 			}
 		} else if (platform === 'linux') {
-			result = merge(result, readFiles('resources/linux/bin/code.sh', { base: '.' })
+			result = merge(result, readFiles('src/resources/linux/bin/code.sh', { base: '.' })
 				.pipe(replace('@@PRODNAME@@', product.nameLong))
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename('bin/' + product.applicationName)));

@@ -44,7 +44,7 @@
 	// runners run too.
 	"runEverything": {
 		// The Electron and Node.js versions are the `target` of the `nativeBuild` field of package.json
-		// and runtimes/package.json; the node.js test runner requires the latter. ripple can't select tests
+		// and build/runtimes/package.json; the node.js test runner requires the latter. ripple can't select tests
 		// by that field, but an update of either version also updates the archives and checksums
 		// listed in build/checksums/.
 		"runtime version": [
@@ -54,8 +54,8 @@
 		],
 		// The test launchers read the application name from product.json.
 		"test launcher": [
-			"scripts/test.sh",
-			"scripts/test.bat",
+			"build/scripts/test.sh",
+			"build/scripts/test.bat",
 			"product.json"
 		],
 		"test runner": [
@@ -101,8 +101,8 @@
 	"runEveryIntegrationTest": {
 		// The scripts that run the node.js integration tests.
 		"integration test launcher": [
-			"scripts/test-integration.sh",
-			"scripts/test-integration.bat"
+			"build/scripts/test-integration.sh",
+			"build/scripts/test-integration.bat"
 		],
 		// Modules, unlike the files above: integration tests fork src/bootstrap-fork.ts through
 		// `FileAccess.asFileUri('bootstrap-fork')`, which ripple cannot resolve (see README.md), so a

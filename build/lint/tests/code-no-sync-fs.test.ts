@@ -91,17 +91,17 @@ suite('code-no-sync-fs production configuration', () => {
 	const severities = (files: string[]) => Promise.all(files.map(async file => (await getRepositoryFileRules(file))?.['local/code-no-sync-fs']));
 
 	test('enforces core and built-in extension production code', async () => {
-		const files = ['src/vs/workbench/node/example.ts', 'src/vs/platform/agentHost/node/example.ts', 'src/vs/base/node/example.ts', 'extensions/git/src/example.ts', 'extensions/copilot/src/platform/example.ts'];
+		const files = ['src/vs/workbench/node/example.ts', 'src/vs/platform/agentHost/node/example.ts', 'src/vs/base/node/example.ts', 'src/extensions/git/src/example.ts', 'src/extensions/copilot/src/platform/example.ts'];
 		assert.deepStrictEqual(await severities(files), files.map(() => ['error']));
 	});
 
 	test('allows tests and development scripts', async () => {
-		const files = ['src/vs/base/test/node/example.test.ts', 'extensions/git/src/test/example.ts', 'extensions/copilot/src/platform/example.spec.ts', 'extensions/copilot/src/platform/example.spec.tsx', 'extensions/copilot/script/example.ts', 'scripts/example.ts', 'build/example.ts', 'src/vs/code/node/cli.ts', 'src/vs/server/node/server.cli.ts'];
+		const files = ['src/vs/base/test/node/example.test.ts', 'src/extensions/git/src/test/example.ts', 'src/extensions/copilot/src/platform/example.spec.ts', 'src/extensions/copilot/src/platform/example.spec.tsx', 'src/extensions/copilot/script/example.ts', 'build/scripts/example.ts', 'build/example.ts', 'src/vs/code/node/cli.ts', 'src/vs/server/node/server.cli.ts'];
 		assert.deepStrictEqual(await severities(files), files.map(() => undefined));
 	});
 
 	test('allows the isolated askpass process without exempting the Git extension or extension-editing runtime', async () => {
-		const files = ['extensions/git/src/askpass-main.ts', 'extensions/git/src/askpassManager.ts', 'extensions/git/src/ipc/ipcServer.ts', 'extensions/extension-editing/src/extensionLinter.ts'];
+		const files = ['src/extensions/git/src/askpass-main.ts', 'src/extensions/git/src/askpassManager.ts', 'src/extensions/git/src/ipc/ipcServer.ts', 'src/extensions/extension-editing/src/extensionLinter.ts'];
 		assert.deepStrictEqual(await severities(files), [undefined, ['error'], ['error'], ['error']]);
 	});
 

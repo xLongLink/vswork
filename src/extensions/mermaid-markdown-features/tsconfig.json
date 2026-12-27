@@ -1,0 +1,19 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "./src",
+		"outDir": "./out",
+		"types": [
+			"node"
+		]
+	},
+	"include": [
+		"src/**/*",
+		"../../vscode-dts/vscode.d.ts",
+		"../../vscode-dts/vscode.proposed.chatOutputRenderer.d.ts",
+		"../../vscode-dts/vscode.proposed.chatParticipantAdditions.d.ts",
+		"../../vscode-dts/vscode.proposed.languageModelThinkingPart.d.ts",
+		"../../vscode-dts/vscode.proposed.chatParticipantPrivate.d.ts",
+		"../../vscode-dts/vscode.proposed.languageModelProxy.d.ts"
+	]
+}

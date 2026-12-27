@@ -9,14 +9,14 @@ const changed = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z'
 	encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
 }).split('\0').filter(Boolean);
 
-const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|resources\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
+const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|src\/resources\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
-const build = changed.some(file => /^(?:build\/|scripts\/|runtimes\/|\.github\/workflows\/|[^/]+$)/.test(file));
-const extensions = changed.some(file => file.startsWith('extensions/') || /^scripts\/(test-integration|integration-test-suites)\.sh$/.test(file));
+const build = changed.some(file => /^(?:build\/|\.github\/workflows\/|[^/]+$)/.test(file));
+const extensions = changed.some(file => file.startsWith('src/extensions/') || /^build\/scripts\/(test-integration|integration-test-suites)\.sh$/.test(file));
 const extensionSuites = new Set<string>();
 for (const file of changed) {
-	const match = /^extensions\/(github-authentication|git|git-base|configuration-editing|ipynb|emmet|terminal-suggest|notebook-renderers)\/src\/test\/.*\.test\.ts$/.exec(file);
+	const match = /^src\/extensions\/(github-authentication|git|git-base|configuration-editing|ipynb|emmet|terminal-suggest|notebook-renderers)\/src\/test\/.*\.test\.ts$/.exec(file);
 	if (!match || !existsSync(file)) {
 		extensionSuites.clear();
 		break;

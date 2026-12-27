@@ -2,10 +2,10 @@
 	// --- Chat ---
 	"inlineChat.affordance": "editor",
 	"chat.tools.terminal.autoApprove": {
-		"scripts/test.bat": true,
-		"scripts/test.sh": true,
-		"scripts/test-integration.bat": true,
-		"scripts/test-integration.sh": true,
+		"build/scripts/test.bat": true,
+		"build/scripts/test.sh": true,
+		"build/scripts/test-integration.bat": true,
+		"build/scripts/test-integration.sh": true,
 	},
 	"chat.editing.explainChanges.enabled": true,
 	"chat.artifactIntegrations.githubPullRequests.autoMarkReadyIgnoredChecks": [
@@ -46,7 +46,7 @@
 		"**/*.tsbuildinfo": true,
 		"**/.DS_Store": true,
 		".vscode-test": true,
-		"cli/target": true,
+		"src/cli/target": true,
 		"build/**/*.js.map": true,
 		"build/**/*.js": {
 			"when": "$(basename).ts"
@@ -66,9 +66,9 @@
 		"out-build/**": true,
 		"out-vscode/**": true,
 		"out-vscode-reh/**": true,
-		"extensions/**/dist/**": true,
-		"extensions/**/out/**": true,
-		"extensions/terminal-suggest/src/completions/upstream/**": true,
+		"src/extensions/**/dist/**": true,
+		"src/extensions/**/out/**": true,
+		"src/extensions/terminal-suggest/src/completions/upstream/**": true,
 		"test/smoke/out/**": true,
 		"test/automation/out/**": true,
 		"src/vs/platform/agentHost/common/state/protocol/**": true,
@@ -80,14 +80,14 @@
 	// --- Search ---
 	"search.exclude": {
 		"**/node_modules": true,
-		"cli/target/**": true,
+		"src/cli/target/**": true,
 		".build/**": true,
 		"out/**": true,
 		"out-build/**": true,
 		"out-vscode/**": true,
 		"i18n/**": true,
-		"extensions/**/dist/**": true,
-		"extensions/**/out/**": true,
+		"src/extensions/**/dist/**": true,
+		"src/extensions/**/out/**": true,
 		"test/smoke/out/**": true,
 		"test/automation/out/**": true,
 		"test/integration/browser/out/**": true,
@@ -170,7 +170,7 @@
 	},
 	"extension-test-runner.debugOptions": {
 		"outFiles": [
-			"${workspaceFolder}/extensions/*/out/**/*.js",
+			"${workspaceFolder}/src/extensions/*/out/**/*.js",
 		]
 	},
 	// --- Coverage ---
@@ -181,9 +181,9 @@
 	"lcov.watch": [
 		{
 			"pattern": "**/*.test.js",
-			"command": "${workspaceFolder}/scripts/test.sh --coverage --run ${file}",
+			"command": "${workspaceFolder}/build/scripts/test.sh --coverage --run ${file}",
 			"windows": {
-				"command": "${workspaceFolder}\\scripts\\test.bat --coverage --run ${file}"
+				"command": "${workspaceFolder}\\build\\scripts\\test.bat --coverage --run ${file}"
 			}
 		}
 	],
@@ -196,7 +196,7 @@
 	"emmet.excludeLanguages": [],
 	"gulp.autoDetect": "off",
 	"rust-analyzer.linkedProjects": [
-		"cli/Cargo.toml"
+		"src/cli/Cargo.toml"
 	],
 	"conventionalCommits.scopes": [
 		"tree",

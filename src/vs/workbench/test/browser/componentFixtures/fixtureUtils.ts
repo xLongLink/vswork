@@ -326,21 +326,21 @@ class NullStorageService implements IStorageService {
 // as raw text (not parsed JSON) — this lets VS Code's JSONC parser handle
 // comments and trailing commas the way it does in the real product.
 /* eslint-disable local/code-import-patterns */
-import dark_2026 from '../../../../../../extensions/theme-defaults/themes/2026-dark.json' with { type: 'json' };
-import dark_modern from '../../../../../../extensions/theme-defaults/themes/dark_modern.json' with { type: 'json' };
-import dark_plus from '../../../../../../extensions/theme-defaults/themes/dark_plus.json' with { type: 'json' };
-import dark_vs from '../../../../../../extensions/theme-defaults/themes/dark_vs.json' with { type: 'json' };
-import hc_black from '../../../../../../extensions/theme-defaults/themes/hc_black.json' with { type: 'json' };
-import hc_light from '../../../../../../extensions/theme-defaults/themes/hc_light.json' with { type: 'json' };
-import light_2026 from '../../../../../../extensions/theme-defaults/themes/2026-light.json' with { type: 'json' };
-import light_modern from '../../../../../../extensions/theme-defaults/themes/light_modern.json' with { type: 'json' };
-import light_plus from '../../../../../../extensions/theme-defaults/themes/light_plus.json' with { type: 'json' };
-import light_vs from '../../../../../../extensions/theme-defaults/themes/light_vs.json' with { type: 'json' };
-import abyss from '../../../../../../extensions/theme-abyss/themes/abyss-color-theme.json' with { type: 'json' };
-import monokai from '../../../../../../extensions/theme-monokai/themes/monokai-color-theme.json' with { type: 'json' };
-import quietlight from '../../../../../../extensions/theme-quietlight/themes/quietlight-color-theme.json' with { type: 'json' };
-import solarized_dark from '../../../../../../extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json' with { type: 'json' };
-import solarized_light from '../../../../../../extensions/theme-solarized-light/themes/solarized-light-color-theme.json' with { type: 'json' };
+import dark_2026 from '../../../../../../src/extensions/theme-defaults/themes/2026-dark.json' with { type: 'json' };
+import dark_modern from '../../../../../../src/extensions/theme-defaults/themes/dark_modern.json' with { type: 'json' };
+import dark_plus from '../../../../../../src/extensions/theme-defaults/themes/dark_plus.json' with { type: 'json' };
+import dark_vs from '../../../../../../src/extensions/theme-defaults/themes/dark_vs.json' with { type: 'json' };
+import hc_black from '../../../../../../src/extensions/theme-defaults/themes/hc_black.json' with { type: 'json' };
+import hc_light from '../../../../../../src/extensions/theme-defaults/themes/hc_light.json' with { type: 'json' };
+import light_2026 from '../../../../../../src/extensions/theme-defaults/themes/2026-light.json' with { type: 'json' };
+import light_modern from '../../../../../../src/extensions/theme-defaults/themes/light_modern.json' with { type: 'json' };
+import light_plus from '../../../../../../src/extensions/theme-defaults/themes/light_plus.json' with { type: 'json' };
+import light_vs from '../../../../../../src/extensions/theme-defaults/themes/light_vs.json' with { type: 'json' };
+import abyss from '../../../../../../src/extensions/theme-abyss/themes/abyss-color-theme.json' with { type: 'json' };
+import monokai from '../../../../../../src/extensions/theme-monokai/themes/monokai-color-theme.json' with { type: 'json' };
+import quietlight from '../../../../../../src/extensions/theme-quietlight/themes/quietlight-color-theme.json' with { type: 'json' };
+import solarized_dark from '../../../../../../src/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json' with { type: 'json' };
+import solarized_light from '../../../../../../src/extensions/theme-solarized-light/themes/solarized-light-color-theme.json' with { type: 'json' };
 import { mainWindow } from '../../../../base/browser/window.js';
 /* eslint-enable local/code-import-patterns */
 

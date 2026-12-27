@@ -16,9 +16,9 @@
 			"label": "Run VS Code",
 			"detail": "Run VS Code with a user data directory inside the worktree.",
 			"type": "shell",
-			"command": "./scripts/code.sh",
+			"command": "./build/scripts/code.sh",
 			"windows": {
-				"command": ".\\scripts\\code.bat"
+				"command": ".\\build\\scripts\\code.bat"
 			},
 			"problemMatcher": []
 		},
@@ -323,9 +323,9 @@
 		{
 			"label": "Run tests",
 			"type": "shell",
-			"command": "./scripts/test.sh",
+			"command": "./build/scripts/test.sh",
 			"windows": {
-				"command": ".\\scripts\\test.bat"
+				"command": ".\\build\\scripts\\test.bat"
 			},
 			"group": "test",
 			"presentation": {
@@ -352,9 +352,9 @@
 		},
 		{
 			"type": "shell",
-			"command": "./scripts/code-server.sh",
+			"command": "./build/scripts/code-server.sh",
 			"windows": {
-				"command": ".\\scripts\\code-server.bat"
+				"command": ".\\build\\scripts\\code-server.bat"
 			},
 			"args": [
 				"--no-launch",
@@ -380,9 +380,9 @@
 		},
 		{
 			"type": "shell",
-			"command": "./scripts/code-web.sh",
+			"command": "./build/scripts/code-web.sh",
 			"windows": {
-				"command": ".\\scripts\\code-web.bat"
+				"command": ".\\build\\scripts\\code-web.bat"
 			},
 			"args": [
 				"--port",
@@ -409,9 +409,9 @@
 			"label": "Run VS Code (Web)",
 			"detail": "Run the Agents window as a web client.",
 			"type": "shell",
-			"command": "./scripts/code-server.sh",
+			"command": "./build/scripts/code-server.sh",
 			"windows": {
-				"command": ".\\scripts\\code-server.bat"
+				"command": ".\\build\\scripts\\code-server.bat"
 			},
 			"args": [
 				"--connection-token",
@@ -494,9 +494,9 @@
 		{
 			"label": "Run Code",
 			"type": "shell",
-			"command": "./scripts/code.sh",
+			"command": "./build/scripts/code.sh",
 			"windows": {
-				"command": ".\\scripts\\code.bat"
+				"command": ".\\build\\scripts\\code.bat"
 			},
 			"inAgents": true,
 			"problemMatcher": []
@@ -504,9 +504,9 @@
 		{
 			"label": "Run Agents",
 			"type": "shell",
-			"command": "./scripts/code.sh",
+			"command": "./build/scripts/code.sh",
 			"windows": {
-				"command": ".\\scripts\\code.bat"
+				"command": ".\\build\\scripts\\code.bat"
 			},
 			"args": [
 				"--agents",

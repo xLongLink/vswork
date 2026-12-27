@@ -142,7 +142,7 @@ function copyInnoUpdater(arch: string) {
 }
 
 function updateIcon(executablePath: string) {
-	return () => updateExecutableIcon(executablePath, path.join(repoPath, 'resources', 'win32', 'code.ico'));
+	return () => updateExecutableIcon(executablePath, path.join(repoPath, 'src', 'resources', 'win32', 'code.ico'));
 }
 
 task.task(task.define('vscode-win32-x64-inno-updater', task.series(copyInnoUpdater('x64'), updateIcon(path.join(buildPath('x64'), 'tools', 'inno_updater.exe')))));

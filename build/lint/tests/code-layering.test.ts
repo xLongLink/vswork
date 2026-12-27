@@ -14,7 +14,7 @@ RuleTester.it = test;
 
 const layers = { 'common': [], 'node': ['common'], 'vscode': ['common'], 'vscode-node': ['common', 'vscode', 'node'] };
 const options = [layers];
-const commonFile = resolve(import.meta.dirname, '../../../extensions/copilot/src/util/common/types.ts');
+const commonFile = resolve(import.meta.dirname, '../../../src/extensions/copilot/src/util/common/types.ts');
 const error = (from: string) => ({ messageId: 'layerbreaker', data: { from, allowed: 'common' } });
 
 suite('createLayeringChecker', () => {

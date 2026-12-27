@@ -25,7 +25,7 @@ async function emitClient() {
 	const files = globSync('**/*', {
 		cwd: 'src',
 		withFileTypes: true,
-		exclude: ['**/node_modules/**', '**/*.d.ts', '**/*.tsbuildinfo']
+		exclude: ['cli/**', 'extensions/**', 'resources/**', '**/node_modules/**', '**/*.d.ts', '**/*.tsbuildinfo']
 	});
 	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, async file => {
 		const source = path.resolve(file.parentPath, file.name);

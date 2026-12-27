@@ -31,8 +31,8 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 	let errorCount = 0;
 	const monacoWorkbenchPattern = /\.monaco-workbench/;
 	const restrictedPathPattern = /^src[\/\\]vs[\/\\](base|platform|editor)[\/\\]/;
-	const productionCssPattern = /^(?:src[\/\\]vs|extensions)[\/\\]/;
-	const extensionCssPattern = /^extensions[\/\\]/;
+	const productionCssPattern = /^src[\/\\](?:vs|extensions)[\/\\]/;
+	const extensionCssPattern = /^src[\/\\]extensions[\/\\]/;
 	const testCssPattern = /[\/\\](?:test|test-data|testData)[\/\\]/;
 	const designSystemPattern = /^src[\/\\]vs[\/\\]sessions[\/\\]/;
 	const layerCheckerDisablePattern = /\/\*\s*stylelint-disable\s+layer-checker\s*\*\//;
@@ -119,7 +119,7 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 		this.push(file);
 	}, function (done) {
 		if (errorCount > 0) {
-			reporter('All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `./scripts/test-documentation.sh|bat.`', false);
+			reporter('All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `./build/scripts/test-documentation.sh|bat.`', false);
 		}
 		const designTokenTotal = designTokenCounts.codicon + designTokenCounts['font-size'] + designTokenCounts.weight + designTokenCounts.radius + designTokenCounts.spacing + designTokenCounts.stroke + designTokenCounts.deprecated;
 		if (designTokenTotal > 0) {

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="resources/readme/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
+<img src="src/resources/readme/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
 
 <h1>VSWork</h1>
 

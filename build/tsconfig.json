@@ -23,6 +23,8 @@
 		"monaco-editor-playground/**",
 		"builtin/**",
 		"lint/**",
-		"vite/**"
+		"vite/**",
+		"scripts/**",
+		"runtimes/**"
 	]
 }

@@ -47,7 +47,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           path: .build/native-cache
-          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('bun.lock', 'runtimes/bun.lock', 'build/npm/**', '**/*.patch', 'build/checksums/**') }}
+          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('bun.lock', 'build/runtimes/bun.lock', 'build/npm/**', '**/*.patch', 'build/checksums/**') }}
       - name: Install desktop dependencies
         env:
           VSWORK_NATIVE_CACHE: ${{ runner.os == 'Windows' && format('{0}/.build/native-cache', github.workspace) || '' }}
@@ -62,10 +62,10 @@ jobs:
           bash build/artcraft/install.sh .
           bun run test-node --workers 4
       - if: runner.os == 'macOS'
-        run: ./scripts/test.sh --workers 4
+        run: ./build/scripts/test.sh --workers 4
       - if: runner.os == 'Windows' && matrix.task != 'package'
         shell: cmd
-        run: call scripts\test.bat --workers 4
+        run: call build\scripts\test.bat --workers 4
       - if: inputs.package && matrix.task != 'test'
         run: |
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min

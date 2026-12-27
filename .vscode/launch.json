@@ -20,7 +20,7 @@
 			"port": 5870,
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js",
-				"${workspaceFolder}/extensions/*/out/**/*.js"
+				"${workspaceFolder}/src/extensions/*/out/**/*.js"
 			]
 		},
 		{
@@ -81,9 +81,9 @@
 			"name": "VS Code Emmet Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/emmet/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/emmet",
-				"--extensionTestsPath=${workspaceFolder}/extensions/emmet/out/test"
+				"${workspaceFolder}/src/extensions/emmet/test-workspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/emmet",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/emmet/out/test"
 			],
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
@@ -99,8 +99,8 @@
 			"name": "VS Code Configuration Editing Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/configuration-editing",
-				"--extensionTestsPath=${workspaceFolder}/extensions/configuration-editing/out/test"
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/configuration-editing",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/configuration-editing/out/test"
 			],
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
@@ -117,11 +117,11 @@
 			"runtimeExecutable": "${execPath}",
 			"args": [
 				"/tmp/my4g9l",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/git",
-				"--extensionTestsPath=${workspaceFolder}/extensions/git/out/test"
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/git",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/git/out/test"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/git/out/**/*.js"
+				"${workspaceFolder}/src/extensions/git/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -134,12 +134,12 @@
 			"name": "VS Code Github Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/github/testWorkspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/github",
-				"--extensionTestsPath=${workspaceFolder}/extensions/github/out/test"
+				"${workspaceFolder}/src/extensions/github/testWorkspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/github",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/github/out/test"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/github/out/**/*.js"
+				"${workspaceFolder}/src/extensions/github/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -153,13 +153,13 @@
 			"runtimeExecutable": "${execPath}",
 			"args": [
 				// "${workspaceFolder}", // Uncomment for running out of sources.
-				"${workspaceFolder}/extensions/vscode-api-tests/testWorkspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-api-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-api-tests/out/singlefolder-tests",
+				"${workspaceFolder}/src/extensions/vscode-api-tests/testWorkspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/vscode-api-tests",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/vscode-api-tests/out/singlefolder-tests",
 				"--disable-extensions"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/vscode-api-tests/out/**/*.js"
+				"${workspaceFolder}/src/extensions/vscode-api-tests/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -172,12 +172,12 @@
 			"name": "VS Code API Tests (workspace)",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/vscode-api-tests/testworkspace.code-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-api-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-api-tests/out/workspace-tests"
+				"${workspaceFolder}/src/extensions/vscode-api-tests/testworkspace.code-workspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/vscode-api-tests",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/vscode-api-tests/out/workspace-tests"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/vscode-api-tests/out/**/*.js"
+				"${workspaceFolder}/src/extensions/vscode-api-tests/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -190,9 +190,9 @@
 			"name": "VS Code Tokenizer Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/vscode-colorize-tests/test",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-colorize-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-colorize-tests/out"
+				"${workspaceFolder}/src/extensions/vscode-colorize-tests/test",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/vscode-colorize-tests",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/vscode-colorize-tests/out"
 			],
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
@@ -208,9 +208,9 @@
 			"name": "VS Code Tokenizer Performance Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/vscode-colorize-perf-tests/test",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-colorize-perf-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-colorize-perf-tests/out"
+				"${workspaceFolder}/src/extensions/vscode-colorize-perf-tests/test",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/vscode-colorize-perf-tests",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/vscode-colorize-perf-tests/out"
 			],
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
@@ -239,13 +239,13 @@
 			"request": "launch",
 			"name": "Launch VS Code Internal",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.bat"
 			},
 			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"port": 9222,
 			"timeout": 0,
@@ -283,13 +283,13 @@
 			"request": "launch",
 			"name": "Launch VS Code Agents Internal",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.bat"
 			},
 			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"port": 9222,
 			"timeout": 0,
@@ -330,13 +330,13 @@
 			"request": "launch",
 			"name": "Launch VS Code Internal (Hot Reload)",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.bat"
 			},
 			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh"
 			},
 			"port": 9222,
 			"timeout": 0,
@@ -377,9 +377,9 @@
 			"type": "node",
 			"request": "launch",
 			"name": "VS Code Server (Web)",
-			"runtimeExecutable": "${workspaceFolder}/scripts/code-server.sh",
+			"runtimeExecutable": "${workspaceFolder}/build/scripts/code-server.sh",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code-server.bat",
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code-server.bat",
 			},
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
@@ -395,9 +395,9 @@
 			"name": "Main Process",
 			"attachSimplePort": 5875,
 			"enableContentValidation": false,
-			"runtimeExecutable": "${workspaceFolder}/scripts/code.sh",
+			"runtimeExecutable": "${workspaceFolder}/build/scripts/code.sh",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat",
+				"runtimeExecutable": "${workspaceFolder}/build/scripts/code.bat",
 			},
 			"runtimeArgs": [
 				"--inspect-brk=5875",
@@ -471,9 +471,9 @@
 			"name": "Git Unit Tests",
 			"program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
 			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/git",
+			"cwd": "${workspaceFolder}/src/extensions/git",
 			"outFiles": [
-				"${workspaceFolder}/extensions/git/out/**/*.js"
+				"${workspaceFolder}/src/extensions/git/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -484,11 +484,11 @@
 			"type": "node",
 			"request": "launch",
 			"name": "HTML Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/html-language-features/server/test/index.mts",
+			"program": "${workspaceFolder}/src/extensions/html-language-features/server/test/index.mts",
 			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/html-language-features/server",
+			"cwd": "${workspaceFolder}/src/extensions/html-language-features/server",
 			"outFiles": [
-				"${workspaceFolder}/extensions/html-language-features/server/out/**/*.js"
+				"${workspaceFolder}/src/extensions/html-language-features/server/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -499,11 +499,11 @@
 			"type": "node",
 			"request": "launch",
 			"name": "CSS Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/css-language-features/server/test/index.mts",
+			"program": "${workspaceFolder}/src/extensions/css-language-features/server/test/index.mts",
 			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/css-language-features/server",
+			"cwd": "${workspaceFolder}/src/extensions/css-language-features/server",
 			"outFiles": [
-				"${workspaceFolder}/extensions/css-language-features/server/out/**/*.js"
+				"${workspaceFolder}/src/extensions/css-language-features/server/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -516,12 +516,12 @@
 			"name": "Markdown Extension Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/markdown-language-features/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/markdown-language-features",
-				"--extensionTestsPath=${workspaceFolder}/extensions/markdown-language-features/out/test"
+				"${workspaceFolder}/src/extensions/markdown-language-features/test-workspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/markdown-language-features",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/markdown-language-features/out/test"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/markdown-language-features/out/**/*.js"
+				"${workspaceFolder}/src/extensions/markdown-language-features/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -534,12 +534,12 @@
 			"name": "TypeScript Extension Tests",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/typescript-language-features/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/typescript-language-features",
-				"--extensionTestsPath=${workspaceFolder}/extensions/typescript-language-features/out/test"
+				"${workspaceFolder}/src/extensions/typescript-language-features/test-workspace",
+				"--extensionDevelopmentPath=${workspaceFolder}/src/extensions/typescript-language-features",
+				"--extensionTestsPath=${workspaceFolder}/src/extensions/typescript-language-features/out/test"
 			],
 			"outFiles": [
-				"${workspaceFolder}/extensions/typescript-language-features/out/**/*.js"
+				"${workspaceFolder}/src/extensions/typescript-language-features/out/**/*.js"
 			],
 			"presentation": {
 				"group": "5_tests",
@@ -634,7 +634,7 @@
 			"request": "launch",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"--extensionDevelopmentPath=${workspaceRoot}/extensions/debug-auto-launch"
+				"--extensionDevelopmentPath=${workspaceRoot}/src/extensions/debug-auto-launch"
 			]
 		},
 		{

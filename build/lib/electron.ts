@@ -72,7 +72,7 @@ function darwinBundleDocumentType(extensions: string[], icon: string, nameOrSuff
 		role: 'Editor',
 		ostypes: ['TEXT', 'utxt', 'TUTX', '****'],
 		extensions,
-		iconFile: 'resources/darwin/' + icon.toLowerCase() + '.icns',
+		iconFile: 'src/resources/darwin/' + icon.toLowerCase() + '.icns',
 		utis
 	};
 }
@@ -80,7 +80,7 @@ function darwinBundleDocumentType(extensions: string[], icon: string, nameOrSuff
 /**
  * Generate several `DarwinDocumentType`s with unique names and a shared icon.
  * @param types A map of file type names to their associated file extensions.
- * @param icon A darwin icon resource to use. For example, `'HTML'` would refer to `resources/darwin/html.icns`
+ * @param icon A darwin icon resource to use. For example, `'HTML'` would refer to `src/resources/darwin/html.icns`
  *
  * Examples:
  * ```
@@ -96,7 +96,7 @@ function darwinBundleDocumentTypes(types: { [name: string]: string | string[] },
 			role: 'Editor',
 			ostypes: ['TEXT', 'utxt', 'TUTX', '****'],
 			extensions: Array.isArray(extensions) ? extensions : [extensions],
-			iconFile: 'resources/darwin/' + icon + '.icns'
+			iconFile: 'src/resources/darwin/' + icon + '.icns'
 		};
 	});
 }
@@ -107,7 +107,7 @@ const electronFeed: string | undefined = product.electronArtifactFeed;
 
 const config = {
 	copyright: 'Copyright (C) 2026 Microsoft. All rights reserved',
-	darwinIcon: 'resources/darwin/code.icns',
+	darwinIcon: 'src/resources/darwin/code.icns',
 	darwinBundleIdentifier: product.darwinBundleIdentifier,
 	darwinApplicationCategoryType: 'public.app-category.developer-tools',
 	darwinHelpBookFolder: 'VS Code HelpBook',

@@ -24,7 +24,7 @@ const { defineConfig } = require('@vscode/test-cli');
 const extensions = [
 	{
 		label: 'markdown-language-features',
-		workspaceFolder: `extensions/markdown-language-features/test-workspace`,
+		workspaceFolder: `src/extensions/markdown-language-features/test-workspace`,
 		mocha: { timeout: 60_000 }
 	},
 	{
@@ -39,7 +39,7 @@ const extensions = [
 	},
 	{
 		label: 'vscode-colorize-tests',
-		workspaceFolder: `extensions/vscode-colorize-tests/test`,
+		workspaceFolder: `src/extensions/vscode-colorize-tests/test`,
 		mocha: { timeout: 60_000 }
 	},
 	{
@@ -49,7 +49,7 @@ const extensions = [
 	},
 	{
 		label: 'vscode-colorize-perf-tests',
-		workspaceFolder: `extensions/vscode-colorize-perf-tests/test`,
+		workspaceFolder: `src/extensions/vscode-colorize-perf-tests/test`,
 		mocha: { timeout: 6000_000 }
 	},
 	{
@@ -73,17 +73,17 @@ const extensions = [
 	},
 	{
 		label: 'vscode-api-tests-folder',
-		extensionDevelopmentPath: `extensions/vscode-api-tests`,
-		workspaceFolder: `extensions/vscode-api-tests/testWorkspace`,
+		extensionDevelopmentPath: `src/extensions/vscode-api-tests`,
+		workspaceFolder: `src/extensions/vscode-api-tests/testWorkspace`,
 		mocha: { timeout: 60_000 },
-		files: 'extensions/vscode-api-tests/out/singlefolder-tests/**/*.test.js',
+		files: 'src/extensions/vscode-api-tests/out/singlefolder-tests/**/*.test.js',
 	},
 	{
 		label: 'vscode-api-tests-workspace',
-		extensionDevelopmentPath: `extensions/vscode-api-tests`,
-		workspaceFolder: `extensions/vscode-api-tests/testworkspace.code-workspace`,
+		extensionDevelopmentPath: `src/extensions/vscode-api-tests`,
+		workspaceFolder: `src/extensions/vscode-api-tests/testworkspace.code-workspace`,
 		mocha: { timeout: 60_000 },
-		files: 'extensions/vscode-api-tests/out/workspace-tests/**/*.test.js',
+		files: 'src/extensions/vscode-api-tests/out/workspace-tests/**/*.test.js',
 	},
 	{
 		label: 'git-base',
@@ -100,8 +100,8 @@ const config = defineConfig(extensions.map(extension => {
 	/** @type {import('@vscode/test-cli').TestConfiguration} */
 	const config = {
 		platform: 'desktop',
-		files: `extensions/${extension.label}/out/**/*.test.js`,
-		extensionDevelopmentPath: `extensions/${extension.label}`,
+		files: `src/extensions/${extension.label}/out/**/*.test.js`,
+		extensionDevelopmentPath: `src/extensions/${extension.label}`,
 		...extension,
 	};
 
@@ -132,7 +132,7 @@ const config = defineConfig(extensions.map(extension => {
 	if (!config.platform || config.platform === 'desktop') {
 		config.launchArgs = defaultLaunchArgs;
 		config.useInstallation = {
-			fromPath: process.env.INTEGRATION_TEST_ELECTRON_PATH || `${__dirname}/scripts/code.${process.platform === 'win32' ? 'bat' : 'sh'}`,
+			fromPath: process.env.INTEGRATION_TEST_ELECTRON_PATH || `${__dirname}/build/scripts/code.${process.platform === 'win32' ? 'bat' : 'sh'}`,
 		};
 		config.env = {
 			...config.env,

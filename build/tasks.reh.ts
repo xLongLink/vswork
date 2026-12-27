@@ -36,7 +36,7 @@ import { getServerNodeVersion } from './lib/node.ts';
 const REPO_ROOT = path.dirname(import.meta.dirname);
 const commit = getVersion(REPO_ROOT);
 const BUILD_ROOT = path.dirname(REPO_ROOT);
-const REMOTE_FOLDER = path.join(REPO_ROOT, 'runtimes/server');
+const REMOTE_FOLDER = path.join(REPO_ROOT, 'build/runtimes/server');
 
 // Targets
 
@@ -274,7 +274,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 				}
 			}
 		};
-		const localWorkspaceExtensions = fs.globSync('extensions/*/package.json', { cwd: REPO_ROOT }).sort()
+		const localWorkspaceExtensions = fs.globSync('src/extensions/*/package.json', { cwd: REPO_ROOT }).sort()
 			.filter((extensionPath) => {
 				if (type === 'reh-web') {
 					return true; // web: ship all extensions for now
@@ -308,7 +308,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		const name = product.nameShort;
 
-		const manifest = readManifest('runtimes/server/package.json', { name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' });
+		const manifest = readManifest('build/runtimes/server/package.json', { name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' });
 		const productFile = readManifest('product.json', {
 			commit,
 			nlsMetadataHash: computeNLSMetadataHash(path.join(REPO_ROOT, sourceFolderName), commit),
@@ -316,12 +316,12 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			version
 		});
 
-		const license = readFiles(['runtimes/server/LICENSE'], { base: 'runtimes/server', allowEmpty: true });
+		const license = readFiles(['build/runtimes/server/LICENSE'], { base: 'build/runtimes/server', allowEmpty: true });
 
 
 		const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
 		const dependenciesSrc = productionDependencies.map(d => path.relative(REPO_ROOT, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`]).flat();
-		const cleanedDeps = readFiles(dependenciesSrc, { base: 'runtimes/server', dot: true })
+		const cleanedDeps = readFiles(dependenciesSrc, { base: 'build/runtimes/server', dot: true })
 			.pipe(toPackagedLayout(productionDependencies))
 			// filter out unnecessary files, no source maps in server build
 			.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
@@ -334,15 +334,12 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
 		const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
 
-		let web: NodeJS.ReadWriteStream[] = [];
-		if (type === 'reh-web') {
-			web = [
-				'resources/server/favicon.ico',
-				'resources/server/code-192.png',
-				'resources/server/code-512.png',
-				'resources/server/manifest.json'
-			].map(resource => readFiles(resource, { base: '.' }).pipe(rename(resource)));
-		}
+		const web = type === 'reh-web' ? readFiles([
+			'src/resources/server/favicon.ico',
+			'src/resources/server/code-192.png',
+			'src/resources/server/code-512.png',
+			'src/resources/server/manifest.json'
+		], { base: 'src' }) : Readable.from([]);
 
 		let result: NodeJS.ReadWriteStream = merge(
 			Readable.from([manifest, productFile]),
@@ -350,39 +347,39 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			sources,
 			deps,
 			node,
-			...web
+			web
 		);
 
 		if (platform === 'win32') {
 			result = merge(result,
-				readFiles('resources/server/bin/remote-cli/code.cmd', { base: '.' })
+				readFiles('src/resources/server/bin/remote-cli/code.cmd', { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/remote-cli/${product.applicationName}.cmd`)),
-				readFiles('resources/server/bin/helpers/browser.cmd', { base: '.' })
+				readFiles('src/resources/server/bin/helpers/browser.cmd', { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/helpers/browser.cmd`)),
-				readFiles('resources/server/bin/code-server.cmd', { base: '.' })
+				readFiles('src/resources/server/bin/code-server.cmd', { base: '.' })
 					.pipe(rename(`bin/${product.serverApplicationName}.cmd`)),
 			);
 		} else if (platform === 'linux' || platform === 'alpine' || platform === 'darwin') {
 			result = merge(result,
-				readFiles(`resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`, { base: '.' })
+				readFiles(`src/resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`, { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/remote-cli/${product.applicationName}`))
 					.pipe(util.setExecutableBit()),
-				readFiles(`resources/server/bin/helpers/${platform === 'darwin' ? 'browser-darwin.sh' : 'browser-linux.sh'}`, { base: '.' })
+				readFiles(`src/resources/server/bin/helpers/${platform === 'darwin' ? 'browser-darwin.sh' : 'browser-linux.sh'}`, { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/helpers/browser.sh`))
 					.pipe(util.setExecutableBit()),
-				readFiles(`resources/server/bin/${platform === 'darwin' ? 'code-server-darwin.sh' : 'code-server-linux.sh'}`, { base: '.' })
+				readFiles(`src/resources/server/bin/${platform === 'darwin' ? 'code-server-darwin.sh' : 'code-server-linux.sh'}`, { base: '.' })
 					.pipe(rename(`bin/${product.serverApplicationName}`))
 					.pipe(util.setExecutableBit())
 			);
@@ -390,7 +387,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		if (platform === 'linux' || platform === 'alpine') {
 			result = merge(result,
-				readFiles(`resources/server/bin/helpers/check-requirements-linux.sh`, { base: '.' })
+				readFiles(`src/resources/server/bin/helpers/check-requirements-linux.sh`, { base: '.' })
 					.pipe(rename(`bin/helpers/check-requirements.sh`))
 					.pipe(util.setExecutableBit())
 			);

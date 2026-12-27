@@ -230,7 +230,7 @@ async function launchServer(
 			console.log(`Starting built server from '${serverLocation}'`);
 		}
 	} else {
-		serverLocation = path.join(root, `scripts/code-server.${process.platform === 'win32' ? 'bat' : 'sh'}`);
+		serverLocation = path.join(root, `build/scripts/code-server.${process.platform === 'win32' ? 'bat' : 'sh'}`);
 		process.env.VSCODE_DEV = '1';
 
 		if (args.debug) {

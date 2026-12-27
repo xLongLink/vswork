@@ -175,10 +175,10 @@ suite('resolveTaskCommand', () => {
 		const task: ITaskEntry = {
 			label: 'run',
 			type: 'shell',
-			command: './scripts/code.sh',
+			command: './build/scripts/code.sh',
 			args: ['--user-data-dir=${workspaceFolder}/.profile-oss']
 		};
-		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), './scripts/code.sh --user-data-dir=/home/user/worktree/.profile-oss');
+		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), './build/scripts/code.sh --user-data-dir=/home/user/worktree/.profile-oss');
 	});
 
 	test('resolveVariables result containing spaces is strong-quoted', async () => {
@@ -194,8 +194,8 @@ suite('resolveTaskCommand', () => {
 
 	test('resolveVariables is applied to the command string', async () => {
 		const resolveVariables = async (value: string) => value.replace('${workspaceRoot}', '/repo');
-		const task: ITaskEntry = { label: 'run', type: 'shell', command: '${workspaceRoot}/scripts/code.sh' };
-		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), '/repo/scripts/code.sh');
+		const task: ITaskEntry = { label: 'run', type: 'shell', command: '${workspaceRoot}/build/scripts/code.sh' };
+		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), '/repo/build/scripts/code.sh');
 	});
 
 	test('variables left untouched (and strong-quoted) when no resolveVariables hook provided', async () => {

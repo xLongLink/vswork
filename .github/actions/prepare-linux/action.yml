@@ -131,7 +131,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/.cache/ccache
-        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'runtimes/bun.lock', 'build/checksums/*', 'build/npm/headers/**') }}
+        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'build/runtimes/bun.lock', 'build/checksums/*', 'build/npm/headers/**') }}
         restore-keys: native-ubuntu24-${{ runner.arch }}-
     - name: Install build tools without rebuilding native workspaces
       if: steps.validate.outcome == 'success' && steps.plan.outputs.missing == 'build'
@@ -188,10 +188,11 @@ runs:
           archive=".build/$dir.tar"
           flags=(--exclude='*/build/Release/obj.target/*.o' --exclude='*/build/Release/.deps')
           if [[ "$dir" == root ]]; then
-            find . \( -path ./build -o -path ./runtimes \) -prune -o -name node_modules -prune -print0 |
+            find . ./build/scripts -path ./build -prune -o -name node_modules -prune -print0 |
               tar "${flags[@]}" -cf "$archive" .build/typings --null -T -
           else
-            find "$dir" -name node_modules -prune -print0 | tar "${flags[@]}" -cf "$archive" --null -T -
+            if [[ "$dir" == runtimes ]]; then dir=build/runtimes; fi
+            find "$dir" -mindepth 1 \( -path build/scripts -o -path build/runtimes \) -prune -o -name node_modules -prune -print0 | tar "${flags[@]}" -cf "$archive" --null -T -
           fi
         done
     - if: steps.archive.outcome == 'success' && steps.root.outputs.cache-hit != 'true'

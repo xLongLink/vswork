@@ -17,7 +17,7 @@ export function checkPackages() {
 		throw new Error('--changed-since requires a git revision.');
 	}
 	const root = readManifest('package.json');
-	for (const file of ['runtimes/server/package.json', 'runtimes/web/package.json', 'build/package.json']) {
+	for (const file of ['build/runtimes/server/package.json', 'build/runtimes/web/package.json', 'build/package.json']) {
 		const manifest = readManifest(file);
 		for (const group of ['dependencies', 'devDependencies']) {
 			for (const [name, version] of Object.entries(manifest[group] ?? {})) {

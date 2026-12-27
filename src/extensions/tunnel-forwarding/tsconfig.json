@@ -1,0 +1,16 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "./src",
+		"outDir": "./out",
+		"types": [
+			"node"
+		]
+	},
+	"include": [
+		"src/**/*",
+		"../../vscode-dts/vscode.d.ts",
+		"../../vscode-dts/vscode.proposed.resolvers.d.ts",
+		"../../vscode-dts/vscode.proposed.tunnelFactory.d.ts"
+	]
+}

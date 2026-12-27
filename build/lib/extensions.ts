@@ -229,7 +229,7 @@ export async function packageNonNativeExtensions() {
 export async function packageLocalExtensions(forWeb: boolean, group: 'native' | 'non-native' | 'all' = 'all') {
 	const output = path.join(root, forWeb ? '.build/web/extensions' : '.build/extensions');
 	const tasks: Promise<void>[] = [];
-	for (const manifest of fs.globSync('extensions/*/package.json', { cwd: root })) {
+	for (const manifest of fs.globSync('src/extensions/*/package.json', { cwd: root })) {
 		const folder = path.dirname(path.join(root, manifest));
 		const name = path.basename(folder);
 		if (group !== 'all' && nativeExtensions.includes(name) !== (group === 'native')) {
@@ -286,15 +286,15 @@ export function isPackagedTypeScriptFile(relativePath: string): boolean {
 }
 
 /**
- * Returns the production dependencies of `extensions/package.json` (shared by the built-in
+ * Returns the production dependencies of `src/extensions/package.json` (shared by the built-in
  * extensions) with their destination in the build: their folder in the layout of `extensions`
  * (`extensions/node_modules/...`). `folder` holds the
  * files of the package (in Bun's virtual store with the isolated linker).
  */
 function getSharedExtensionDependencyFolders(): { folder: string; destination: string }[] {
-	const extensionsNodeModules = path.join(root, 'extensions', 'node_modules');
+	const extensionsNodeModules = path.join(root, 'src/extensions', 'node_modules');
 	const result = new Map<string, string>();
-	for (const { folder, source } of getProductionDependencies('extensions/')) {
+	for (const { folder, source } of getProductionDependencies('src/extensions/')) {
 		const relative = path.relative(extensionsNodeModules, folder);
 		if (relative.startsWith('..')) {
 			throw new Error(`Unexpected location of a shared extension dependency: ${folder}`);

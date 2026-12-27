@@ -48,7 +48,7 @@ jobs:
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
           bash build/artcraft/install.sh ../VSCode-linux-x64/resources/app
-          VSWORK_VERSION="${RELEASE_TAG#v}" bash scripts/vswork-deb.sh
+          VSWORK_VERSION="${RELEASE_TAG#v}" bash build/scripts/vswork-deb.sh
         env:
           RELEASE_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '0' }}
       - uses: actions/upload-artifact@v4
@@ -86,7 +86,7 @@ jobs:
           GITHUB_TOKEN="${{ github.token }}" VSWORK_SKIP_DESKTOP_NATIVE=1 bun install --frozen-lockfile
           VSCODE_NO_SOURCEMAP=1 bun run task "vscode-reh-web-linux-$(node -p process.arch)-min"
           bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
-          GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
+          GITHUB_REF_NAME="$RELEASE_TAG" bash build/scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
           (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')

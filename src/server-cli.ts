@@ -22,10 +22,10 @@ const nlsConfiguration = await resolveNLSConfiguration({
 process.env['VSCODE_NLS_CONFIG'] = JSON.stringify(nlsConfiguration); // required for `bootstrap-esm` to pick up NLS messages
 
 if (process.env['VSCODE_DEV']) {
-	// When running out of sources, we need to load node modules from runtimes/server/node_modules,
+	// When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
 	// which are compiled against nodejs, not electron
 	process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || join(import.meta.dirname, '..', 'runtimes/server', 'node_modules');
+		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || join(import.meta.dirname, '..', 'build/runtimes/server', 'node_modules');
 	devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
 } else {
 	delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];

@@ -129,8 +129,8 @@ const overrides: OxlintOverride[] = [
 	// Production filesystem operations must not block the event loop.
 	{
 		files: [
-			'src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
-			'extensions/**/src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
+			'src/vs/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
+			'src/extensions/**/src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}',
 		],
 		excludeFiles: [
 			// Bootstrap entry points and the AMD loader retain their startup I/O.
@@ -147,12 +147,12 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/api/node/extHostStoragePaths.ts',
 			'**/test/**',
 			'**/*.{test,spec,stest,integrationTest}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}',
-			'extensions/vscode-test-resolver/**',
-			'extensions/vscode-api-tests/**',
+			'src/extensions/vscode-test-resolver/**',
+			'src/extensions/vscode-api-tests/**',
 			// These isolated CLI/askpass processes do not share the application's event loop.
 			'src/vs/code/node/cli.ts',
 			'src/vs/server/node/server.cli.ts',
-			'extensions/git/src/askpass-main.ts',
+			'src/extensions/git/src/askpass-main.ts',
 		],
 		rules: {
 			'local/code-no-sync-fs': 'error',
@@ -199,7 +199,7 @@ const overrides: OxlintOverride[] = [
 	// Disallow common telemetry properties in event data
 	{
 		files: [
-			'src/**/*.ts',
+			'src/vs/**/*.ts',
 		],
 		rules: {
 			'local/code-no-telemetry-common-property': 'warn',
@@ -209,7 +209,7 @@ const overrides: OxlintOverride[] = [
 	// which src/tsconfig.defineClassFields.json checks (see define-class-fields-check in package.json)
 	{
 		files: [
-			'src/**/*.ts',
+			'src/vs/**/*.ts',
 		],
 		rules: {
 			'local/code-no-parameter-property-before-init': 'warn',
@@ -222,8 +222,8 @@ const overrides: OxlintOverride[] = [
 		],
 		excludeFiles: [
 			'build/lib/test/render.test.ts',
-			'extensions/debug-auto-launch/src/extension.ts',
-			'extensions/github-authentication/src/node/fetch.ts',
+			'src/extensions/debug-auto-launch/src/extension.ts',
+			'src/extensions/github-authentication/src/node/fetch.ts',
 			'src/vs/base/browser/canIUse.ts',
 			'src/vs/base/browser/dom.ts',
 			'src/vs/base/common/desktopEnvironmentInfo.ts',
@@ -320,20 +320,20 @@ const overrides: OxlintOverride[] = [
 	{
 		files: [
 			// Extensions
-			'extensions/git/src/**/*.ts',
-			'extensions/git-base/src/**/*.ts',
-			'extensions/github/src/**/*.ts',
+			'src/extensions/git/src/**/*.ts',
+			'src/extensions/git-base/src/**/*.ts',
+			'src/extensions/github/src/**/*.ts',
 			// vscode
-			'src/**/*.ts',
+			'src/vs/**/*.ts',
 		],
 		excludeFiles: [
 			// Extensions
-			'extensions/git/src/commands.ts',
-			'extensions/git/src/decorators.ts',
-			'extensions/git/src/git.ts',
-			'extensions/git/src/util.ts',
-			'extensions/git-base/src/decorators.ts',
-			'extensions/github/src/util.ts',
+			'src/extensions/git/src/commands.ts',
+			'src/extensions/git/src/decorators.ts',
+			'src/extensions/git/src/git.ts',
+			'src/extensions/git/src/util.ts',
+			'src/extensions/git-base/src/decorators.ts',
+			'src/extensions/github/src/util.ts',
 			// vscode d.ts
 			'src/vs/amdX.ts',
 			'src/vs/monaco.d.ts',
@@ -769,7 +769,7 @@ const overrides: OxlintOverride[] = [
 	// git extension - ban non-type imports from git.d.ts (use git.constants for runtime values)
 	{
 		files: [
-			'extensions/git/src/**/*.ts',
+			'src/extensions/git/src/**/*.ts',
 		],
 		rules: {
 			'no-restricted-imports': 'off',
@@ -920,7 +920,7 @@ const overrides: OxlintOverride[] = [
 	// common/browser layer
 	{
 		files: [
-			'src/**/{common,browser}/**/*.ts'
+			'src/vs/**/{common,browser}/**/*.ts'
 		],
 		rules: {
 			'local/code-amd-node-module': 'warn'
@@ -930,7 +930,7 @@ const overrides: OxlintOverride[] = [
 	{
 		files: [
 			'src/*.ts',
-			'src/**/{node,electron-main,electron-utility}/**/*.ts'
+			'src/vs/**/{node,electron-main,electron-utility}/**/*.ts'
 		],
 		rules: {
 			'no-restricted-globals': [
@@ -974,7 +974,7 @@ const overrides: OxlintOverride[] = [
 	// browser/electron-browser layer
 	{
 		files: [
-			'src/**/{browser,electron-browser}/**/*.ts'
+			'src/vs/**/{browser,electron-browser}/**/*.ts'
 		],
 		rules: {
 			'local/code-no-global-document-listener': 'warn',
@@ -1318,7 +1318,7 @@ const overrides: OxlintOverride[] = [
 	// electron-utility layer
 	{
 		files: [
-			'src/**/electron-utility/**/*.ts'
+			'src/vs/**/electron-utility/**/*.ts'
 		],
 		rules: {
 			'no-restricted-imports': [
@@ -1340,7 +1340,7 @@ const overrides: OxlintOverride[] = [
 	},
 	{
 		files: [
-			'src/**/*.ts'
+			'src/vs/**/*.ts'
 		],
 		rules: {
 			'no-restricted-imports': [
@@ -2416,10 +2416,10 @@ const overrides: OxlintOverride[] = [
 	// Ban dynamic require() and import() calls in extensions to ensure tree-shaking works
 	{
 		files: [
-			'extensions/**/*.{ts,tsx}',
+			'src/extensions/**/*.{ts,tsx}',
 		],
 		excludeFiles: [
-			'extensions/**/*.test.ts',
+			'src/extensions/**/*.test.ts',
 		],
 		rules: {
 			'eslint-js/no-restricted-syntax': [
@@ -2438,7 +2438,7 @@ const overrides: OxlintOverride[] = [
 	// markdown-language-features
 	{
 		files: [
-			'extensions/markdown-language-features/**/*.ts',
+			'src/extensions/markdown-language-features/**/*.ts',
 		],
 		rules: {
 			'eslint-js/no-restricted-syntax': [
@@ -2453,14 +2453,14 @@ const overrides: OxlintOverride[] = [
 	// Additional extension strictness rules
 	{
 		files: [
-			'extensions/markdown-language-features/src/**/*.ts',
-			'extensions/markdown-language-features/notebook/**/*.ts',
-			'extensions/markdown-language-features/preview-src/**/*.ts',
-			'extensions/mermaid-markdown-features/preview-src/chat/**/*.ts',
-			'extensions/mermaid-markdown-features/src/**/*.ts',
-			'extensions/pdf-preview/**/*.ts',
-			'extensions/simple-browser/**/*.ts',
-			'extensions/typescript-language-features/**/*.ts',
+			'src/extensions/markdown-language-features/src/**/*.ts',
+			'src/extensions/markdown-language-features/notebook/**/*.ts',
+			'src/extensions/markdown-language-features/preview-src/**/*.ts',
+			'src/extensions/mermaid-markdown-features/preview-src/chat/**/*.ts',
+			'src/extensions/mermaid-markdown-features/src/**/*.ts',
+			'src/extensions/pdf-preview/**/*.ts',
+			'src/extensions/simple-browser/**/*.ts',
+			'src/extensions/typescript-language-features/**/*.ts',
 		],
 		// These rules need type information: oxlint runs them with --type-aware (see typeAwareLintFolders in build/lib/changedFiles.ts).
 		rules: {
@@ -2472,8 +2472,8 @@ const overrides: OxlintOverride[] = [
 	// Allow querySelector/querySelectorAll in test files - it's acceptable for test assertions
 	{
 		files: [
-			'src/**/test/**/*.ts',
-			'extensions/**/test/**/*.ts',
+			'src/vs/**/test/**/*.ts',
+			'src/extensions/**/test/**/*.ts',
 		],
 		rules: {
 			'eslint-js/no-restricted-syntax': [

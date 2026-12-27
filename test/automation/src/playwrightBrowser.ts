@@ -77,7 +77,7 @@ async function launchServer(options: LaunchOptions) {
 
 		logger.log(`Starting built server from '${serverLocation}'`);
 	} else {
-		serverLocation = join(root, `scripts/code-server.${process.platform === 'win32' ? 'bat' : 'sh'}`);
+		serverLocation = join(root, `build/scripts/code-server.${process.platform === 'win32' ? 'bat' : 'sh'}`);
 
 		logger.log(`Starting server out of sources from '${serverLocation}'`);
 	}

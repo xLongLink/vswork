@@ -290,7 +290,7 @@ async function mainAsync(): Promise<void> {
 	console.log('  (Source: ClearlyDefined license database via notice@0 task)');
 	console.log('');
 	console.log(`--- Extension scanner added ${extAdded} packages ---`);
-	console.log('  (Source: LICENSE files read from extensions/*/node_modules/)');
+	console.log('  (Source: LICENSE files read from src/extensions/*/node_modules/)');
 	console.log('  (Why: CG skips packages with engines.vscode, which includes all built-in extensions)');
 	console.log('');
 

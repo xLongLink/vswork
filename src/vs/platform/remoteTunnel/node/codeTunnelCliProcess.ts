@@ -120,7 +120,7 @@ export class CodeTunnelCli {
 						onOutput('Building tunnel CLI from sources and run\n', false);
 						onOutput(`${logLabel} Spawning: cargo run -- ${args.join(' ')}\n`, false);
 						tunnelProcess = this._spawn('cargo', ['run', '--', ...args], {
-							cwd: join(this._options.appRoot, 'cli'),
+							cwd: join(this._options.appRoot, 'src', 'cli'),
 							stdio,
 							env: { ...process.env, RUST_BACKTRACE: '1', ...env }
 						});

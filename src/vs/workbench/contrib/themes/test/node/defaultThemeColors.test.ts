@@ -55,7 +55,7 @@ suite('Default theme colors', () => {
 
 	async function loadDefaultTheme(name: string, selector: 'vs' | 'vs-dark' | 'hc-black' | 'hc-light', extension = 'theme-defaults'): Promise<ColorThemeData> {
 		const theme = ColorThemeData.createUnloadedTheme(selector);
-		theme.location = FileAccess.asFileUri(`vs/../../extensions/${extension}/themes/${name}`);
+		theme.location = FileAccess.asFileUri(`vs/../../src/extensions/${extension}/themes/${name}`);
 		await theme.ensureLoaded(
 			new (class extends mock<IExtensionResourceLoaderService>() {
 				override async readExtensionResource(resource: URI): Promise<string> {

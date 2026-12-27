@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { materializeNpmPackageVersion } from '../lib/npmPackage.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
 
-const cli = path.resolve(import.meta.dirname, '../../cli');
+const cli = path.resolve(import.meta.dirname, '../../src/cli');
 const openssl = path.join(cli, 'openssl', 'package');
 const platform = process.platform === 'win32' ? 'windows-static-md' : process.platform === 'darwin' ? 'osx' : 'linux';
 const arch = process.arch === 'arm64' ? 'arm64' : process.arch === 'arm' && platform === 'linux' ? 'arm' : 'x64';

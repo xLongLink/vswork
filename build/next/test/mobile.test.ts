@@ -217,7 +217,7 @@ suite('isolated mobile package', () => {
 
 	test('curated extensions contain only GitHub authentication and static language/theme contributions', async () => {
 		const root = path.resolve(import.meta.dirname, '../../..');
-		const manifests = await Promise.all(policy.extensions.map(async name => JSON.parse(await fs.readFile(path.join(root, 'extensions', name, 'package.json'), 'utf8'))));
+		const manifests = await Promise.all(policy.extensions.map(async name => JSON.parse(await fs.readFile(path.join(root, 'src/extensions', name, 'package.json'), 'utf8'))));
 		assert.deepStrictEqual({
 			code: manifests.filter(manifest => manifest.main || manifest.browser).map(manifest => manifest.name),
 			required: manifests.filter(manifest => ['github-authentication', 'theme-defaults', 'vscode-theme-seti'].includes(manifest.name)).map(manifest => `${manifest.publisher}.${manifest.name}`).sort(),
@@ -228,20 +228,20 @@ suite('isolated mobile package', () => {
 		test(`extension packaging builds fresh browser output and preserves explicit dependencies and licenses (${nodeLinker})`, async t => {
 			const { root, mobileRoot, write } = await createFixture(t);
 			const dependency = nodeLinker === 'hoisted'
-				? 'extensions/auth/node_modules/unused'
-				: 'extensions/auth/node_modules/.bun/unused@1.0.0/node_modules/unused';
+				? 'src/extensions/auth/node_modules/unused'
+				: 'src/extensions/auth/node_modules/.bun/unused@1.0.0/node_modules/unused';
 			const mappedSource = nodeLinker === 'hoisted'
 				? `${dependency}/src/original.ts`
-				: 'extensions/auth/node_modules/.bun/unused@1.0.0/src/original.ts';
+				: 'src/extensions/auth/node_modules/.bun/unused@1.0.0/src/original.ts';
 			const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, mappedSource)).replaceAll('\\', '/');
 			await write('LICENSE.txt', 'MIT license');
-			await write('extensions/auth/package.json', JSON.stringify({
+			await write('src/extensions/auth/package.json', JSON.stringify({
 				name: 'auth', publisher: 'vscode', version: '1.0.0', license: 'MIT', engines: { vscode: '^1.0.0' },
 				main: './out/extension.js', browser: './dist/browser/extension.js',
 				activationEvents: [], extensionDependencies: ['vscode.grammar'], scripts: { build: 'unused' }, dependencies: { unused: '*' },
 			}));
-			await write('extensions/auth/.vscodeignore', 'esbuild.browser.mts\nout/**\n');
-			await write('extensions/auth/esbuild.browser.mts', `
+			await write('src/extensions/auth/.vscodeignore', 'esbuild.browser.mts\nout/**\n');
+			await write('src/extensions/auth/esbuild.browser.mts', `
 			import { mkdir, writeFile } from 'node:fs/promises';
 			import path from 'node:path';
 			const output = path.join(process.argv[process.argv.indexOf('--outputRoot') + 1], 'browser');
@@ -249,21 +249,21 @@ suite('isolated mobile package', () => {
 			await writeFile(path.join(output, 'extension.js'), 'fresh browser build');
 			await writeFile(path.join(output, 'extension.js.map'), JSON.stringify({ sources: [${JSON.stringify(sourceMapEntry)}] }));
 		`);
-			await write('extensions/auth/dist/browser/extension.js', 'stale watcher output');
-			await write('extensions/auth/dist/node/extension.js', 'desktop output');
-			await write('extensions/auth/out/unrelated.js', 'old output');
-			await write('extensions/auth/ThirdPartyNotices.txt', 'Extension notices');
+			await write('src/extensions/auth/dist/browser/extension.js', 'stale watcher output');
+			await write('src/extensions/auth/dist/node/extension.js', 'desktop output');
+			await write('src/extensions/auth/out/unrelated.js', 'old output');
+			await write('src/extensions/auth/ThirdPartyNotices.txt', 'Extension notices');
 			await write(`${dependency}/package.json`, '{"name":"unused","version":"1.0.0","license":"MIT"}');
 			await write(`${dependency}/LICENSE`, 'Dependency license text');
 			if (nodeLinker === 'isolated') {
-				await fs.symlink(path.join(root, dependency), path.join(root, 'extensions/auth/node_modules/unused'), 'junction');
+				await fs.symlink(path.join(root, dependency), path.join(root, 'src/extensions/auth/node_modules/unused'), 'junction');
 			}
-			writeBunLockfile(path.join(root, 'extensions/auth/bun.lock'), { unused: { version: '1.0.0' } });
-			await write('extensions/auth/node_modules/.modules.yaml', JSON.stringify({
+			writeBunLockfile(path.join(root, 'src/extensions/auth/bun.lock'), { unused: { version: '1.0.0' } });
+			await write('src/extensions/auth/node_modules/.modules.yaml', JSON.stringify({
 				nodeLinker,
 				hoistedLocations: nodeLinker === 'hoisted' ? { 'unused@1.0.0': ['node_modules/unused'] } : undefined,
 			}));
-			await write('extensions/grammar/package.json', '{"name":"grammar","publisher":"vscode","version":"1.0.0","license":"MIT","engines":{"vscode":"^1.0.0"}}');
+			await write('src/extensions/grammar/package.json', '{"name":"grammar","publisher":"vscode","version":"1.0.0","license":"MIT","engines":{"vscode":"^1.0.0"}}');
 			await packageMobileExtensions(root, ['auth', 'grammar']);
 			const manifest = JSON.parse(await fs.readFile(path.join(mobileRoot, 'extensions/auth/package.json'), 'utf8'));
 			assert.deepStrictEqual({
@@ -271,7 +271,7 @@ suite('isolated mobile package', () => {
 				browser: await fs.readFile(path.join(mobileRoot, 'extensions/auth/dist/browser/extension.js'), 'utf8'),
 				license: await fs.readFile(path.join(mobileRoot, 'extensions/auth/LICENSE.txt'), 'utf8'),
 				directories: (await fs.readdir(path.join(mobileRoot, 'extensions/auth/dist'))).sort(),
-				checkout: await fs.readFile(path.join(root, 'extensions/auth/dist/browser/extension.js'), 'utf8'),
+				checkout: await fs.readFile(path.join(root, 'src/extensions/auth/dist/browser/extension.js'), 'utf8'),
 				notices: await fs.readFile(path.join(mobileRoot, 'extensions/auth/ThirdPartyNotices.txt'), 'utf8'),
 			}, {
 				manifest: { name: 'auth', publisher: 'vscode', version: '1.0.0', license: 'MIT', engines: { vscode: '^1.0.0' }, browser: './dist/browser/extension.js', activationEvents: [], extensionDependencies: ['vscode.grammar'] },
@@ -285,9 +285,9 @@ suite('isolated mobile package', () => {
 		const { root, mobileRoot, write } = await createFixture(t);
 		const sourceMapEntry = path.relative(path.join(mobileRoot, 'extensions/auth/dist/browser'), path.join(root, 'node_modules/.bun/missing@1.0.0/src/original.ts')).replaceAll('\\', '/');
 		await write('LICENSE.txt', 'MIT license');
-		await write('extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","license":"MIT","browser":"./dist/browser/extension.js","activationEvents":["*"],"engines":{"vscode":"^1.0.0"}}');
-		await write('extensions/auth/.vscodeignore', 'esbuild.browser.mts\n');
-		await write('extensions/auth/esbuild.browser.mts', `
+		await write('src/extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","license":"MIT","browser":"./dist/browser/extension.js","activationEvents":["*"],"engines":{"vscode":"^1.0.0"}}');
+		await write('src/extensions/auth/.vscodeignore', 'esbuild.browser.mts\n');
+		await write('src/extensions/auth/esbuild.browser.mts', `
 			import { mkdir, writeFile } from 'node:fs/promises';
 			import path from 'node:path';
 			const output = path.join(process.argv[process.argv.indexOf('--outputRoot') + 1], 'browser');
@@ -295,17 +295,17 @@ suite('isolated mobile package', () => {
 			await writeFile(path.join(output, 'extension.js'), 'browser build');
 			await writeFile(path.join(output, 'extension.js.map'), JSON.stringify({ sources: [${JSON.stringify(sourceMapEntry)}] }));
 		`);
-		writeBunLockfile(path.join(root, 'extensions/auth/bun.lock'), {});
-		await write('extensions/auth/node_modules/.modules.yaml', '{"nodeLinker":"isolated"}');
+		writeBunLockfile(path.join(root, 'src/extensions/auth/bun.lock'), {});
+		await write('src/extensions/auth/node_modules/.modules.yaml', '{"nodeLinker":"isolated"}');
 		await assert.rejects(packageMobileExtensions(root, ['auth']), /Unidentified bun source-map dependency/);
 	});
 
 	test('missing extension sources, browser build inputs and required dependencies fail explicitly', async t => {
 		const { root, write } = await createFixture(t);
 		await assert.rejects(packageMobileExtensions(root, ['missing']), /ENOENT/);
-		await write('extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","browser":"./dist/browser/extension.js"}');
+		await write('src/extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","browser":"./dist/browser/extension.js"}');
 		await assert.rejects(packageMobileExtensions(root, ['auth']), /esbuild.browser.mts/);
-		await write('extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","extensionDependencies":["vscode.missing"]}');
+		await write('src/extensions/auth/package.json', '{"name":"auth","publisher":"vscode","version":"1.0.0","extensionDependencies":["vscode.missing"]}');
 		await assert.rejects(packageMobileExtensions(root, ['auth']), /Required extension vscode.missing/);
 	});
 

@@ -84,7 +84,7 @@ export interface IRemoteTunnelStartOptions {
 	readonly showSuccessNotification?: boolean;
 }
 
-/** Matches `is_valid_name` in the CLI's `cli/src/tunnels/dev_tunnels.rs`. */
+/** Matches `is_valid_name` in the CLI's `src/cli/src/tunnels/dev_tunnels.rs`. */
 const TUNNEL_NAME_REGEX = /^[\w-]+$/;
 
 export const RemoteTunnelCommandIds = {

@@ -370,7 +370,7 @@ jobs:
             if [[ -f .build/test-plan/timings.json ]]; then
               export VSWORK_ELECTRON_TIMINGS="$PWD/.build/test-plan/timings.json"
             fi
-            xvfb-run -a ./scripts/test.sh --workers 4 $UNIT_ARGS
+            xvfb-run -a ./build/scripts/test.sh --workers 4 $UNIT_ARGS
           fi | tee "$RUNNER_TEMP/unit.log"
           grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/unit.log"
       - uses: actions/upload-artifact@v4
@@ -387,7 +387,7 @@ jobs:
         run: |
           args=()
           if [[ -s .build/test-plan/integration.txt ]]; then args=(--runList .build/test-plan/integration.txt); fi
-          xvfb-run -a ./scripts/test-integration.sh --only-node-tests "${args[@]}"
+          xvfb-run -a ./build/scripts/test-integration.sh --only-node-tests "${args[@]}"
       - name: Run extension host suites
         if: matrix.suite == 'extensions'
         env:
@@ -397,7 +397,7 @@ jobs:
         run: |
           IFS=, read -ra suites <<< "$EXTENSION_SUITES"
           bun run build-fast-extensions "${suites[@]}"
-          xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests --suite "$EXTENSION_SUITES"
+          xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests --suite "$EXTENSION_SUITES"
 
   compile-extensions:
     needs: [prepare, dependencies]
@@ -420,7 +420,7 @@ jobs:
         shell: bash
         run: |
           bun run build-fast-extensions
-          git ls-files -z --others -- extensions ':(exclude)**/node_modules/**' ':(exclude)**/*.tsbuildinfo' |
+          git ls-files -z --others -- src/extensions ':(exclude)**/node_modules/**' ':(exclude)**/*.tsbuildinfo' |
             tar --null -T - -cf - | zstd -T0 -1 -o "$RUNNER_TEMP/extensions.tar.zst"
       - uses: actions/upload-artifact@v4
         with:
@@ -466,7 +466,7 @@ jobs:
           INTEGRATION_TEST_GROUP: ${{ matrix.group }}
         run: |
           tar -xf "$RUNNER_TEMP/extensions.tar.zst"
-          xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests
+          xvfb-run -a ./build/scripts/test-integration.sh --only-extension-host-tests
 
   desktop:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.revision)
