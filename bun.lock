@@ -155,7 +155,6 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
       "devDependencies": {
-        "@types/mocha": "^10.0.6",
         "@types/node": "24.x",
       },
     },
@@ -3551,8 +3550,6 @@
     "vscode-markdown-languageservice/vscode-uri": ["vscode-uri@3.1.0", "", {}, "sha512-/BpdSx+yCQGnCvecbyXdxHDkuk55/G3xwnC0GqY4gmQ3j+A+g8kzzgB4Nk/SINjqn6+waqw3EgbVF2QKExkRxQ=="],
 
     "vscode-selfhost-import-aid/typescript": ["typescript@5.5.4", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-Mtq29sKDAEYP7aljRgtPOpTvOfbwRWlS6dPRzwjdE+C0R4brX/GUyhHSecbHMFLNBLcJIPt9nl9yG5TZ1weH+Q=="],
-
-    "vscode-selfhost-test-provider/@types/mocha": ["@types/mocha@10.0.6", "", {}, "sha512-dJvrYWxP/UcXm36Qn36fxhUKu8A/xMRXVT2cliFF1Z7UA9liG5Psj3ezNSZw+5puH2czDXRLcXQxf8JbJt0ejg=="],
 
     "vscode-tas-client/tas-client": ["tas-client@0.2.33", "", {}, "sha512-V+uqV66BOQnWxvI6HjDnE4VkInmYZUQ4dgB7gzaDyFyFSK1i1nF/j7DpS9UbQAgV9NaF1XpcyuavnM1qOeiEIg=="],
 

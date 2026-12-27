@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
+import { suite, test } from 'node:test';
 import { RangeCoverageTracker } from './v8CoverageWrangling';
 
 suite('v8CoverageWrangling', () => {
