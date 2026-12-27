@@ -7,11 +7,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import minimist from 'minimist';
+import { parseArgs } from 'node:util';
 
 const cwd = resolve(__dirname, '../../../..');
 const args = process.argv.slice(2);
-const { browser } = minimist(args, { string: ['browser'] });
+const {
+	values: { browser }
+} = parseArgs({ args, strict: false, options: { browser: { type: 'string' } } });
 
 function run(...command: string[]) {
 	execFileSync(process.execPath, command, { cwd, stdio: 'inherit' });

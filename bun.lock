@@ -706,11 +706,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@playwright/test": "^1.61.1",
-        "@types/minimist": "^1.2.1",
         "@types/node": "24.x",
-        "@types/tmp": "0.1.0",
-        "minimist": "^1.2.8",
-        "tmp": "0.2.7",
         "tree-kill": "1.2.2",
         "vscode-uri": "^3.0.2",
       },
@@ -1372,8 +1368,6 @@
     "@types/sinon-test": ["@types/sinon-test@2.4.2", "", { "dependencies": { "@types/sinon": "10.0.2" } }, "sha512-3BX9mk5+o//Xzs5N4bFYxPT+QlPLrqbyNfDWkIGtk9pVIp2Nl8ctsIGXsY3F01DsCd1Zlin3FqAk6V5XqkCyJA=="],
 
     "@types/source-map-support": ["@types/source-map-support@0.5.10", "", { "dependencies": { "source-map": "0.6.1" } }, "sha512-tgVP2H469x9zq34Z0m/fgPewGhg/MLClalNOiPIzQlXrSS2YrKu/xCdSCKnEDwkFha51VKEKB6A9wW26/ZNwzA=="],
-
-    "@types/tmp": ["@types/tmp@0.1.0", "", {}, "sha512-6IwZ9HzWbCq6XoQWhxLpDjuADodH/MKXRUIDFudvgjcVdjFknvmR+DNsoUeer4XPrEnrZs04Jj+kfV9pFsrhmA=="],
 
     "@types/tough-cookie": ["@types/tough-cookie@4.0.2", "", {}, "sha512-Q5vtl1W5ue16D+nIaW8JWebSSraJVlK+EthKn7e7UcD4KWsaSJ8BqGPXNaPghgtcn/fhvrN17Tv8ksUsQpiplw=="],
 
@@ -2910,8 +2904,6 @@
     "tldts": ["tldts@7.0.24", "", { "dependencies": { "tldts-core": "7.0.24" }, "bin": { "tldts": "bin/cli.js" } }, "sha512-1r6vQTTt1rUiJkI5vX7KG8PR342Ru/5Oh13kEQP2SMbRSZpOey9SrBe27IDxkoWulx8ShWu4K6C0BkctP8Z1bQ=="],
 
     "tldts-core": ["tldts-core@7.0.24", "", {}, "sha512-pj7yygNMoMRqG7ML2SDQ0xNIOfN3IBDUcPVM2Sg6hP96oFNN2nqnzHreT3z9xLq85IWJyNTvD38O002DdOrPMw=="],
-
-    "tmp": ["tmp@0.2.7", "", {}, "sha512-e0votIpp4Uo2AJYSzVHV6xCcawuiez3DzqDAbrTc3YxBkplN6e+dM13ZeIcZnDg/QpSuU2zfZ3rzwY8ukEnaXw=="],
 
     "to-regex-range": ["to-regex-range@5.0.1", "", { "dependencies": { "is-number": "7.0.0" } }, "sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ=="],
 
