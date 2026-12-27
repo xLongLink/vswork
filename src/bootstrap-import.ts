@@ -10,7 +10,7 @@
 // *                                                                   *
 // *********************************************************************
 
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { promises } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -38,13 +38,13 @@ async function getNearestPackageType(entryDir: string, packageRoot: string, root
 export async function initialize(injectPath: string): Promise<void> {
 	// populate mappings
 
-	const injectPackageJSONPath = fileURLToPath(new URL('../package.json', pathToFileURL(injectPath)));
+	const injectPackageJSONPath = join(injectPath, '..', 'package.json');
 	const packageJSON = JSON.parse(String(await promises.readFile(injectPackageJSONPath)));
 
 	for (const [name] of Object.entries(packageJSON.dependencies)) {
 		try {
-			const path = join(injectPackageJSONPath, `../node_modules/${name}/package.json`);
-			const pkgJson = JSON.parse(String(await promises.readFile(path)));
+			const packageRoot = await promises.realpath(join(injectPath, name));
+			const pkgJson = JSON.parse(await promises.readFile(join(packageRoot, 'package.json'), 'utf8'));
 
 			// Determine the entry point: prefer exports["."].import for ESM, then main.
 			// Handle conditional export targets where exports["."].import/default
@@ -81,9 +81,6 @@ export async function initialize(injectPath: string): Promise<void> {
 			if (!main.endsWith('.js') && !main.endsWith('.mjs') && !main.endsWith('.cjs')) {
 				main += '.js';
 			}
-			// Use the real path like Node.js does, so that ESM entries can resolve their
-			// own dependencies next to symlinked (e.g. pnpm) packages.
-			const packageRoot = await promises.realpath(join(injectPackageJSONPath, `../node_modules/${name}`));
 			const mainPath = join(packageRoot, main);
 			_specifierToUrl[name] = pathToFileURL(mainPath).href;
 			// Determine module format: .mjs is always ESM, .cjs always CJS, otherwise check the nearest type field
