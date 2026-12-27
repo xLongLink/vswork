@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as esbuild from 'esbuild';
+import { SourceMapConsumer } from 'source-map';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { BuildTarget } from './targets.ts';
@@ -214,46 +214,27 @@ export async function copyResources(srcDir: string, outDir: string, target: Buil
 async function minifyJavaScriptResource(srcPath: string, destPath: string, relativePath: string, sourceMapBaseUrl?: string): Promise<void> {
 	const source = await fs.promises.readFile(srcPath, 'utf8');
 	const header = source.match(/^\s*(?:#![^\n]*\n\s*)?(?<header>\/\*[\s\S]*?\*\/)/)?.groups?.header;
-	// The standard source copyright header is not an esbuild legal comment.
+	// The standard source copyright header is not a legal comment.
 	const banner = header && /\b(?:copyright|license[ds]?)\b/i.test(header) && !/^\/\*!|@license\b|@preserve\b/.test(header)
-		? { js: header }
-		: undefined;
+		? [`--banner=${header}`]
+		: [];
 
-	const result = await esbuild.build({
-		entryPoints: [srcPath],
-		outfile: destPath,
-		bundle: false,
-		minify: true,
-		platform: 'neutral',
-		target: ['es2024'],
-		treeShaking: false,
-		sourcemap: 'linked',
-		sourcesContent: true,
-		legalComments: 'inline',
-		banner,
-		tsconfigRaw: {},
-		write: false,
-		logLevel: 'warning',
-		logOverride: {
-			'missing-source-map': 'error',
-			'unsupported-source-map-comment': 'error',
-			'invalid-source-map': 'error',
-			'invalid-source-mappings': 'error',
-		},
-		plugins: [{
-			name: 'preserve-resource-script-context',
-			setup(build) {
-				// Bypass package.json's "type": "module" inference for classic scripts.
-				// Keep the file loader so esbuild composes external and inline input maps.
-				build.onResolve({ filter: /.*/ }, args => args.kind === 'entry-point' ? { path: srcPath } : undefined);
-			},
-		}],
-	});
+	// Bun silently ignores unreadable input maps. Validate them before writing output.
+	const reference = source.match(/(?:\/\/|\/\*)[#@]\s*sourceMappingURL=([^\s*]+)\s*(?:\*\/)?\s*$/)?.[1];
+	if (reference) {
+		const inline = /^data:application\/json(?:;charset=[^;,]+)?;base64,(.*)$/i.exec(reference);
+		if (!inline && /^[a-z][\w+.-]*:/i.test(reference)) {
+			throw new Error('Unsupported source map URL');
+		}
+		const data = inline ? Buffer.from(inline[1], 'base64').toString()
+			: await fs.promises.readFile(path.resolve(path.dirname(srcPath), reference), 'utf8');
+		new SourceMapConsumer(JSON.parse(data)).eachMapping(() => {});
+	}
 
-	await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
-	for (const output of result.outputFiles) {
-		await fs.promises.writeFile(output.path, output.path === destPath
-			? rewriteSourceMappingURL(output.text, relativePath, sourceMapBaseUrl?.replace(/\/$/, ''))
-			: output.contents);
+	// The CLI's --no-bundle preserves classic script globals and CommonJS wrapper semantics.
+	await Bun.$`${process.execPath} build --no-bundle --minify --legal-comments=inline --input-sourcemaps --sourcemap=linked ${banner} --outfile=${destPath} ${srcPath}`.quiet();
+	if (sourceMapBaseUrl) {
+		const output = await Bun.file(destPath).text();
+		await Bun.write(destPath, rewriteSourceMappingURL(output, relativePath, sourceMapBaseUrl.replace(/\/$/, '')));
 	}
 }
