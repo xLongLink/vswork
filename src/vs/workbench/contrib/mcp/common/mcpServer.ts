@@ -1077,7 +1077,7 @@ export class McpServer extends Disposable implements IMcpServer {
 		// because it's all one line from JSON.stringify, we can treat characters as offsets.
 		const tree = json.parseTree(toolJson);
 		const messages = diagnostics.map(d => {
-			const node = json.findNodeAtOffset(tree, d.range[0].character);
+			const node = tree && json.findNodeAtOffset(tree, d.range[0].character);
 			const path = node && `/${json.getNodePath(node).join('/')}`;
 			return d.message + (path ? ` (at ${path})` : '');
 		});

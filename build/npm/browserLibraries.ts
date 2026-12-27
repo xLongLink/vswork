@@ -13,6 +13,7 @@ export const browserLibraries = [
 	'src/vs/base/common/yaml-parser',
 	'src/vs/base/common/marked/marked',
 	'src/vs/base/common/semver/semver',
+	'src/vs/base/common/jsonc-parser',
 ];
 
 if (import.meta.main) {

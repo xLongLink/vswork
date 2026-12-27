@@ -28,6 +28,7 @@ export const all = Object.freeze<string[]>([
 	'!build/ripple/target/**',
 	'!**/node_modules/**',
 	'!**/*.js.map',
+	'!src/vs/base/common/jsonc-parser.js',
 	'!**/*.tsbuildinfo',
 ]);
 
@@ -251,6 +252,7 @@ export const lintExcludedSources = [
 	'extensions/terminal-suggest/src/completions/{upstream/**,index.d.ts}',
 	'extensions/terminal-suggest/src/shell/{fish,zsh}BuiltinsCache.ts',
 	'src/vs/base/browser/dompurify/dompurify.{js,d.ts}',
+	'src/vs/base/common/jsonc-parser.{js,d.ts}',
 	'src/vs/base/common/marked/marked.{js,d.ts}',
 	'src/vs/base/common/semver/semver.{js,d.ts}',
 	'src/vs/base/common/yaml-parser.{js,d.ts}',

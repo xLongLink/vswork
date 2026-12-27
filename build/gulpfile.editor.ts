@@ -65,6 +65,7 @@ const extractEditorSrcTask = task.define('extract-editor-src', () => {
 		additionalFilesToCopyOut: [
 			'vs/base/browser/dompurify/dompurify.js',
 			'vs/base/common/marked/marked.js',
+			'vs/base/common/jsonc-parser.js',
 		],
 		shakeLevel: 2, // 0-Files, 1-InnerFile, 2-ClassMembers
 		importIgnorePattern: /\.css$/,

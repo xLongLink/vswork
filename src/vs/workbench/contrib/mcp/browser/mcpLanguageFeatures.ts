@@ -99,6 +99,9 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 
 		const value = model.getValue();
 		const tree = parseTree(value);
+		if (!tree) {
+			return undefined;
+		}
 		const listeners = [
 			model.onDidChangeContent(() => this._cachedMcpSection.clear()),
 			model.onWillDispose(() => this._cachedMcpSection.clear()),
