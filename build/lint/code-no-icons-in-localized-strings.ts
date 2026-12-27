@@ -13,12 +13,12 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
  * argument.
  *
  * Examples:
- * ❌ localize('key', "$(gear) Settings")
- * ✅ '$(gear) ' + localize('key', "Settings")
- * ✅ localize('key', "Like {0}", '$(gear)')
+ * Invalid: localize('key', "$(gear) Settings")
+ * Valid: '$(gear) ' + localize('key', "Settings")
+ * Valid: localize('key', "Like {0}", '$(gear)')
  *
- * ❌ nls.localize('key', "$(loading~spin) Loading...")
- * ✅ '$(loading~spin) ' + nls.localize('key', "Loading...")
+ * Invalid: nls.localize('key', "$(loading~spin) Loading...")
+ * Valid: '$(loading~spin) ' + nls.localize('key', "Loading...")
  */
 export default new class NoIconsInLocalizedStrings implements CreateRule {
 

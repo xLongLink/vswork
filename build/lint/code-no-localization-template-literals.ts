@@ -12,11 +12,11 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
  * Use placeholders instead: vscode.l10n.t('Message {0}', value)
  *
  * Examples:
- * ❌ vscode.l10n.t(`Message ${value}`)
- * ✅ vscode.l10n.t('Message {0}', value)
+ * Invalid: vscode.l10n.t(`Message ${value}`)
+ * Valid: vscode.l10n.t('Message {0}', value)
  *
- * ❌ nls.localize('key', `Message ${value}`)
- * ✅ nls.localize('key', 'Message {0}', value)
+ * Invalid: nls.localize('key', `Message ${value}`)
+ * Valid: nls.localize('key', 'Message {0}', value)
  */
 export default new class NoLocalizationTemplateLiterals implements CreateRule {
 
