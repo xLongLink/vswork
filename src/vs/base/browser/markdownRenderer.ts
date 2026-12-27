@@ -1192,7 +1192,7 @@ function completeListItemPattern(list: marked.Tokens.List): marked.Tokens.List |
 	};
 
 	let newToken: marked.Token | undefined;
-	if (lastListSubToken?.type === 'text' && !('inRawBlock' in lastListItem)) { // Why does Tag have a type of 'text'
+	if (lastListSubToken?.type === 'text' && !Reflect.has(lastListItem, 'inRawBlock')) { // Why does Tag have a type of 'text'
 		newToken = completeSingleLinePattern(lastListSubToken as marked.Tokens.Text);
 	} else if (listEndsInHeading(list)) {
 		const newList = marked.lexer(list.raw.trim() + ' &nbsp;')[0] as marked.Tokens.List;

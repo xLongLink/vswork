@@ -65,6 +65,7 @@ declare module 'EmmetFlatNode' {
 	}
 
 	export interface Property extends CssNode {
+		parsedValue?: CssToken[];
 		valueToken: Token;
 		separator: string;
 		parent: Rule;
