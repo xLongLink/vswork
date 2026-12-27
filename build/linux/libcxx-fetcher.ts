@@ -7,7 +7,6 @@ import fs from 'fs';
 import path from 'path';
 import { createHash } from 'crypto';
 import debug from 'debug';
-import extract from 'extract-zip';
 import { downloadArtifact } from '@electron/get';
 import { getElectronVersion } from '../lib/electronVersion.ts';
 
@@ -69,7 +68,7 @@ export async function downloadLibcxxHeaders(outDir: string, electronVersion: str
 
 	await verifyLibcxxArtifact(headers, `${lib_name}_headers.zip`);
 	d(`unpacking ${lib_name}_headers from ${headers}`);
-	await extract(headers, { dir: outDir });
+	await new Bun.Archive(Bun.file(headers)).extract(outDir);
 }
 
 export async function downloadLibcxxObjects(outDir: string, electronVersion: string, targetArch: string = 'x64'): Promise<void> {
@@ -90,7 +89,7 @@ export async function downloadLibcxxObjects(outDir: string, electronVersion: str
 
 	await verifyLibcxxArtifact(objects, `libcxx-objects-v${electronVersion}-linux-${targetArch}.zip`);
 	d(`unpacking libcxx-objects from ${objects}`);
-	await extract(objects, { dir: outDir });
+	await new Bun.Archive(Bun.file(objects)).extract(outDir);
 }
 
 async function main(): Promise<void> {

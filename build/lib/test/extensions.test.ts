@@ -35,6 +35,16 @@ test('a verified VSIX replaces the cached extension only after its manifest is v
 	await assert.rejects(ensureBuiltInExtension({ ...extension, version: '3.0.0' }, root), /Unexpected version/);
 	assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).version, '1.0.0');
 
+	const linked = new ZipFile();
+	linked.addBuffer(Buffer.from('package.json'), 'extension/link', { mode: 0o120777 });
+	linked.end();
+	const linkedVsix = path.join(root, 'linked.vsix');
+	await pipeline(linked.outputStream, fs.createWriteStream(linkedVsix));
+	const sha256 = createHash('sha256').update(fs.readFileSync(linkedVsix)).digest('hex');
+	await assert.rejects(ensureBuiltInExtension({ ...extension, vsix: linkedVsix, sha256 }, root), /Unexpected symlink/);
+	assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).version, '1.0.0');
+	fs.unlinkSync(linkedVsix);
+
 	await ensureBuiltInExtension(extension, root);
 	assert.equal(fs.readFileSync(path.join(destination, 'dist/main.js'), 'utf8'), 'entry');
 	assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).__metadata.id, metadata.id);

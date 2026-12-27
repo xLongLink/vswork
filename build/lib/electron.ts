@@ -6,7 +6,6 @@
 import fs from 'fs';
 import path from 'path';
 import { downloadArtifact } from '@electron/get';
-import extract from 'extract-zip';
 import plist from 'plist';
 import { getVersionedResourcesFolder } from './util.ts';
 import { patchWindowsRuntime } from './win32Resources.ts';
@@ -213,7 +212,7 @@ export async function extractElectron(destination: string, platform: string, arc
 		artifactName: 'electron', version: electronVersion, platform, arch: arch === 'armhf' ? 'armv7l' : arch,
 		artifactSuffix, checksums, downloader
 	});
-	await extract(archive, { dir: destination });
+	await new Bun.Archive(Bun.file(archive)).extract(destination);
 }
 
 async function patchMacBundle(destination: string, version: string, development: boolean) {
