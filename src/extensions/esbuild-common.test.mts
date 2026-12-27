@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -17,6 +17,26 @@ const runner = new URL('./esbuild-common.mts', import.meta.url).href;
 const start = '{"type":"vscode.build","version":1,"event":"start"}';
 const success = '{"type":"vscode.build","version":1,"event":"finish","success":true}';
 const failure = '{"type":"vscode.build","version":1,"event":"finish","success":false}';
+
+test('a missing namespace export fails the webview build without replacing the last good bundle', async t => {
+	const root = await mkdtemp(join(import.meta.dirname, '.webview-test-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const webview = new URL('./esbuild-webview-common.mts', import.meta.url).href;
+	const build = () => exec('bun', ['-e',
+		`import { buildWebview } from ${JSON.stringify(webview)};
+		await buildWebview(${JSON.stringify(root)}, '.', 'out', ['entry.ts']);`,
+	]);
+	await writeFile(join(root, 'entry.ts'), `import * as mod from './mod'; console.log(mod.message);`);
+	const source = join(root, 'mod.ts');
+	const output = join(root, 'out/entry.js');
+	await writeFile(source, `export const message = 'hello';`);
+	await build();
+	const bundle = await readFile(output, 'utf8');
+	assert.match(bundle, /hello/);
+	await writeFile(source, `export const other = 'hello';`);
+	await assert.rejects(build(), /no matching export/);
+	assert.equal(await readFile(output, 'utf8'), bundle);
+});
 
 test('build lifecycle includes asynchronous hooks and preserves opt-out behavior', async () => {
 	const root = await mkdtemp(join(import.meta.dirname, '.build-events-test-'));

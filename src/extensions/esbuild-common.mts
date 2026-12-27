@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import esbuild from 'esbuild';
+import type esbuild from 'esbuild';
 import { BuildLifecycle } from '../../build/lib/buildEvents.ts';
 import { watchBuild } from '../../build/lib/watchBuild.ts';
 
@@ -36,58 +36,39 @@ export function resolvePackageDirectory(fromDir: string, packageName: string): s
 // `esbuild.stop()` shuts down the single esbuild service shared by all concurrent builds, so we
 // must only call it once no builds are in flight. Otherwise a finishing build would tear down the
 // service while a sibling build (e.g. running in the same `Promise.all`) is still using it.
-const buildLifecycle = new BuildLifecycle(undefined, () => esbuild.stop());
+let service: typeof esbuild | undefined;
+const buildLifecycle = new BuildLifecycle(undefined, () => service?.stop());
 
-async function buildOnce(
-	options: esbuild.BuildOptions,
-	beforeBuild?: () => Promise<unknown> | unknown,
-	didBuild?: () => Promise<unknown> | unknown,
-): Promise<esbuild.BuildResult> {
-	const complete = buildLifecycle.start();
-	let failed = false;
-	try {
-		await beforeBuild?.();
-		const result = await esbuild.build(options);
-		await didBuild?.();
-		return result;
-	} catch (error) {
-		failed = true;
-		throw error;
-	} finally {
-		complete(failed);
-	}
-}
-
-/**
- * Shared build/watch runner for extension esbuild scripts.
- */
-export async function runBuild(
+export function runBuild(
 	config: RunConfig,
 	baseOptions: esbuild.BuildOptions,
 	args: string[],
 	didBuild?: (outDir: string) => unknown,
 ): Promise<void> {
-	let outdir = config.outdir;
-	const outputRootIndex = args.indexOf('--outputRoot');
-	if (outputRootIndex >= 0) {
-		const outputRoot = args[outputRootIndex + 1];
-		const outputDirName = path.basename(outdir);
-		outdir = path.join(outputRoot, outputDirName);
-	}
+	return runBundle(config, args, async outdir => {
+		service ??= await import('esbuild');
+		await service.build({ ...baseOptions, entryPoints: config.entryPoints, outdir, ...config.additionalOptions });
+		await didBuild?.(outdir);
+	});
+}
 
-	const resolvedOptions: esbuild.BuildOptions = {
-		...baseOptions,
-		entryPoints: config.entryPoints,
-		outdir,
-		...(config.additionalOptions || {}),
-	};
-
+export async function runBundle(config: RunConfig, args: string[], bundle: (outdir: string) => Promise<void>): Promise<void> {
+	const index = args.indexOf('--outputRoot');
+	const outdir = index < 0 ? config.outdir : path.join(args[index + 1], path.basename(config.outdir));
 	const build = async () => {
-		await buildOnce(resolvedOptions, config.beforeBuild, () => didBuild?.(outdir));
+		const complete = buildLifecycle.start();
+		try {
+			await config.beforeBuild?.();
+			await bundle(outdir);
+		} catch (error) {
+			complete(true);
+			throw error;
+		}
+		complete();
 	};
 	if (args.includes('--watch')) {
 		const source = path.resolve(config.srcDir);
-		const output = path.resolve(resolvedOptions.outdir ?? outdir);
+		const output = path.resolve(config.additionalOptions?.outdir ?? outdir);
 		await watchBuild(source, build, (file, root) => {
 			if (file === output || file.startsWith(output + path.sep)) {
 				return false;
