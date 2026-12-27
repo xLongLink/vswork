@@ -108,8 +108,8 @@
     "install-local-component-explorer": "bun add --no-save ../vscode-packages/js-component-explorer/dist/vscode-component-explorer-0.1.0.tgz ../vscode-packages/js-component-explorer/dist/vscode-component-explorer-cli-0.1.0.tgz && bun add --cwd build/rspack --no-save ../../../vscode-packages/js-component-explorer/dist/vscode-component-explorer-webpack-plugin-0.1.0.tgz && bun add --cwd build/vite --no-save ../../../vscode-packages/js-component-explorer/dist/vscode-component-explorer-vite-plugin-0.1.0.tgz",
     "symlink-local-component-explorer": "bun add --no-save ../vscode-packages/js-component-explorer/packages/explorer ../vscode-packages/js-component-explorer/packages/cli && bun add --cwd build/rspack --no-save ../../../vscode-packages/js-component-explorer/packages/webpack-plugin ../../../vscode-packages/js-component-explorer/packages/explorer && bun add --cwd build/vite --no-save ../../../vscode-packages/js-component-explorer/packages/vite-plugin ../../../vscode-packages/js-component-explorer/packages/explorer",
     "install-latest-component-explorer": "bun add @vscode/component-explorer@next @vscode/component-explorer-cli@next && bun add --cwd build/rspack @vscode/component-explorer-webpack-plugin@next @vscode/component-explorer@next && bun add --cwd build/vite @vscode/component-explorer-vite-plugin@next @vscode/component-explorer@next",
-    "setup-feed": "npm install --global @microsoft/artifacts-npm-credprovider --registry https://pkgs.dev.azure.com/artifacts-public/PublicTools/_packaging/AzureArtifacts/npm/registry/ && npm config set registry https://pkgs.dev.azure.com/monacotools/Monaco/_packaging/vscode/npm/registry/",
-    "reauth-feed": "artifacts-npm-credprovider --force"
+    "setup-feed": "bun build/npm/feed.ts",
+    "reauth-feed": "bun build/npm/feed.ts --force"
   },
   "dependencies": {
     "@microsoft/1ds-core-js": "^3.2.13",
