@@ -18,6 +18,8 @@ permissions:
 jobs:
   desktop:
     runs-on: ${{ inputs.os }}
+    env:
+      ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
     timeout-minutes: 90
     defaults:
       run:

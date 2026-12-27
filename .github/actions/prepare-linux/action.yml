@@ -4,6 +4,12 @@ inputs:
   prepare:
     description: Check for an installed cache and prepare dependencies for all suites on a miss
     default: 'false'
+  unpack:
+    description: Use restored dependencies on the preparation runner to transpile a shared client
+    default: 'false'
+  build-only:
+    description: Compile extensions without the server and web runtime dependencies
+    default: 'false'
   artifact:
     description: Install roots supplied by this run instead of the main cache
     default: ''
@@ -27,21 +33,21 @@ runs:
       if: "!contains(inputs.artifact, 'root')"
       uses: actions/cache/restore@v4
       with:
-        lookup-only: ${{ inputs.prepare }}
+        lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.root }}
         path: .build/root.tar
     - id: build
       if: "!contains(inputs.artifact, 'build')"
       uses: actions/cache/restore@v4
       with:
-        lookup-only: ${{ inputs.prepare }}
+        lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.build }}
         path: .build/build.tar
     - id: runtimes
-      if: "!contains(inputs.artifact, 'runtimes')"
+      if: inputs.build-only != 'true' && !contains(inputs.artifact, 'runtimes')
       uses: actions/cache/restore@v4
       with:
-        lookup-only: ${{ inputs.prepare }}
+        lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.runtimes }}
         path: .build/runtimes.tar
     - id: plan
@@ -51,10 +57,12 @@ runs:
         BUILD: ${{ steps.build.outputs.cache-hit }}
         RUNTIMES: ${{ steps.runtimes.outputs.cache-hit }}
         ARTIFACT: ${{ inputs.artifact }}
+        BUILD_ONLY: ${{ inputs.build-only }}
       run: |
         cached=()
         missing=()
         for dir in root build runtimes; do
+          if [[ "$BUILD_ONLY" == true && "$dir" == runtimes ]]; then continue; fi
           key=${dir^^}
           if [[ ${!key} == true || "$ARTIFACT" == *"$dir"* ]]; then
             cached+=("$dir")
@@ -65,7 +73,7 @@ runs:
         echo "missing=${missing[*]}" >> "$GITHUB_OUTPUT"
         IFS=,
         echo "cached=${cached[*]}" >> "$GITHUB_OUTPUT"
-    - if: inputs.prepare != 'true' || steps.plan.outputs.missing != ''
+    - if: inputs.prepare != 'true' || inputs.unpack == 'true' || steps.plan.outputs.missing != ''
       shell: bash
       run: npm install -g "$(node -p 'require("./package.json").packageManager')"
     - if: inputs.artifact != ''
@@ -73,7 +81,7 @@ runs:
       with:
         name: linux-install
         path: .build
-    - if: inputs.prepare != 'true'
+    - if: inputs.prepare != 'true' || inputs.unpack == 'true'
       shell: bash
       env:
         CACHED: ${{ steps.plan.outputs.cached }}
@@ -101,14 +109,27 @@ runs:
         key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/pnpm-lock.yaml') }}
         restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
+      id: native
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.cache/ccache
+        key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'build/pnpm-lock.yaml', 'runtimes/pnpm-lock.yaml', 'build/checksums/*', 'build/npm/headers/**') }}
+        restore-keys: native-ubuntu24-${{ runner.arch }}-
+    - if: steps.validate.outcome == 'success'
       shell: bash
       env:
         VSWORK_CACHED_ROOTS: ${{ steps.plan.outputs.cached }}
+        VSCODE_SKIP_REMOTE_INSTALL: ${{ inputs.build-only == 'true' && '1' || '0' }}
         PNPM_CONFIG_FROZEN_LOCKFILE: 'true'
+        CCACHE_COMPILERCHECK: content
+        CCACHE_MAXSIZE: 300M
         GITHUB_TOKEN: ${{ inputs.token }}
       run: |
         sudo apt-get -o Acquire::Retries=3 update
-        sudo apt-get -o Acquire::Retries=3 install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
+        sudo apt-get -o Acquire::Retries=3 install -y ccache libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
+        export PATH="/usr/lib/ccache:$PATH"
+        export CCACHE_DIR="$HOME/.cache/ccache"
+        ccache --zero-stats
         npm install -g node-gyp
         export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
         if [[ "$VSWORK_CACHED_ROOTS" == *root* ]]; then
@@ -117,7 +138,8 @@ runs:
         else
           pnpm install --frozen-lockfile
         fi
-    - if: inputs.prepare != 'true'
+        ccache --show-stats
+    - if: inputs.prepare != 'true' || inputs.unpack == 'true'
       shell: bash
       run: node build/npm/browserLibraries.ts
     - if: inputs.prepare == 'true' && steps.validate.outcome == 'success'
@@ -164,6 +186,11 @@ runs:
       with:
         key: ${{ steps.inputs.outputs.runtimes }}
         path: .build/runtimes.tar
+    - if: steps.archive.outcome == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.native.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.native.outputs.cache-primary-key }}
+        path: ~/.cache/ccache
     - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.store.outputs.cache-matched-key == ''
       uses: actions/cache/save@v4
       with:
