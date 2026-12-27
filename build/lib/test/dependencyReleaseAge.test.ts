@@ -273,6 +273,8 @@ suite('dependencyReleaseAge', () => {
 			assert.throws(() => parseReleaseAgePolicy(text, 'pnpm-workspace.yaml'), Error, text);
 		}
 		// The policy that the check enforces must keep parsing as the files change.
+		assert.throws(() => parseReleaseAgePolicy('install = []', 'bunfig.toml'), /install must be a table/);
+		assert.throws(() => parseReleaseAgePolicy('[install]\nminimumReleaseAgeExcludes = [false]', 'bunfig.toml'), /cannot read/);
 		for (const file of ['bunfig.toml', 'build/bunfig.toml', 'build/runtimes/bunfig.toml']) {
 			const parsed = parseReleaseAgePolicy(fs.readFileSync(path.join(repositoryRoot, file), 'utf8'), file);
 			assert.strictEqual(parsed.minimumReleaseAge, 10080, file);
