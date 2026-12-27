@@ -64,7 +64,7 @@ import {
 	IManagedSettingsPresentationService,
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
-import { terminalContribConfiguration } from '../../../terminal/terminalContribExports.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { SettingMatches } from '../../browser/preferencesSearch.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 import { getDefaultModelPolicyDescription } from '../../../chat/common/modelSelection.js';
@@ -506,11 +506,10 @@ suite('SettingsTree Agents window presentation', () => {
 suite('SettingsTree managed sandbox', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-	assert.ok(terminalContribConfiguration);
 	const configurationNode = {
 		id: 'sandboxPresentationTest',
 		properties: Object.fromEntries(
-			Object.entries({ ...terminalContribConfiguration, ...chatNetworkDomainConfigurationProperties }).filter(
+			Object.entries({ ...terminalChatAgentToolsConfiguration, ...chatNetworkDomainConfigurationProperties }).filter(
 				([, property]) => property.managedSettingsPresentation
 			)
 		)

@@ -1289,51 +1289,9 @@ suite('Workbench - TerminalInstance', () => {
 			strictEqual(terminalLabelComputer.title, 'my-sequence');
 			strictEqual(terminalLabelComputer.description, 'cwd');
 		});
-		test('should use ${sequence} for agent CLI shell types', () => {
+		test('uses the configured terminal title even for agent CLIs', () => {
 			const terminalLabelComputer = createLabelComputer({
-				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
-			});
-			terminalLabelComputer.refreshLabel(
-				createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' })
-			);
-			strictEqual(terminalLabelComputer.title, 'Copilot Agent');
-		});
-		test('should use ${sequence} for Gemini agent CLI shell type', () => {
-			const terminalLabelComputer = createLabelComputer({
-				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
-			});
-			terminalLabelComputer.refreshLabel(
-				createInstance({ capabilities, shellType: GeneralShellType.Gemini, sequence: 'Gemini - my-project', processName: 'node' })
-			);
-			strictEqual(terminalLabelComputer.title, 'Gemini - my-project');
-		});
-		test('should use ${sequence} for Command Code agent CLI shell type', () => {
-			const terminalLabelComputer = createLabelComputer({
-				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
-			});
-			terminalLabelComputer.refreshLabel(
-				createInstance({ capabilities, shellType: GeneralShellType.CommandCode, sequence: 'Fix Parser Bug', processName: 'node' })
-			);
-			strictEqual(terminalLabelComputer.title, 'Fix Parser Bug');
-		});
-		test('should prefer shellLaunchConfig.titleTemplate over agent CLI shell type override', () => {
-			const terminalLabelComputer = createLabelComputer({
-				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: true } } }
-			});
-			terminalLabelComputer.refreshLabel(
-				createInstance({
-					capabilities,
-					shellType: GeneralShellType.Copilot,
-					sequence: 'Copilot Agent',
-					processName: 'copilot',
-					shellLaunchConfig: { titleTemplate: '${process}' }
-				})
-			);
-			strictEqual(terminalLabelComputer.title, 'copilot');
-		});
-		test('should fall back to configured title when allowAgentCliTitle is disabled', () => {
-			const terminalLabelComputer = createLabelComputer({
-				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}', allowAgentCliTitle: false } } }
+				terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}' } } }
 			});
 			terminalLabelComputer.refreshLabel(
 				createInstance({ capabilities, shellType: GeneralShellType.Copilot, sequence: 'Copilot Agent', processName: 'copilot' })

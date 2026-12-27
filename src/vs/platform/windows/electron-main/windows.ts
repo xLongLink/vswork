@@ -18,9 +18,6 @@ import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
 import {
-	AgentsWindowOpenSource,
-	IAgentsWindowDraft,
-	IAgentsWindowWorkspace,
 	IOpenEmptyWindowOptions,
 	IWindowOpenable,
 	IWindowSettings,
@@ -53,18 +50,6 @@ export interface IWindowsMainService {
 	openEmptyWindow(openConfig: IOpenEmptyConfiguration, options?: IOpenEmptyWindowOptions): Promise<ICodeWindow[]>;
 	openExtensionDevelopmentHostWindow(extensionDevelopmentPath: string[], openConfig: IOpenConfiguration): Promise<ICodeWindow[]>;
 	openExistingWindow(window: ICodeWindow, openConfig: IOpenConfiguration): void;
-
-	openAgentsWindow(
-		openConfig: IOpenConfiguration,
-		folderUri?: URI,
-		reveal?: URI | 'new',
-		source?: AgentsWindowOpenSource,
-		folderUriIsDefault?: boolean,
-		draft?: IAgentsWindowDraft,
-		onboardingSessionResource?: URI,
-		revealRemoteAuthority?: string,
-		workspace?: IAgentsWindowWorkspace
-	): Promise<ICodeWindow[]>;
 
 	sendToFocused(channel: string, ...args: unknown[]): void;
 	sendToOpeningWindow(channel: string, ...args: unknown[]): void;

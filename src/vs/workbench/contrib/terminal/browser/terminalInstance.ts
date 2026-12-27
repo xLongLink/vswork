@@ -3114,18 +3114,6 @@ export class TerminalLabelComputer extends Disposable {
 	private readonly _onDidChangeLabel = this._register(new Emitter<{ title: string; description: string }>());
 	readonly onDidChangeLabel = this._onDidChangeLabel.event;
 
-	/**
-	 * Agent CLIs whose tab title should come from their own escape sequences rather
-	 * than the configured template or a static profile name.
-	 */
-	static readonly agentCliShellTypes: ReadonlySet<GeneralShellType> = new Set([
-		GeneralShellType.Claude,
-		GeneralShellType.Codex,
-		GeneralShellType.CommandCode,
-		GeneralShellType.Copilot,
-		GeneralShellType.Gemini
-	]);
-
 	constructor(
 		@IFileService private readonly _fileService: IFileService,
 		@ITerminalConfigurationService private readonly _terminalConfigurationService: ITerminalConfigurationService,
@@ -3156,8 +3144,7 @@ export class TerminalLabelComputer extends Disposable {
 		reset?: boolean
 	): void {
 		const tabs = this._terminalConfigurationService.config.tabs;
-		const useAgentCliTitle = tabs.allowAgentCliTitle && TerminalLabelComputer.agentCliShellTypes.has(instance.shellType as GeneralShellType);
-		const titleTemplate = instance.shellLaunchConfig.titleTemplate ?? (useAgentCliTitle ? '${sequence}' : tabs.title);
+		const titleTemplate = instance.shellLaunchConfig.titleTemplate ?? tabs.title;
 		this._title = this.computeLabel(instance, titleTemplate, TerminalLabelType.Title, reset);
 		this._description = this.computeLabel(instance, tabs.description, TerminalLabelType.Description);
 		if (this._title !== instance.title || this._description !== instance.description || reset) {

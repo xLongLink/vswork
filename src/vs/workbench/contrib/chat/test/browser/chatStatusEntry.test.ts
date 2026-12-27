@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { restore, stub } from 'sinon';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { isWeb } from '../../../../../base/common/platform.js';
@@ -15,7 +14,8 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
-import product from '../../../../../platform/product/common/product.js';
+import { IProductService } from '../../../../../platform/product/common/productService.js';
+import { testChatAgent } from './testChatAgent.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { ChatEntitlement, IChatEntitlementService, IChatSentiment } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -201,16 +201,6 @@ suite('ChatStatusBarEntry - computeQuotaResumeState', () => {
 suite('ChatStatusBarEntry', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	setup(() => {
-		assert.ok(product.defaultChatAgent);
-		stub(product, 'defaultChatAgent').value({
-			...product.defaultChatAgent,
-			completionsEnablementSetting: 'github.copilot.enable'
-		});
-	});
-
-	teardown(() => restore());
-
 	function createEntitlement(opts: { quotas?: Quotas; entitlement?: ChatEntitlement; sentiment?: IChatSentiment }) {
 		const quotaExceeded = store.add(new Emitter<void>());
 		const quotaRemaining = store.add(new Emitter<void>());
@@ -254,9 +244,9 @@ suite('ChatStatusBarEntry', () => {
 			},
 			store
 		);
+		instantiationService.stub(IProductService, { defaultChatAgent: testChatAgent });
 		if (opts.completionsEnablement) {
-			const setting = product.defaultChatAgent?.completionsEnablementSetting;
-			assert.ok(setting);
+			const setting = testChatAgent.completionsEnablementSetting;
 			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [setting]: opts.completionsEnablement }));
 		}
 		if (opts.languageId) {

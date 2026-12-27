@@ -8,7 +8,7 @@ import { stub } from 'sinon';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
 import { AgentSandboxSettingId } from '../../../../../platform/sandbox/common/settings.js';
-import { terminalContribConfiguration } from '../../../terminal/terminalContribExports.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { chatNetworkDomainConfigurationMigrations, chatNetworkDomainConfigurationProperties } from '../../browser/chatNetworkConfiguration.js';
 
 suite('Chat network configuration', () => {
@@ -46,7 +46,7 @@ suite('Chat network configuration', () => {
 
 	test('orders sandbox domain settings after user-configured paths and preserves policy names', () => {
 		const properties = {
-			...terminalContribConfiguration,
+			...terminalChatAgentToolsConfiguration,
 			...chatNetworkDomainConfigurationProperties
 		};
 		assert.deepStrictEqual(

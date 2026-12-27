@@ -43,7 +43,7 @@ import {
 	IManagedSettingsPresentationService,
 	ManagedSettingsPresentationService
 } from '../../../../services/configuration/common/managedSettingsPresentation.js';
-import { terminalContribConfiguration } from '../../../terminal/terminalContribExports.js';
+import { terminalChatAgentToolsConfiguration } from '../../../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { AgentNetworkDomainSettingId } from '../../../../../platform/networkFilter/common/settings.js';
 import { chatNetworkDomainConfigurationProperties } from '../../../chat/browser/chatNetworkConfiguration.js';
 
@@ -140,11 +140,10 @@ function createSettingElement(deprecationMessageSeverity: 'warning' | 'info'): S
 suite('SettingsTree renderer', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-	assert.ok(terminalContribConfiguration);
 	const configurationNode = {
 		id: 'sandboxRendererPresentationTest',
 		properties: Object.fromEntries(
-			Object.entries({ ...terminalContribConfiguration, ...chatNetworkDomainConfigurationProperties }).filter(
+			Object.entries({ ...terminalChatAgentToolsConfiguration, ...chatNetworkDomainConfigurationProperties }).filter(
 				([, property]) => property.managedSettingsPresentation
 			)
 		)
@@ -486,7 +485,7 @@ suite('SettingsTree renderer', () => {
 		const template = renderer.renderTemplate(document.createElement('div'));
 		const element = store.add(createSettingElement('warning'));
 		store.add(element.parent!);
-		const setting = terminalContribConfiguration?.[AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests];
+		const setting = terminalChatAgentToolsConfiguration[AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests];
 		assert.ok(setting);
 		element.setting.deprecationMessage = setting.markdownDeprecationMessage;
 		element.setting.deprecationMessageShowInSettings = setting.deprecationMessageShowInSettings;

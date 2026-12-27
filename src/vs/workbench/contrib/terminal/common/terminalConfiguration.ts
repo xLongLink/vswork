@@ -185,14 +185,6 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
 		default: 'doubleClick',
 		description: localize('terminal.integrated.tabs.focusMode', 'Controls whether focusing the terminal of a tab happens on double or single click.')
 	},
-	[TerminalSettingId.TabsAllowAgentCliTitle]: {
-		description: localize(
-			'terminal.integrated.tabs.allowAgentCliTitle',
-			'Controls whether agentic CLIs (such as Claude Code, Codex, Command Code, GitHub Copilot CLI, and Gemini CLI) are allowed to set the terminal tab title via escape sequences. When disabled, the configured tab title template is used instead.'
-		),
-		type: 'boolean',
-		default: true
-	},
 	[TerminalSettingId.MacOptionIsMeta]: {
 		description: localize('terminal.integrated.macOptionIsMeta', 'Controls whether to treat the option key as the meta key in the terminal on macOS.'),
 		type: 'boolean',

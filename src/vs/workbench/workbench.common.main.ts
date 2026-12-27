@@ -223,15 +223,10 @@ import './contrib/speech/browser/speech.contribution.js';
 
 // Services used by the workbench and extension host
 import './contrib/chat/browser/chatServices.js';
-import './contrib/chat/browser/chat.contribution.js';
 import './contrib/inlineChat/browser/inlineChat.contribution.js';
 
 import './contrib/mcp/browser/mcpServices.js';
 import './contrib/chat/browser/chatSessions/chatSessions.contribution.js';
-import './contrib/sessions/browser/editorWindow/editorWindowSessions.contribution.js';
-import './contrib/sessions/providers/agentsView/browser/agentsViewProviders.contribution.js';
-import './contrib/sessions/browser/sessionPorts/editorWindowSessionPorts.contribution.js';
-import './contrib/sessionChanges/browser/sessionChanges.contribution.js';
 import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
 
 // Screenshot Tool

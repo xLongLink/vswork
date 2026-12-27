@@ -108,11 +108,6 @@ registerSingleton(IUserDataInitializationService, new SyncDescriptor(UserDataIni
 
 //#region --- workbench contributions
 
-import './contrib/sessions/browser/sessionPorts/sessionDesktop.contribution.js';
-
-// Onboarding
-import './contrib/onboarding/electron-browser/onboardingTryout.contribution.js';
-
 // Logs
 import './contrib/logs/electron-browser/logs.contribution.js';
 
