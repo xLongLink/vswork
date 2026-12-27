@@ -24,6 +24,6 @@
     "compile": "pnpm exec gulp compile-extension:html-language-features-server",
     "watch": "pnpm exec gulp watch-extension:html-language-features-server",
     "update-dependencies": "pnpm install vscode-languageserver@latest &&pnpm install vscode-css-languageservice@next && pnpm install vscode-html-languageservice@next",
-    "test": "pnpm run compile && node ./test/index.js"
+    "test": "pnpm run compile && node ./test/index.mts"
   }
 }
