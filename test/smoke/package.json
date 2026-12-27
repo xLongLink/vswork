@@ -2,11 +2,11 @@
   "name": "code-oss-dev-smoke-test",
   "version": "0.1.0",
   "license": "MIT",
-  "main": "./src/main.js",
+  "main": "./src/main.ts",
   "scripts": {
-    "compile": "bun run --cwd ../automation compile && bun run --bun tsc",
+    "compile": "bun run --cwd ../automation compile && bun check --no-script -p tsconfig.json",
     "watch-automation": "cd ../automation && bun run watch",
-    "watch-smoke": "bun run --bun tsc --watch --preserveWatchOutput",
+    "watch-smoke": "bun ../../build/watch.ts",
     "watch": "bun run --parallel watch-automation watch-smoke"
   },
   "dependencies": {

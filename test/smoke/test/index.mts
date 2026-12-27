@@ -36,7 +36,7 @@ if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE) 
 }
 
 const mocha = new Mocha(options);
-mocha.addFile('out/main.js');
+mocha.addFile('src/main.ts');
 
 const topLevelSuiteStartTimes: Map<Mocha.Suite, number> = new Map();
 const topLevelSuiteDurations: { title: string; duration: number }[] = [];

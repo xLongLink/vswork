@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as fs from 'fs';
+import fs from 'node:fs';
 import { gracefulify } from 'graceful-fs';
 import * as cp from 'child_process';
 import * as path from 'path';
@@ -62,6 +62,7 @@ const opts = minimist(args, {
 	'skip-stable-build'?: boolean;
 	build?: string;
 	'stable-build'?: string;
+	'test-repo'?: string;
 	browser?: 'chromium' | 'webkit' | 'firefox' | 'chromium-msedge' | 'chromium-chrome';
 	electronArgs?: string;
 	shard?: string;
@@ -273,12 +274,7 @@ async function setupRepository(): Promise<void> {
 	if (opts['test-repo']) {
 		logger.log('Copying test project repository:', opts['test-repo']);
 		fs.rmSync(workspacePath, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
-		// not platform friendly
-		if (process.platform === 'win32') {
-			cp.execSync(`xcopy /E "${opts['test-repo']}" "${workspacePath}"\\*`);
-		} else {
-			cp.execSync(`cp -R "${opts['test-repo']}" "${workspacePath}"`);
-		}
+		await fs.promises.cp(opts['test-repo'], workspacePath, { recursive: true, verbatimSymlinks: true });
 	} else {
 		if (!fs.existsSync(workspacePath)) {
 			// The clone goes over the network, which is occasionally unavailable on CI
