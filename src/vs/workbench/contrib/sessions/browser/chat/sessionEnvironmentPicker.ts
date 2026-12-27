@@ -16,19 +16,14 @@ import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../.
 import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
 import { IExtensionRemoteAgentHostsService, toExtensionRemoteAgentHostEntry } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { getEntryAddress, IRemoteAgentHostService, parseWebSocketRemoteAgentHostEntries, RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId, RemoteAgentHostsSettingId, type RemoteAgentHostConnection } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { normalizeRemoteAgentHostAddress } from '../../../../../platform/agentHost/common/agentHostUri.js';
+import { RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, type RemoteAgentHostConnection } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
-import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegate.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { Menus } from '../menus.js';
 import { getAgentHostConnectionStatusLabel, isAgentHostEnvironmentAvailable, isAgentHostProvider, isRemoteSessionCreationEnvironment } from '../../common/agentHostSessionsProvider.js';
 import { SessionWorkspacePickerGroupContext } from '../../common/contextkeys.js';
@@ -37,12 +32,9 @@ import { ISessionsProvider } from '../../common/sessionsProvider.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IAction } from '../../../../../base/common/actions.js';
-import { getManageRemoteEnvironmentsDescription, OPEN_REMOTES_EDITOR_COMMAND_ID } from '../../common/sessionCommands.js';
 import { registerPickerKeybindingPresentation } from './newChatPickerKeybinding.js';
 import { createSessionPickerToolbar } from './sessionPickerToolbar.js';
 import { Schemas } from '../../../../../base/common/network.js';
-import { isWindows } from '../../../../../base/common/platform.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../common/chatConstants.js';
 import { LocalDevContainerEnvironmentHost } from '../../common/devContainerAgentHostService.js';
 
 export interface ISessionCreationEnvironment {
@@ -173,12 +165,8 @@ export class SessionEnvironmentPicker extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
-		@IRemoteAgentHostService private readonly remoteAgentHostService: IRemoteAgentHostService,
 		@IExtensionRemoteAgentHostsService private readonly extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService,
-		@IWorkbenchEnvironmentService private readonly workbenchEnvironmentService: IWorkbenchEnvironmentService,
 	) {
 		super();
 	}
@@ -266,11 +254,6 @@ export class SessionEnvironmentPicker extends Disposable {
 		if (!trigger || this.actionWidgetService.isVisible) {
 			return;
 		}
-		const remotesEnabled = this.configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId);
-		const environmentPickerEnabled = this.configurationService.getValue<boolean>(ENVIRONMENT_PICKER_SETTING);
-		// Only the Agents window has the Remote Environments editor that Manage Remote Environments opens
-		const canManage = remotesEnabled && environmentPickerEnabled && this.workbenchEnvironmentService.isSessionsWindow;
-		const showManage = canManage && this.configurationService.getValue<boolean>(ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING);
 		const items: IActionListItem<IEnvironmentPickerItem>[] = this.environments.get().map(environment => ({
 			kind: ActionListItemKind.Action,
 			label: environment.label,
@@ -278,7 +261,7 @@ export class SessionEnvironmentPicker extends Disposable {
 			detail: this.getDetail(environment),
 			hover: { content: this.getEnvironmentHover(environment, escapeMarkdownSyntaxTokens) },
 			ariaDescription: this.getEnvironmentHover(environment, text => text),
-			submenuActions: showManage && this.isManagedInRemotes(environment) ? undefined : this.getActions(environment),
+			submenuActions: this.getActions(environment),
 			group: { title: '', icon: environment.icon },
 			item: { run: () => this.select(environment), checked: environment.id === this.selected.get()?.id },
 		}));
@@ -299,23 +282,6 @@ export class SessionEnvironmentPicker extends Disposable {
 						item: { run: async () => { await action.run(); } },
 					});
 				}
-			}
-		}
-		if (canManage) {
-			logSettingExperimentTrigger(this.telemetryService, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING);
-			if (showManage) {
-				const manageHover = getManageRemoteEnvironmentsDescription();
-				items.push(
-					{ kind: ActionListItemKind.Separator, label: '' },
-					{
-						kind: ActionListItemKind.Action,
-						label: localize('environmentPicker.manage', "Manage Remote Environments..."),
-						hover: { content: manageHover },
-						ariaDescription: manageHover,
-						group: { title: '', icon: Codicon.settingsGear },
-						item: { run: async () => { await this.commandService.executeCommand(OPEN_REMOTES_EDITOR_COMMAND_ID); } },
-					},
-				);
 			}
 		}
 		trigger.setAttribute('aria-expanded', 'true');
@@ -353,12 +319,6 @@ export class SessionEnvironmentPicker extends Disposable {
 					return localize('environmentPicker.devContainerHover', "Run this session in a dev container on {0}", escape(this.getDevContainerHostLabel(environment) ?? ''));
 				}
 				switch (connection?.type) {
-					case RemoteAgentHostEntryType.SSH:
-						return localize('environmentPicker.sshHover', "Run this session on {0} over SSH", label);
-					case RemoteAgentHostEntryType.Tunnel:
-						return localize('environmentPicker.tunnelHover', "Run this session on {0} through a dev tunnel", label);
-					case RemoteAgentHostEntryType.WSL:
-						return localize('environmentPicker.wslHover', "Run this session on {0} in WSL", label);
 					case RemoteAgentHostEntryType.Extension:
 						return localize('environmentPicker.extensionHover', "Run this session on {0}, registered by the {1} extension", label, escape(connection.extensionDisplayName));
 					default:
@@ -368,33 +328,13 @@ export class SessionEnvironmentPicker extends Disposable {
 		}
 	}
 
-	private isManagedInRemotes(environment: ISessionCreationEnvironment): boolean {
-		const connection = this.getConnection(environment);
-		if (connection === 'devContainer') {
-			return true;
-		}
-		switch (connection?.type) {
-			case RemoteAgentHostEntryType.SSH:
-			case RemoteAgentHostEntryType.Tunnel:
-			case RemoteAgentHostEntryType.WebSocket:
-			case RemoteAgentHostEntryType.Extension:
-				return true;
-			case RemoteAgentHostEntryType.WSL:
-				return isWindows;
-			default:
-				return false;
-		}
-	}
-
 	private getDevContainerHostLabel(environment: ISessionCreationEnvironment): string | undefined {
 		const provider = environment.kind === 'remote' && this.sessionsProvidersService.getProvider(environment.providerIds[0]);
 		const host = provider && isAgentHostProvider(provider) ? provider.devContainerEnvironmentHost : undefined;
 		if (host === LocalDevContainerEnvironmentHost) {
 			return localize('environmentPicker.devContainerThisComputer', "this computer");
 		}
-		return host && (this.remoteAgentHostService.getDisplayNameOverride(host)
-			?? this.remoteAgentHostService.configuredEntries.find(entry => getEntryAddress(entry) === host)?.name
-			?? host);
+		return host;
 	}
 
 	private getConnection(environment: ISessionCreationEnvironment): 'devContainer' | RemoteAgentHostConnection | undefined {
@@ -406,14 +346,7 @@ export class SessionEnvironmentPicker extends Disposable {
 			return 'devContainer';
 		}
 		const remoteAddress = provider.remoteAddress;
-		const configured = this.remoteAgentHostService.configuredEntries.find(entry => getEntryAddress(entry) === remoteAddress)?.connection;
-		if (configured) {
-			return configured;
-		}
-		// A host the user disconnected is not dialed, so only its registration or its settings entry describes it.
 		const registered = this.extensionRemoteAgentHostsService.hosts.get().find(host => host.address === remoteAddress);
-		return registered ? toExtensionRemoteAgentHostEntry(registered).connection
-			: parseWebSocketRemoteAgentHostEntries(this.configurationService.getValue(RemoteAgentHostsSettingId))
-				.find(entry => entry.connection.type === RemoteAgentHostEntryType.WebSocket && normalizeRemoteAgentHostAddress(entry.connection.address) === remoteAddress)?.connection;
+		return registered ? toExtensionRemoteAgentHostEntry(registered).connection : undefined;
 	}
 }

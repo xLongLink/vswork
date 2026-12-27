@@ -25,7 +25,6 @@ import { IAiEditTelemetryService } from '../../../editTelemetry/browser/telemetr
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { ChatUserAction, IChatService } from '../../common/chatService/chatService.js';
 import { getChatSessionTelemetryIds } from '../../common/chatService/chatServiceTelemetry.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { isAgentHostSessionResource } from '../../common/chatSessionsService.js';
 import { ChatEditKind, IModifiedEntryTelemetryInfo, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ISnapshotEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';
@@ -41,7 +40,6 @@ class AutoAcceptControl {
 export const pendingRewriteMinimap = registerColor('minimap.chatEditHighlight',
 	transparent(editorBackground, 0.6),
 	localize('editorSelectionBackground', "Color of pending edit regions in the minimap"));
-
 
 export abstract class AbstractChatEditingModifiedFileEntry extends Disposable implements IModifiedFileEntry {
 
@@ -114,7 +112,6 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 		@IUndoRedoService private readonly _undoRedoService: IUndoRedoService,
 		@IInstantiationService protected readonly _instantiationService: IInstantiationService,
 		@IAiEditTelemetryService private readonly _aiEditTelemetryService: IAiEditTelemetryService,
-		@IAgentHostConnectionsService private readonly _agentHostConnectionsService: IAgentHostConnectionsService,
 	) {
 		super();
 
@@ -297,7 +294,7 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 				source: undefined,
 				sourceRequestId: this._telemetryInfo.requestId,
 				isAgentHostSession,
-				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource, this._agentHostConnectionsService),
+				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource),
 			});
 		} else if (action.kind === 'chatEditingHunkAction' && action.outcome === 'rejected') {
 			this._aiEditTelemetryService.handleCodeRejected({
@@ -318,7 +315,7 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 				source: undefined,
 				sourceRequestId: this._telemetryInfo.requestId,
 				isAgentHostSession,
-				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource, this._agentHostConnectionsService),
+				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource),
 			});
 		}
 

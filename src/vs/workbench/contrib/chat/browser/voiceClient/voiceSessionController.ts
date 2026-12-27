@@ -35,8 +35,6 @@ import { acceptVoiceInput } from './voiceInputUtils.js';
 import { IVoicePlaybackService } from '../../common/voicePlaybackService.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';
 import { AgentSessionStatus } from '../agentSessions/agentSessionsModel.js';
-import { toAgentHostBackendSessionUri } from '../agentSessions/agentHost/agentHostSessionUri.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { ChatRequestQueueKind, ChatSendResult, ConfirmedReason, IChatConfirmation, IChatElicitationRequest, IChatPlanReview, IChatQuestionCarousel, IChatService, IChatToolInvocation, ToolConfirmKind, IChatModelReference } from '../../common/chatService/chatService.js';
 import { getDisplayedQuestionText, getOptionsWithDefaultsFirst } from '../../common/chatService/chatQuestionCarouselHelpers.js';
 import { formatQuestionPrompt } from '../../common/voiceClient/voicePendingNarration.js';
@@ -853,7 +851,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		@INotificationService private readonly notificationService: INotificationService,
 		@IPromptsService private readonly promptsService: IPromptsService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
-		@IAgentHostConnectionsService private readonly connectionsService: IAgentHostConnectionsService,
 		@IStorageService private readonly storageService: IStorageService,
 	) {
 		super();
@@ -968,10 +965,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const modelsToCheck: { model: IChatModel; resource: URI; label: string }[] = [];
 			for (const s of agentSessions) {
 				processedResources.add(s.resource.toString());
-				// Keep the backend→UI resource alias fresh so a response the voice
-				// backend tags with the bare backend id (for an unfocused session)
-				// canonicalizes to this UI resource for defer/flush/pending keys.
-				this._recordSessionAlias(s.resource);
 				const model = this.chatService.getSession(s.resource);
 				if (model) {
 					modelsToCheck.push({ model, resource: s.resource, label: s.label || 'Untitled session' });
@@ -4297,29 +4290,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	// --- Deferred responses for non-focused sessions ---
 
-	/**
-	 * Record the backend→UI resource alias for an agent-host session so a response
-	 * the voice backend tags with the bare backend id resolves to this UI session
-	 * resource (the space in which focus, defer/flush buffer keys, and the pending
-	 * indicator operate). No-op for non-agent-host resources.
-	 */
-	private _recordSessionAlias(uiResource: URI): void {
-		const backend = toAgentHostBackendSessionUri(uiResource, this.connectionsService);
-		if (!backend) {
-			return;
-		}
-		const from = backend.toString();
-		const to = uiResource.toString();
-		if (this._uiResourceByBackendId.get(from) === to) {
-			return;
-		}
-		this._uiResourceByBackendId.set(from, to);
-		// A newly-learned alias means any state stored under the bare backend id
-		// must move to the canonical UI key, so the two id spaces never diverge and
-		// no alias-aware iteration is needed anywhere else.
-		this._rekeySession(from, to);
-	}
-
 	/** Move every session-scoped entry (and the visible indicator) from a bare
 	 *  backend id to its canonical UI key once the alias becomes known. */
 	private _rekeySession(from: string, to: string): void {
@@ -4479,11 +4449,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 		this._rekeySession(canonicalFrom, to);
 		this._uiResourceByBackendId.set(from, to);
-		const previousBackend = toAgentHostBackendSessionUri(previous, this.connectionsService);
-		if (previousBackend) {
-			this._uiResourceByBackendId.set(previousBackend.toString(), to);
-		}
-		this._recordSessionAlias(current);
 		this.logService.trace(`[voice] rebound materialized session ${from.slice(-32)} -> ${to.slice(-32)}`);
 	}
 
@@ -4510,10 +4475,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const key = resource.toString();
 		this._lastShownSessionId = key;
 		this._suspendPlaybackForHiddenSessions();
-		// Refresh the backend→UI alias for this resource up front so a response
-		// buffered under the bare backend id (alias not yet known at arrival)
-		// resolves to this key, and so future responses for it route correctly.
-		this._recordSessionAlias(resource);
 		// Nothing can be flushed or narrated while disconnected: requestNarration
 		// can't send, and doing this work here (e.g. from a focus/widget event, or
 		// the _onFocusedSessionChanged() call at the start of connect()) would

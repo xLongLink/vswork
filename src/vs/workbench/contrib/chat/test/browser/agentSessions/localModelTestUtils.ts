@@ -6,7 +6,7 @@
 import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { IDisposable } from '../../../../../../base/common/lifecycle.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
-import { IAgentHostService } from '../../../../../../platform/agentHost/common/agentService.js';
+import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
 import { LOCAL_MODEL_REQUEST_KEY, LOCAL_MODEL_STATUS_KEY, type ILocalModelFamilyV1, type ILocalModelRequest, type ILocalModelStatusV1 } from '../../../../../../platform/agentHost/common/localModel.js';
 import { IAgentSubscription } from '../../../../../../platform/agentHost/common/state/agentSubscription.js';
 import type { IRootConfigChangedAction } from '../../../../../../platform/agentHost/common/state/sessionActions.js';
@@ -21,9 +21,9 @@ import { ITelemetryService } from '../../../../../../platform/telemetry/common/t
 import { ChatInputNotificationActionKind, IChatInputNotification, IChatInputNotificationService, IChatInputNotificationSetOptions } from '../../../browser/widget/input/chatInputNotificationService.js';
 
 /** The local agent host connection, publishing status and recording requests (nonce dropped). */
-export class TestLocalModelConnection extends mock<IAgentHostService>() {
+export class TestLocalModelConnection extends mock<IAgentConnection>() {
 	private readonly _onAgentHostStart = new Emitter<void>();
-	override readonly onAgentHostStart = this._onAgentHostStart.event;
+	readonly onAgentHostStart = this._onAgentHostStart.event;
 	private readonly _onDidChange = new Emitter<RootState>();
 	private _value: RootState | undefined;
 	readonly requests: Omit<ILocalModelRequest, 'nonce'>[] = [];

@@ -8,7 +8,6 @@ import { isEqual } from '../../../../../base/common/resources.js';
 import { URI, UriComponents } from '../../../../../base/common/uri.js';
 import { Range, type IRange } from '../../../../../editor/common/core/range.js';
 import { localize } from '../../../../../nls.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { AgentFeedbackReviewCommandId, IChatAgentFeedbackPullRequestThreadLink, IChatAgentFeedbackReviewComment } from '../../../chat/common/chatService/chatService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
@@ -45,15 +44,13 @@ function getOwningSessionResource(sessionsManagementService: ISessionsManagement
 
 function resolvePullRequestThreadSessionResource(
 	sessionsManagementService: ISessionsManagementService,
-	agentHostConnectionsService: IAgentHostConnectionsService,
 	sessionOrChatResource: UriComponents | string,
 ): URI | undefined {
 	const raw = typeof sessionOrChatResource === 'string' ? URI.parse(sessionOrChatResource) : URI.revive(sessionOrChatResource);
-	if (sessionsManagementService.getSession(raw) || sessionsManagementService.getSessionForChatResource(raw) || agentHostConnectionsService.resolveSessionResourceIdentity(raw)) {
+	if (sessionsManagementService.getSession(raw) || sessionsManagementService.getSessionForChatResource(raw)) {
 		return getOwningSessionResource(sessionsManagementService, raw);
 	}
-	const mapped = agentHostConnectionsService.getSessionResource(raw);
-	return mapped ? getOwningSessionResource(sessionsManagementService, mapped) : undefined;
+	return undefined;
 }
 
 /**
@@ -125,7 +122,7 @@ export function registerAgentFeedbackReviewCommands(): IDisposable {
 		}
 		const feedbackService = accessor.get(IAgentFeedbackService);
 		const sessionResource = sessionOrChatResource !== undefined
-			? resolvePullRequestThreadSessionResource(accessor.get(ISessionsManagementService), accessor.get(IAgentHostConnectionsService), sessionOrChatResource)
+			? resolvePullRequestThreadSessionResource(accessor.get(ISessionsManagementService), sessionOrChatResource)
 			: accessor.get(IFocusedSessionHostService).getFocusedHost().session.get()?.resource;
 		const mirror = sessionResource && feedbackService.getFeedback(sessionResource)
 			.find(item => item.kind === AgentFeedbackKind.PRReview && item.sourcePRReviewCommentId === pullRequestThreadId);

@@ -80,9 +80,6 @@ import { ITerminalService } from '../../../terminal/browser/terminal.js';
 import { BrowserEditorInput } from '../../../browserView/common/browserEditorInput.js';
 import { BrowserViewSharingState, IBrowserViewWorkbenchService } from '../../../browserView/common/browserView.js';
 import { IChatContentReference } from '../../common/chatService/chatService.js';
-import { buildOpenSessionLinkForChat } from '../../../../../platform/agentHost/common/openSessionLink.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { AGENT_HOST_CHAT_OWNER_TIMEOUT_MS, resolveAgentHostChatOwner } from '../agentSessions/agentHost/agentHostChatOwner.js';
 import { coerceImageBuffer } from '../../common/chatImageExtraction.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { getImageAttachmentLimit, isPastedTextArtifact, IChatRequestPasteVariableEntry, IChatRequestVariableEntry, IBrowserViewVariableEntry, IChatRequestChatReferenceVariableEntry, IChatRequestTranscriptContextVariableEntry, IDebugSessionVariableEntry, IElementVariableEntry, INotebookOutputVariableEntry, IPromptFileVariableEntry, IPromptTextVariableEntry, ISCMHistoryItemVariableEntry, ITestResultVariableEntry, OmittedState, PromptFileVariableKind, ChatRequestToolReferenceEntry, ISCMHistoryItemChangeVariableEntry, ISCMHistoryItemChangeRangeVariableEntry, ITerminalVariableEntry, isStringVariableEntry, resolveChatContextIcon, ChatContextIconPath } from '../../common/attachments/chatVariableEntries.js';
@@ -278,7 +275,6 @@ export function getEffectiveImageOmittedState(omittedState: OmittedState | undef
 		: omittedState;
 }
 
-
 export class FileAttachmentWidget extends AbstractChatAttachmentWidget {
 
 	constructor(
@@ -407,7 +403,6 @@ export class FileAttachmentWidget extends AbstractChatAttachmentWidget {
 		}, commonHoverLifecycleOptions));
 	}
 }
-
 
 export class TerminalCommandAttachmentWidget extends AbstractChatAttachmentWidget {
 
@@ -1216,7 +1211,6 @@ export class PromptFileAttachmentWidget extends AbstractChatAttachmentWidget {
 	) {
 		super(attachment, options, container, contextResourceLabels, currentLanguageModel, commandService, openerService, configurationService);
 
-
 		this.hintElement = dom.append(this.element, dom.$('span.prompt-type'));
 
 		this.updateLabel(attachment);
@@ -1273,7 +1267,6 @@ export class PromptFileAttachmentWidget extends AbstractChatAttachmentWidget {
 
 		this.hintElement.innerText = typeLabel;
 
-
 		this.element.ariaLabel = this.appendDeletionHint(ariaLabel);
 	}
 }
@@ -1321,7 +1314,6 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
 	}
 }
 
-
 export class ToolSetOrToolItemAttachmentWidget extends AbstractChatAttachmentWidget {
 	constructor(
 		attachment: ChatRequestToolReferenceEntry,
@@ -1336,7 +1328,6 @@ export class ToolSetOrToolItemAttachmentWidget extends AbstractChatAttachmentWid
 		@IHoverService hoverService: IHoverService,
 	) {
 		super(attachment, options, container, contextResourceLabels, currentLanguageModel, commandService, openerService, configurationService);
-
 
 		const toolOrToolSet = Iterable.find(toolsService.getTools(currentLanguageModel?.metadata), tool => tool.id === attachment.id) ?? Iterable.find(toolsService.getToolSetsForModel(currentLanguageModel?.metadata), toolSet => toolSet.id === attachment.id);
 
@@ -1371,22 +1362,10 @@ export class ToolSetOrToolItemAttachmentWidget extends AbstractChatAttachmentWid
 	}
 }
 
-/**
- * Renders an agent-host {@link IChatRequestChatReferenceVariableEntry chat-reference}
- * attachment (`#chat:<title>`) as a clickable chip. Clicking (or pressing
- * Enter/Space) opens the referenced chat in the Agents window by handing an
- * `agent-host-session://` link to the {@link IOpenerService}. A chat reference
- * never crosses agent hosts, so the referenced chat is resolved, and the link
- * scoped, on the host connection of the chat that shows the chip
- * (`sessionResource`). When that session has no agent host connection, the link
- * cannot be built, or the opener declines it (e.g. the chat was deleted or
- * lives in another window) the chip degrades gracefully and still renders its
- * label.
- */
 export class ChatReferenceAttachmentWidget extends AbstractChatAttachmentWidget {
 	constructor(
 		attachment: IChatRequestChatReferenceVariableEntry,
-		private readonly _sessionResource: URI | undefined,
+		_sessionResource: URI | undefined,
 		currentLanguageModel: ILanguageModelChatMetadataAndIdentifier | undefined,
 		options: { shouldFocusClearButton: boolean; supportsDeletion: boolean },
 		container: HTMLElement,
@@ -1394,60 +1373,14 @@ export class ChatReferenceAttachmentWidget extends AbstractChatAttachmentWidget 
 		@ICommandService commandService: ICommandService,
 		@IOpenerService openerService: IOpenerService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IHoverService hoverService: IHoverService,
-		@IAgentHostConnectionsService private readonly _connectionsService: IAgentHostConnectionsService,
-		@ILogService private readonly _logService: ILogService,
 	) {
 		super(attachment, options, container, contextResourceLabels, currentLanguageModel, commandService, openerService, configurationService);
 
 		const title = attachment.name;
-		const chatResource = attachment.value;
 
 		this.label.setLabel(`$(${Codicon.commentDiscussion.id})\u00A0${title}`, undefined);
 
-		this.element.style.cursor = 'pointer';
-		this.element.ariaLabel = this.appendDeletionHint(localize('chat.attachment.chatReference', "Link to chat {0}", title));
-
-		this._register(hoverService.setupDelayedHover(this.element, {
-			...commonHoverOptions,
-			content: localize('chat.attachment.chatReference.hover', "Open chat \"{0}\"", title),
-		}, commonHoverLifecycleOptions));
-
-		this._register(dom.addDisposableListener(this.element, dom.EventType.CLICK, (e: MouseEvent) => {
-			dom.EventHelper.stop(e, true);
-			this._openReferencedChat(chatResource);
-		}));
-
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-				dom.EventHelper.stop(e, true);
-				this._openReferencedChat(chatResource);
-			}
-
-		}));
-	}
-
-	private async _openReferencedChat(chatResource: URI): Promise<void> {
-		const connectionAuthority = this._sessionResource && this._connectionsService.resolveSessionResourceIdentity(this._sessionResource)?.connectionAuthority;
-		const connection = connectionAuthority && this._connectionsService.getConnectionByAuthority(connectionAuthority);
-		if (!connectionAuthority || !connection) {
-			this._logService.trace(`[ChatReferenceAttachmentWidget] The chat showing the reference to ${chatResource.toString()} has no agent host connection`);
-			return;
-		}
-		const owner = await resolveAgentHostChatOwner(chatResource, connection, connectionAuthority, this._logService, AGENT_HOST_CHAT_OWNER_TIMEOUT_MS);
-		if (this._store.isDisposed) {
-			return;
-		}
-		const link = owner && buildOpenSessionLinkForChat(owner.session, chatResource, owner.defaultChat, owner.connectionAuthority);
-		if (!link) {
-			this._logService.trace(`[ChatReferenceAttachmentWidget] ${connectionAuthority} does not list the referenced chat ${chatResource.toString()}`);
-			return;
-		}
-		// The opener returns false when the link cannot be resolved (e.g. the
-		// referenced chat was deleted or belongs to a different window). Degrade
-		// gracefully in that case — the chip stays but no error dialog is shown.
-		await this.openerService.open(link);
+		this.element.ariaLabel = this.appendDeletionHint(localize('chat.attachment.chatReference', "Chat {0}", title));
 	}
 }
 

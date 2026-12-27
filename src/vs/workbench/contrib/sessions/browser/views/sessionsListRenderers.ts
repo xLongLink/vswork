@@ -99,8 +99,6 @@ import { IOnboardingFocusTarget, markOnboardingTarget } from '../../../onboardin
 // =============================================================================
 // eslint-disable-next-line no-restricted-imports
 import { IAgentSessionsService } from '../../../chat/browser/agentSessions/agentSessionsService.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { buildOpenSessionLinkUri } from '../../../../../platform/agentHost/common/openSessionLink.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { appendNestedStatusHoverSection, createSessionSummaryHover, getSessionDiffStats, getSessionSummaryHoverData, NestedStatusHoverSection } from '../sessionHoverContent.js';
@@ -406,10 +404,6 @@ export interface ISessionRowConfig {
 	readonly showMetadataWhileActive?: (session: ISession) => boolean;
 	readonly getCompletedStatusMessage?: (session: ISession, reader: IReader | undefined) => string | undefined;
 	readonly getTriageDescription?: (session: ISession, reader: IReader | undefined) => string | undefined;
-	/** Why a decision model marked the session, such as why Inbox Mode lists it earlier, read in its hover and accessible label only. */
-	readonly getInboxReason?: (session: ISession, reader: IReader | undefined) => string | undefined;
-	/** Whether a decision model found that the finished session's last message needs the user, so its icon asks for input. */
-	readonly isDecidedNeedsYou?: (session: ISession, reader: IReader | undefined) => boolean;
 	/** While searching, the field a session or standalone chat matched in that neither its row nor its section headers show. */
 	readonly getSearchHint?: (element: ISession | ISessionChatItem, shownTexts: readonly string[]) => ISessionSearchHint | undefined;
 	readonly scheduledSessionResources?: IObservable<ReadonlySet<string>>;
@@ -665,7 +659,6 @@ export function withSessionsListHoverPresentation(hover: Pick<IDelayedHoverOptio
 export function getCreatorHoverData(
 	session: ISession,
 	sessionsManagementService: ISessionsManagementService,
-	agentHostConnectionsService: IAgentHostConnectionsService,
 	openerService: IOpenerService,
 ): { readonly title: string; readonly onOpen: () => void } | undefined {
 	const creationReference = session.createdBySession?.get();
@@ -673,11 +666,10 @@ export function getCreatorHoverData(
 		return undefined;
 	}
 	const creator = sessionsManagementService.getSession(creationReference.session);
-	const resolved = agentHostConnectionsService.resolveSessionResource(creationReference.session);
-	if (!creator || !resolved) {
+	if (!creator) {
 		return undefined;
 	}
-	const target = buildOpenSessionLinkUri(resolved.backendSession, creationReference.chat?.fragment, creationReference.turnId);
+	const target = creationReference.chat ?? creator.resource;
 	return { title: creator.title.get(), onOpen: () => openerService.open(target).catch(onUnexpectedError) };
 }
 
@@ -1558,7 +1550,6 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		@IHoverService private readonly hoverService: IHoverService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
-		@IAgentHostConnectionsService private readonly agentHostConnectionsService: IAgentHostConnectionsService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@ILabelService private readonly labelService: ILabelService,
 		// TEMPORARY — see the note on the `IAgentSessionsService` import above (#320480).
@@ -1782,16 +1773,12 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 				const hover = createSessionSummaryHover(
 					element,
 					// Observed Branch Changes are read from memory; reading unobserved ones would load the chat from its backend.
-					getSessionSummaryHoverData(element, this.sessionsProvidersService, this.openerService, this.labelService, getCreatorHoverData(element, this.sessionsManagementService, this.agentHostConnectionsService, this.openerService), this.rowConfig.compact(), rowObservesMainChatBranchChanges),
+					getSessionSummaryHoverData(element, this.sessionsProvidersService, this.openerService, this.labelService, getCreatorHoverData(element, this.sessionsManagementService, this.openerService), this.rowConfig.compact(), rowObservesMainChatBranchChanges),
 					this.openerService,
 				);
 				const triage = this.rowConfig.getTriageDescription?.(element, undefined);
 				if (triage && DOM.isHTMLElement(hover.content)) {
 					DOM.append(hover.content, $('div', undefined, triage));
-				}
-				const inboxReason = this.rowConfig.getInboxReason?.(element, undefined);
-				if (inboxReason && DOM.isHTMLElement(hover.content)) {
-					DOM.append(hover.content, $('.session-summary-hover-section', undefined, inboxReason));
 				}
 				const presentedHover = withSessionsListHoverPresentation(hover);
 				if (!this.rowConfig.nestedStatus) {
@@ -2003,7 +1990,6 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 			return status === SessionStatus.InProgress || status === SessionStatus.NeedsInput || status === SessionStatus.Error
 				|| !getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat)
 				|| element.isArchived.read(reader)
-				|| !!this.rowConfig.isDecidedNeedsYou?.(element, reader)
 				|| (status === SessionStatus.Completed && !!getSessionCompletedStateIcon(element, reader, () => agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element)));
 		});
 		const inlineStatusVisible = derived(reader => usesInlineStatus.read(reader) && statusNeedsAttention.read(reader));
@@ -2023,10 +2009,7 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 			template.supportsDeleteContext.set(capabilities.supportsDelete === true);
 			const completedStateIcon = getSessionCompletedStateIcon(element, reader, () => agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element));
 
-			// The status icon widget snaps on row recycling and cross-fades real state changes. A session that likely needs the
-			// user shows the input icon, though it waits for no input request.
-			const iconStatus = sessionStatus === SessionStatus.Completed && this.rowConfig.isDecidedNeedsYou?.(element, reader) ? SessionStatus.NeedsInput : sessionStatus;
-			template.statusIcon.setStatus(iconStatus, isRead, isArchived, completedStateIcon, element.resource);
+			template.statusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
 			const inline = usesInlineStatus.read(reader);
 			template.container.classList.toggle('nested-status-inline', inline);
 			template.container.classList.toggle('nested-status-quiet', !inline && !!this.rowConfig.nestedStatus?.enabled.read(reader) && !statusNeedsAttention.read(reader));
@@ -2040,7 +2023,7 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 				} else if (ownPullRequestAttention.read(reader)) {
 					renderNestedCategoryIcon(template.inlineStatusIcon, NestedStatusCategory.PullRequestAttention, element.resource);
 				} else {
-					template.inlineStatusIcon.setStatus(iconStatus, isRead, isArchived, completedStateIcon, element.resource);
+					template.inlineStatusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
 				}
 				// `toggle` and the check leave the row as it is when nothing changed, as this can run again when nothing it shows changed
 				const compact = this.rowConfig.compact();
@@ -4148,10 +4131,6 @@ export class SessionsAccessibilityProvider {
 			const triage = this.rowConfig.getTriageDescription?.(element, reader);
 			if (triage) {
 				label = localize('sessionItemTriageAria', "{0}, {1}", label, triage);
-			}
-			const inboxReason = this.rowConfig.getInboxReason?.(element, reader);
-			if (inboxReason) {
-				label = localize('sessionItemInboxReasonAria', "{0}, {1}", label, inboxReason);
 			}
 			const eligible = isExternalApplicationBadgeEligible(element, reader);
 			if (eligible) {

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, DisposableStore, IReference, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { mock } from '../../../../../base/test/common/mock.js';
@@ -46,21 +46,13 @@ import { INotebookDocumentService } from '../../../../services/notebook/common/n
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { ISCMService } from '../../../../contrib/scm/common/scm.js';
 import { IBrowserViewWorkbenchService } from '../../../../contrib/browserView/common/browserView.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
-import { AgentHostConnectionsService } from '../../../../../platform/agentHost/browser/agentHostConnectionsService.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IAgentHostEnablementService } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
-import { IAgentSubscription } from '../../../../../platform/agentHost/common/state/agentSubscription.js';
 import { ResolveSessionConfigResult } from '../../../../../platform/agentHost/common/state/protocol/commands.js';
-import { RootState, StateComponents } from '../../../../../platform/agentHost/common/state/sessionState.js';
 import { IAgentSessionsService } from '../../../../contrib/chat/browser/agentSessions/agentSessionsService.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
 import { IAgentHostSessionWorkingDirectoryResolver } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostSessionWorkingDirectoryResolver.js';
 import { IAgentHostNewSessionFolderService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostNewSessionFolderService.js';
 import { IAgentHostCustomizationService } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { TestPathService, TestProgressService, TestRemoteAgentService } from '../../workbenchTestServices.js';
-import { ICodexAccountService } from '../../../../services/agentHost/browser/codexAccountService.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IVoiceModeOnboardingService } from '../../../../contrib/agentsVoice/browser/voiceModeOnboarding.js';
 import { IChatAccessibilityService, IChatWidget, IChatWidgetService } from '../../../../contrib/chat/browser/chat.js';
@@ -470,10 +462,6 @@ export function registerChatFixtureServices(reg: ServiceRegistration, options: I
 		}
 		override announceRendered() { }
 	}());
-	reg.defineInstance(ICodexAccountService, new class extends mock<ICodexAccountService>() {
-		override readonly account = { status: 'unknown' as const };
-		override readonly onDidChangeAccount = Event.None;
-	}());
 	reg.defineInstance(IChatSubmitRequestHandlerService, new ChatSubmitRequestHandlerService());
 	reg.defineInstance(IChatStatusItemService, new class extends mock<IChatStatusItemService>() {
 		override readonly onDidChange = Event.None;
@@ -484,50 +472,6 @@ export function registerChatFixtureServices(reg: ServiceRegistration, options: I
 	reg.defineInstance(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
 		override readonly model = new class extends mock<IAgentSessionsService['model']>() { override readonly onDidChangeSessions = Event.None; }();
 		override getSession() { return undefined; }
-	}());
-	// Agent-host chat widgets (e.g. the turn changes summary fixtures) create the
-	// generic config chips lane, which opens a session subscription. Return an
-	// inert, never-hydrating subscription (value `undefined`) so no config chips
-	// render and nothing crashes.
-	reg.defineInstance(IAgentHostService, new class extends mock<IAgentHostService>() {
-		override readonly onAgentHostStart = Event.None;
-		override readonly onAgentHostExit = Event.None;
-		override readonly onDidNotification = Event.None;
-		override readonly rootState: IAgentSubscription<RootState> = {
-			value: undefined,
-			verifiedValue: undefined,
-			onDidChange: Event.None,
-			onWillApplyAction: Event.None,
-			onDidApplyAction: Event.None,
-		};
-		override getSubscription<T>(_kind: StateComponents, _resource: URI): IReference<IAgentSubscription<T>> {
-			return {
-				object: {
-					value: undefined,
-					verifiedValue: undefined,
-					onDidChange: Event.None,
-					onWillApplyAction: Event.None,
-					onDidApplyAction: Event.None,
-				},
-				dispose: () => { },
-			};
-		}
-		override getSubscriptionUnmanaged<T>(_kind: StateComponents, _resource: URI): IAgentSubscription<T> | undefined {
-			return undefined;
-		}
-		override async resolveSessionConfig(): Promise<ResolveSessionConfigResult> {
-			return options.agentHostSessionConfig ?? { schema: { type: 'object', properties: {} }, values: {} };
-		}
-	}());
-	reg.defineInstance(IRemoteAgentHostService, new NullRemoteAgentHostService());
-	reg.define(IAgentHostConnectionsService, AgentHostConnectionsService);
-	reg.defineInstance(IAgentHostUntitledProvisionalSessionService, new class extends mock<IAgentHostUntitledProvisionalSessionService>() {
-		override readonly onDidChange = Event.None;
-		override get() { return undefined; }
-		override getInitialSessionConfig() { return undefined; }
-		override getPreparedSessionConfig() { return undefined; }
-		override getResolvedConfig() { return undefined; }
-		override getOrCreate() { return Promise.resolve(undefined); }
 	}());
 	reg.defineInstance(IAgentHostSessionWorkingDirectoryResolver, new class extends mock<IAgentHostSessionWorkingDirectoryResolver>() {
 		override resolve() { return undefined; }

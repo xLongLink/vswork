@@ -1284,14 +1284,6 @@ have to be updated for changes to the rules above, or to support more deeply nes
 	justify-content: center;
 }
 
-/*
- * While it only shows that the input takes the drag, the drag reaches the input under it: the overlay would otherwise
- * replace what is under the drag as the input takes it, which ends the drag over it without a `dragleave`.
- */
-.chat-dnd-overlay.chat-dnd-overlay-input-hint {
-	pointer-events: none;
-}
-
 .chat-dnd-overlay .attach-context-overlay-text {
 	display: flex;
 	align-items: center;

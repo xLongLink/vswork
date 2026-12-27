@@ -8,8 +8,6 @@ import { Emitter } from '../../../../../base/common/event.js';
 import { deepClone, equals } from '../../../../../base/common/objects.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { assignHostSandboxProfile, readHostSandboxProfile, readSandboxProfileAssignments, rememberSandboxProfileAssignment } from '../../../../../platform/agentHost/common/sandboxProfiles.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
 import { AgentNetworkDomainSettingId as Network } from '../../../../../platform/networkFilter/common/settings.js';
@@ -52,8 +50,7 @@ export const sandboxProfileGroups = [
 /**
  * Edits this machine's sandbox profile library like the Profiles editor: New Profile creates
  * and saves a profile from the current sandbox settings, and valid changes are saved
- * automatically. Assigning profiles to hosts happens in Remote Environments; saving a
- * profile updates the connected hosts it is assigned to.
+ * automatically.
  */
 export class SandboxProfilesInput extends EditorInput implements IModalEditorOptionsProvider {
 	static readonly ID = 'workbench.input.sandboxProfiles';
@@ -88,7 +85,6 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 	constructor(
 		@IStorageService private readonly _storage: IStorageService,
 		@IConfigurationService private readonly _config: IConfigurationService,
-		@IAgentHostConnectionsService private readonly _connections: IAgentHostConnectionsService,
 	) {
 		super();
 		watchSandboxProfiles(this._storage, this._store, () => this._onDidChangeLibrary());
@@ -243,7 +239,6 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 		return undefined;
 	}
 
-	/** Saves the draft to the library and updates the connected hosts it is assigned to. */
 	override async save(): Promise<this> {
 		const message = this.saveError;
 		if (message) {
@@ -273,11 +268,6 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 			this.draft.updatedAt = profile.updatedAt;
 		}
 		writeSandboxProfiles(this._storage, profiles);
-		for (const { connection } of this._connections.connections) {
-			if (connection && readHostSandboxProfile(connection)?.id === profile.id) {
-				assignHostSandboxProfile(connection, profile);
-			}
-		}
 		this.changed();
 		this._onDidChangeProfiles.fire();
 	}
@@ -294,21 +284,7 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 		super.dispose();
 	}
 
-	/** Names of the remote environments the profile is assigned to, including a disconnected host's last-known assignment. */
-	hostsUsingProfile(id: string): string[] {
-		for (const { address, name, connection, isAmbient } of this._connections.connections) {
-			if (address && connection && !isAmbient) {
-				rememberSandboxProfileAssignment(this._storage, address, name, readHostSandboxProfile(connection));
-			}
-		}
-		return readSandboxProfileAssignments(this._storage).filter(assignment => assignment.profile.id === id).map(assignment => assignment.name);
-	}
-
-	/** Removes the profile from this machine unless a remote environment is known to use it. */
-	deleteProfile(id: string): boolean {
-		if (this.hostsUsingProfile(id).length) {
-			return false;
-		}
+	deleteProfile(id: string): void {
 		if (id === this.draft?.id) {
 			this._autoSave.cancel();
 			this._initial = this.draft = undefined;
@@ -320,6 +296,5 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 		} else {
 			this._onDidChangeProfiles.fire();
 		}
-		return true;
 	}
 }

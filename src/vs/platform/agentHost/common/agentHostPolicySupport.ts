@@ -135,9 +135,6 @@ export const agentHostPolicySupport: Readonly<Record<string, IAgentHostPolicySup
 	ChatCanvases: { status: 'enforced' },
 	// Mirrored into the root config of every host.
 	CopilotSessionSync: { status: 'enforced' },
-	// Policy-backed configuration gates the sessions list's requests and the mirrored host permission, which
-	// rejects decisions requests from clients while off.
-	ChatSessionsDecisionModels: { status: 'enforced' },
 
 	// #endregion
 

@@ -13,16 +13,12 @@ import type { ArtifactChatAction } from './artifactIntegrationChat.js';
 import type { IObservable } from '../../../base/common/observable.js';
 import { URI } from '../../../base/common/uri.js';
 import type { IConfigurationChangeEvent, IConfigurationService } from '../../configuration/common/configuration.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
 import type { IActiveSubscriptionInfo, IAgentSubscription } from './state/agentSubscription.js';
 import type { IRemoteWatchHandle } from './agentHostFileSystemProvider.js';
 import type { IAgentHostResourceUriMapper } from './agentHostUri.js';
-import type { IAgentDecisionsRequest, IAgentDecisionsResult } from './agentDecisions.js';
 import type { AgentHostClientConnectionKind, IAgentHostClientTelemetryContext } from './agentHostTelemetry.js';
-import type { IAgentHostTcpConnection } from './agentHostTcpConnection.js';
 import type { IChatUserInteractionTiming } from '../../otel/common/chatUserInteraction.js';
 import type { IAgentHostDevTunnelStatus } from './meta/agentHostDevTunnelMeta.js';
-import type { IMcpServerConfiguration } from '../../mcp/common/mcpPlatformTypes.js';
 import type { IAgentHostSavedChat } from './agentHostSavedChat.js';
 import type { CompletionsParams, CompletionsResult, CreateTerminalParams, ResolveSessionConfigResult, SessionConfigCompletionsResult } from './state/protocol/commands.js';
 import type { InitializeResult } from './state/protocol/common/commands.js';
@@ -32,7 +28,7 @@ import type { ActionEnvelope, ClientAutomationAction, ClientAutomationRunAction,
 import type { ContentEncoding, ResourceCopyParams, ResourceCopyResult, ResourceDeleteParams, ResourceDeleteResult, ResourceListResult, ResourceMkdirParams, ResourceMkdirResult, ResourceMoveParams, ResourceMoveResult, ResourceReadResult, ResourceResolveParams, ResourceResolveResult, ResourceWriteParams, ResourceWriteResult, CreateResourceWatchParams, CreateResourceWatchResult } from './state/sessionProtocol.js';
 import { ComponentToState, StateComponents, type RootState } from './state/sessionState.js';
 import type { ModelSourceRegistration } from './state/protocol/state.js';
-import { type AgentProvider, CLAUDE_AGENT_PROVIDER_ID, CODEX_AGENT_PROVIDER_ID, type AuthenticateParams, type AuthenticateResult, type IAgentCreateChatRequestOptions, type IAgentCreateSessionConfig, type IAgentCustomizationInstallation, type IAgentCustomizationInstallationApplyRequest, type IAgentCustomizationInstallationApplyResult, type IAgentCustomizationInstallationPreparation, type IAgentCustomizationInstallationRequest, type IAgentCustomizationMarketplaceSearchRequest, type IAgentCustomizationMarketplaceSearchResult, type IAgentExtensionInventory, type IAgentManagedPluginRetryEntry, type IAgentPluginInstallation, type IAgentPluginInstallRequest, type IAgentPluginMarketplace, type IAgentPluginMarketplaceItem, type IAgentPluginMarketplaceRefreshResult, type IAgentPluginMarketplaceRemoveResult, type IAgentPluginUninstallRequest, type IAgentPluginUpdateResult, type IAgentResolveSessionConfigParams, type IAgentSessionConfigCompletionsParams, type IAgentSessionMetadata, type IMcpNotification, type IAgentImportChatOptions } from './agent.js';
+import { type AgentProvider, CLAUDE_AGENT_PROVIDER_ID, CODEX_AGENT_PROVIDER_ID, type AuthenticateParams, type AuthenticateResult, type IAgentCreateChatRequestOptions, type IAgentCreateSessionConfig, type IAgentExtensionInventory, type IAgentPluginInstallation, type IAgentResolveSessionConfigParams, type IAgentSessionConfigCompletionsParams, type IAgentSessionMetadata, type IMcpNotification, type IAgentImportChatOptions } from './agent.js';
 import type { IAgentHostCustomizationManagementService } from './agentHostCustomizationManagement.js';
 import type { IAgentHostCatalogManagementService } from './agentHostCatalogManagement.js';
 
@@ -48,9 +44,6 @@ export interface IAgentCreateChatInitialMessageContext {
 
 /** Configuration key gating Canvas extensions and presentation in agent-host sessions. */
 export const CanvasesEnabledSettingId = 'chat.canvases.enabled';
-
-/** Configuration key controlling whether new Copilot drafts start their runtime and MCP servers before the first message. */
-export const AgentHostPrewarmSessionsSettingId = 'chat.agentHost.experimental.prewarmSessions';
 
 /**
  * Configuration key controlling whether the Claude provider is registered in
@@ -189,8 +182,6 @@ export interface IAgentConnection extends Partial<IAgentHostCustomizationManagem
 	/** Optional provider-owned management APIs; unsupported hosts remain read-only. */
 	setPluginEnabled?(provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI): Promise<void>;
 	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
-	/** Opens a private, non-resumable stream in the connected host's network. */
-	openTcpConnection?(target: { host: string; port: number }): Promise<IAgentHostTcpConnection>;
 
 	readonly connectionAvailable?: IObservable<boolean>;
 	readonly artifactIntegrationTransport?: IArtifactIntegrationTransport;
@@ -294,12 +285,6 @@ export interface IAgentConnection extends Partial<IAgentHostCustomizationManagem
 	 * detached.
 	 */
 	detachSessionsFromWorkspace?(workspaceFiles: readonly URI[]): Promise<readonly URI[]>;
-	/**
-	 * Asks the host's decision model one-off questions. Rejects without a request with an
-	 * `AgentDecisionsUnavailableError` of kind `notEnabled` when the host doesn't advertise decisions to this connection,
-	 * and otherwise with the host's typed failure (see `agentDecisionErrorData`).
-	 */
-	askDecisions?(request: IAgentDecisionsRequest, token: CancellationToken): Promise<IAgentDecisionsResult>;
 	/** Refresh a held subscription through the standard subscribe request, preserving pending actions. */
 	refreshSubscription?(resource: URI): Promise<void>;
 	listAgentExtensions?(session?: URI, chat?: URI): Promise<IAgentExtensionInventory>;
@@ -365,59 +350,4 @@ export interface IAgentConnection extends Partial<IAgentHostCustomizationManagem
 	 * returned handle unsubscribes.
 	 */
 	watchResource(params: CreateResourceWatchParams): Promise<IRemoteWatchHandle>;
-}
-
-export const IAgentHostService = createDecorator<IAgentHostService>('agentHostService');
-
-/**
- * The ambient Agent Host connection used by workbench surfaces.
- */
-export interface IAgentHostService extends IAgentConnection {
-
-	readonly _serviceBrand: undefined;
-
-	readonly onAgentHostExit: Event<number>;
-	readonly onAgentHostStart: Event<void>;
-
-	/**
-	 * `true` while we are in the middle of authenticating against the local
-	 * agent host (resolving tokens for any advertised `protectedResources` and
-	 * pushing them via {@link authenticate}). Defaults to `true` at startup so
-	 * that the period before the first auth pass is also covered.
-	 *
-	 * Producers (the workbench `AgentHostContribution`) flip this around their
-	 * auth pass; consumers (e.g. the local sessions provider) read it to mark
-	 * sessions as still loading.
-	 */
-	readonly authenticationPending: IObservable<boolean>;
-
-	/** Refresh live local Copilot sessions after Connector membership or authorization changes. */
-	refreshCopilotConnectorSessions?(forceConnectorName?: string): Promise<void>;
-	/** Lists persisted plugins through the owning Agent Host provider. */
-	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
-	uninstallPlugin?(provider: AgentProvider, request: IAgentPluginUninstallRequest, session?: URI, chat?: URI): Promise<void>;
-	setPluginEnabled?(provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI): Promise<void>;
-	/** Installs a plugin through the owning Agent Host provider. */
-	installPlugin?(provider: AgentProvider, request: IAgentPluginInstallRequest, session?: URI, chat?: URI): Promise<void>;
-	/** Retry the plugins a live chat's managed settings require through its local Agent Host provider. */
-	retryManagedPlugins?(provider: AgentProvider, session: URI, chat?: URI): Promise<readonly IAgentManagedPluginRetryEntry[]>;
-	listPluginMarketplaces?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginMarketplace[]>;
-	addPluginMarketplace?(provider: AgentProvider, session: URI | undefined, source: string, chat?: URI): Promise<IAgentPluginMarketplace>;
-	browsePluginMarketplace?(provider: AgentProvider, session: URI | undefined, name: string, chat?: URI): Promise<readonly IAgentPluginMarketplaceItem[]>;
-	removePluginMarketplace?(provider: AgentProvider, session: URI, name: string, force?: boolean, chat?: URI): Promise<IAgentPluginMarketplaceRemoveResult>;
-	refreshPluginMarketplaces?(provider: AgentProvider, session: URI, name?: string, chat?: URI): Promise<readonly IAgentPluginMarketplaceRefreshResult[]>;
-	/** Update the given plugin specs, or all installed plugins when omitted, then reload live chats. */
-	updatePlugins?(provider: AgentProvider, plugins?: readonly string[], session?: URI, chat?: URI): Promise<readonly IAgentPluginUpdateResult[]>;
-	searchCustomizationMarketplace?(provider: AgentProvider, session: URI, request: IAgentCustomizationMarketplaceSearchRequest): Promise<IAgentCustomizationMarketplaceSearchResult>;
-	listCustomizationInstallations?(provider: AgentProvider, session: URI): Promise<readonly IAgentCustomizationInstallation[]>;
-	/** Returns a review or a configuration request, bound to the exact backend session by an ownership token. */
-	prepareCustomizationInstallation?(provider: AgentProvider, session: URI, request: IAgentCustomizationInstallationRequest | { readonly installationId: string }): Promise<IAgentCustomizationInstallationPreparation>;
-	/** Applies an owned review, or a configuration request with its answers, once; never resent after an ambiguous outcome. */
-	applyCustomizationInstallation?(provider: AgentProvider, request: IAgentCustomizationInstallationApplyRequest): Promise<IAgentCustomizationInstallationApplyResult | undefined>;
-	recoverCustomizationInstallations?(provider: AgentProvider, session: URI): Promise<readonly IAgentCustomizationInstallation[]>;
-	/**
-	 * Provisional bridge for provider-global raw MCP configuration.
-	 * @see https://github.com/github/copilot-agent-runtime/issues/26495
-	 */
-	addMcpServerConfiguration?(provider: AgentProvider, name: string, config: IMcpServerConfiguration): Promise<void>;
 }

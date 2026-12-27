@@ -6,6 +6,9 @@
 import { type AgentProvider } from './agent.js';
 
 const LOCAL_AGENT_HOST_SESSION_TYPE_PREFIX = 'agent-host-';
+export const LOCAL_AGENT_HOST_SCHEME_PREFIX = 'agent-host-';
+export const LOCAL_AGENT_HOST_PROVIDER_ID = 'local-agent-host';
+export const AMBIENT_AGENT_HOST_AUTHORITY = 'local';
 export const REMOTE_AGENT_HOST_SESSION_TYPE_PREFIX = 'remote-';
 export const CLOUD_SANDBOX_TASK_SCHEME = 'cloud-sandbox-task';
 

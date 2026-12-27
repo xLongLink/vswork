@@ -8,14 +8,12 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { IObservable, observableValue, transaction } from '../../../../base/common/observable.js';
-import { isWeb } from '../../../../base/common/platform.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { localize } from '../../../../nls.js';
 import { AgentHostClientConnectionKind } from '../../../../platform/agentHost/common/agentHostTelemetry.js';
 import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { IRemoteAgentHostService } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
 import { IShellLaunchConfig, ITerminalLogService } from '../../../../platform/terminal/common/terminal.js';
@@ -235,7 +233,6 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 		@ITerminalProfileService private readonly _terminalProfileService: ITerminalProfileService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
-		@IRemoteAgentHostService private readonly _remoteAgentHostService: IRemoteAgentHostService,
 	) {
 		super();
 	}
@@ -432,7 +429,6 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 				return pty;
 			},
 			name,
-			hostLabel: this._getHostLabel(connection),
 			isRemotePty: connection.clientConnectionKind !== AgentHostClientConnectionKind.Local,
 			isFeatureTerminal: false,
 		};
@@ -503,7 +499,6 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 					return pty;
 				},
 				icon: ThemeIcon.fromId(Codicon.chatSparkle.id),
-				hostLabel: this._getHostLabel(connection),
 				isRemotePty: connection.clientConnectionKind !== AgentHostClientConnectionKind.Local,
 				isFeatureTerminal: true,
 				hideFromUser: true,
@@ -605,21 +600,6 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 	/** What is known of an agent host terminal from its creation, also while the terminal service creates it. */
 	private _getRegistration(instance: ITerminalInstance): IAgentHostTerminalRegistration | undefined {
 		return this._instanceKeys.get(instance.instanceId) ?? this._creatingInstanceKeys.get(instance.shellLaunchConfig);
-	}
-
-	/**
-	 * The name of the remote agent host that owns the given connection, for the terminals created on it,
-	 * like `${local}` marks a local terminal in a remote window. Looked up here rather than per entry
-	 * because regular windows have no entry for the remote hosts of their chat sessions. Read when each
-	 * terminal is created, so new terminals show the host's current name. Desktop only: on the web,
-	 * the Agents window shows one host at a time, so the name would repeat on every terminal.
-	 */
-	private _getHostLabel(connection: IAgentConnection): string | undefined {
-		if (isWeb) {
-			return undefined;
-		}
-		const host = this._remoteAgentHostService.connections.find(info => info.clientId === connection.clientId);
-		return host && (host.name || host.address);
 	}
 
 	isCommandExecuting(instance: ITerminalInstance): boolean | undefined {

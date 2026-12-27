@@ -74,8 +74,8 @@ import { AgentFeedbackOverviewRulerContribution } from '../../../../browser/agen
  * also has what only the Agents window registers.
  */
 const CORE_SERVICES = new Set([
-	'accessibilityService', 'accessibilitySignalService', 'accountPolicyGateService', 'actionWidgetService', 'actionViewItemService', 'agentHostConnectionsService',
-	'agentHostEnablementService', 'agentHostService', 'agentPluginService', 'agentSessions', 'agentsModeService', 'assignmentService', 'chatAgentNameService', 'chatAgentService', 'chatAttachmentResolveService', 'chatAttachmentWidgetRegistry', 'IContextPickService',
+	'accessibilityService', 'accessibilitySignalService', 'accountPolicyGateService', 'actionWidgetService', 'actionViewItemService',
+	'agentHostEnablementService', 'agentPluginService', 'agentSessions', 'agentsModeService', 'assignmentService', 'chatAgentNameService', 'chatAgentService', 'chatAttachmentResolveService', 'chatAttachmentWidgetRegistry', 'IContextPickService',
 	'chatEditingService', 'chatEntitlementService', 'chatModeService', 'chatSessionAttentionService', 'chatOpenDiagnosticsService', 'chatPetService', 'chatService', 'chatSessionsService', 'chatSideChatService',
 	'chatSlashCommandService', 'chatSubmitRequestHandlerService', 'chatTipService', 'chatViewHostService', 'chatViewSessionsListService', 'chatWidgetHistoryService',
 	'chatWidgetService', 'clipboardService', 'codeEditorService', 'commandService', 'commentService', 'configurationService', 'contextKeyService', 'contextMenuService', 'contextService',
@@ -84,7 +84,7 @@ const CORE_SERVICES = new Set([
 	'ILanguageModelsService', 'ILanguageModelToolsService', 'instantiationService', 'IPromptsService', 'IUriIdentityService', 'IUserDataProfileService', 'IUserDataProfilesService', 'keybindingService',
 	'labelService', 'languageModelsService', 'languageModelToolsService', 'languageService', 'layoutService', 'lifecycleService', 'listService', 'loggerService', 'logService',
 	'managedSettingsService', 'markdownRendererService', 'menuService', 'micCaptureService', 'modelService', 'notificationService', 'onboardingScenarioService', 'openerService', 'paneCompositePartService', 'pathService', 'productService', 'progressService',
-	'quickInputService', 'remoteAgentHostService', 'remoteAgentService', 'requestService', 'sessionChatPillVisibilityService', 'speechService', 'storageService', 'telemetryService', 'textModelService',
+	'quickInputService', 'remoteAgentService', 'requestService', 'sessionChatPillVisibilityService', 'speechService', 'storageService', 'telemetryService', 'textModelService',
 	'themeService', 'ttsPlaybackService', 'uriIdentityService', 'viewDescriptorService', 'viewsService', 'voiceClientService', 'voicePlaybackService', 'voiceSessionController', 'workingCopyService',
 	'workspaceContextService', 'workspacesService', 'workspaceTrustManagementService', 'workspaceTrustRequestService',
 ]);
@@ -94,9 +94,9 @@ const CORE_SERVICES = new Set([
  * of core features, such as chat, MCP and extensions. Each is an inert stub; the sessions services only need them to exist.
  */
 const STUBBED_CORE_SERVICES = [
-	'IChatService', 'IChatWidgetHistoryService', 'IMcpService', 'IUserDataProfileStorageService', 'actionWidgetService', 'agentHostCustomizationService', 'agentHostService', 'chatSessionsService', 'chatViewHostService',
+	'IChatService', 'IChatWidgetHistoryService', 'IMcpService', 'IUserDataProfileStorageService', 'actionWidgetService', 'agentHostCustomizationService', 'chatSessionsService', 'chatViewHostService',
 	'commandService', 'copilotHomeService', 'customizationHarnessService', 'extensionManifestPropertiesService', 'extensionsWorkbenchService', 'gitHubService', 'onboardingScenarioService',
-	'remoteAgentHostService', 'viewsService',
+	'viewsService',
 ];
 
 /** The sessions services that an editor window registers, also those that their modules register in every window. */

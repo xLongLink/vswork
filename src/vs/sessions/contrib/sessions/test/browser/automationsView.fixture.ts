@@ -29,8 +29,7 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IMarkdownRendererService, MarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
 import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { getEntryAddress, IRemoteAgentHostConnectionInfo, IRemoteAgentHostEntry, IRemoteAgentHostService, RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { getEntryAddress, IRemoteAgentHostEntry, RemoteAgentHostEntryType } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { IMissionControlEnvironmentService, IMissionControlHost } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
@@ -58,7 +57,7 @@ import { ISessionsNavigationService } from '../../../../../workbench/contrib/ses
 import { IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { AUTOMATIONS_CUSTOM_VIEW_ID } from '../../../../../workbench/contrib/sessions/browser/automationsConstants.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { AutomationsCustomViewContribution } from '../../browser/views/automationsView.js';
 import { registerAutomationHistoryFixtureMenus } from '../../../automations/test/browser/automationsTableTestUtils.js';
 import '../../../../browser/media/style.css';
@@ -119,33 +118,6 @@ class FixtureAutomationService extends mock<IAutomationService>() {
 	override canRunAutomation(): boolean { return true; }
 	override canUpdateAutomation(): boolean { return true; }
 	override canDeleteAutomation(): boolean { return true; }
-}
-
-class FixtureRemoteAgentHostService extends mock<IRemoteAgentHostService>() {
-
-	override readonly onDidChangeConnections = Event.None;
-	override readonly onDidChangeConfiguredEntries = Event.None;
-	override readonly configuredEntries: readonly IRemoteAgentHostEntry[];
-	override readonly connections: readonly IRemoteAgentHostConnectionInfo[];
-
-	constructor(entries: readonly IRemoteAgentHostEntry[]) {
-		super();
-		const tunnelCount = entries.filter(entry => entry.connection.type === RemoteAgentHostEntryType.Tunnel).length;
-		const fillerEntries = Array.from({ length: tunnelCount > 0 ? Math.max(0, 5 - tunnelCount) : 0 }, (_, index): IRemoteAgentHostEntry => ({
-			name: `Remote host ${tunnelCount + index + 1}`,
-			connection: {
-				type: RemoteAgentHostEntryType.Tunnel,
-				tunnelId: `fixture-${tunnelCount + index + 1}`,
-				clusterId: 'test',
-			},
-		}));
-		this.configuredEntries = [...entries, ...fillerEntries];
-		this.connections = this.configuredEntries.map(entry => ({
-			name: entry.name,
-			address: getEntryAddress(entry),
-			status: RemoteAgentHostConnectionStatus.disconnected,
-		}));
-	}
 }
 
 class FixtureSessionsManagementService extends mock<ISessionsManagementService>() {
@@ -238,7 +210,6 @@ interface IAutomationsFixtureOptions {
 	readonly followUp?: boolean;
 	readonly historyState?: AutomationCatalogueState;
 	readonly emptyHistory?: boolean;
-	readonly remoteEntries?: readonly IRemoteAgentHostEntry[];
 	readonly githubEnvironments?: readonly IMissionControlHost[];
 	readonly interaction?: 'cardHover' | 'cardActionHover' | 'cardActionOpen' | 'cardActionFocus' | 'cardFocus' | 'templateHover' | 'templateSectionHover';
 }
@@ -323,8 +294,7 @@ export default defineThemedFixtureGroup({ path: 'sessions/automations/' }, {
 	Unavailable: defineComponentFixture({
 		labels: { kind: 'screenshot' },
 		additionalThemes: ['darkHighContrast'],
-		expectedVisualDescriptions: ['The unavailable empty state has no disconnected icon. No automations yet is followed by its description, then an italic remote detection count and Manage Remotes link.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]], remoteEntries: TUNNEL_ENTRIES }),
+		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]] }),
 	}),
 	GitHubEnvironmentUnavailable: defineComponentFixture({
 		labels: { kind: 'screenshot' },
@@ -340,7 +310,7 @@ export default defineThemedFixtureGroup({ path: 'sessions/automations/' }, {
 	}),
 	UnavailableMultipleReasons: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: UNAVAILABLE_PROVIDERS, remoteEntries: TUNNEL_ENTRIES }),
+		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: UNAVAILABLE_PROVIDERS }),
 	}),
 	NarrowUnavailable: defineComponentFixture({
 		labels: { kind: 'screenshot' },
@@ -352,18 +322,7 @@ export default defineThemedFixtureGroup({ path: 'sessions/automations/' }, {
 	PartialUnavailable: defineComponentFixture({
 		labels: { kind: 'screenshot' },
 		additionalThemes: ['darkHighContrast'],
-		expectedVisualDescriptions: ['The unavailable banner below the automation cards shows an italic remote detection count followed by a Manage Remotes text link instead of the disconnected-host warning.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]], remoteEntries: TUNNEL_ENTRIES }),
-	}),
-	PartialDisconnectedRemotes: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The unavailable banner shows an italic remote detection count followed by a Manage Remotes text link without listing the disconnected hosts.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'unavailable', unavailableProviders: UNAVAILABLE_PROVIDERS.slice(0, 2), remoteEntries: TUNNEL_ENTRIES }),
-	}),
-	NarrowPartialDisconnectedRemotes: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['At a narrow width, the unavailable banner keeps the italic remote detection count and Manage Remotes link readable without clipping either.'],
-		render: ctx => renderAutomations(ctx, { width: 520, height: 720, populated: true, catalogueState: 'unavailable', unavailableProviders: UNAVAILABLE_PROVIDERS.slice(0, 2), remoteEntries: TUNNEL_ENTRIES }),
+		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]] }),
 	}),
 	PartialUnavailableMultipleReasons: defineComponentFixture({
 		labels: { kind: 'screenshot' },
@@ -373,7 +332,6 @@ export default defineThemedFixtureGroup({ path: 'sessions/automations/' }, {
 			populated: true,
 			catalogueState: 'unavailable',
 			unavailableProviders: UNAVAILABLE_PROVIDERS,
-			remoteEntries: TUNNEL_ENTRIES,
 		}),
 	}),
 	PartialError: defineComponentFixture({
@@ -453,16 +411,13 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 	const data = options.data ?? (options.repositoryOnly ? createRepositoryOnlyData() : options.cloud ? createCloudData() : options.populated ? createPopulatedData() : { automations: [], runs: [] });
 	const configurationService = new TestConfigurationService({
 		chat: { automations: { enabled: true } },
-		[RemoteAgentHostsEnabledSettingId]: true,
 		[ENVIRONMENT_PICKER_SETTING]: true,
-		[ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]: true,
 	});
 	const contextKeyService = new ContextKeyService(configurationService);
 	const actionViewItemService = new FixtureActionViewItemService();
 	const customViewService = ctx.disposableStore.add(new CustomViewService(new NullLogService(), ctx.disposableStore.add(new InMemoryStorageService())));
 	const runs = options.emptyHistory ? [] : data.runs;
 	const automationService = new FixtureAutomationService(data.automations, runs, options.catalogueState ?? 'ready', options.unavailableProviders ?? []);
-	const remoteAgentHostService = new FixtureRemoteAgentHostService(options.remoteEntries ?? []);
 	automationService.historyState = constObservable(options.historyState ?? 'ready');
 	const sessionsManagementService = new FixtureSessionsManagementService(options.cloud && !options.nativeCloud ? [] : runs);
 	const agentPluginService = new class extends mock<IAgentPluginService>() {
@@ -503,7 +458,6 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 			reg.defineInstance(IActionViewItemService, actionViewItemService);
 			reg.define(IListService, ListService);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-			reg.defineInstance(IAgentHostConnectionsService, new class extends mock<IAgentHostConnectionsService>() { }());
 			reg.define(IMenuService, MenuService);
 			reg.defineInstance(IConfigurationService, configurationService);
 			if (options.showDisabled !== undefined) {
@@ -517,7 +471,6 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 				override readonly extUri = new ExtUri(() => true);
 			}());
 			reg.defineInstance(IAutomationService, automationService);
-			reg.defineInstance(IRemoteAgentHostService, remoteAgentHostService);
 			reg.defineInstance(IMissionControlEnvironmentService, new class extends mock<IMissionControlEnvironmentService>() {
 				override readonly enabled = true;
 				override readonly hosts = constObservable(options.githubEnvironments ?? []);

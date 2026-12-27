@@ -12,27 +12,21 @@ import { INativeHostService } from '../../../platform/native/common/native.js';
 import { IOpenedMainWindow, IOpenEmptyWindowOptions, IOpenWindowOptions, IWindowOpenable, isFolderToOpen, isWorkspaceToOpen } from '../../../platform/window/common/window.js';
 import { constObservable } from '../../../base/common/observable.js';
 import { isEqual } from '../../../base/common/resources.js';
-import { hasKey } from '../../../base/common/types.js';
 import { URI } from '../../../base/common/uri.js';
 import { getChatSessionToOpenInEditor, openSessionInVSCode, returnToVSCodeEditor, shouldShowReturnToVSCodeEditor } from '../../electron-browser/actions/vscodeActions.js';
 import { IChat, ISession, ISessionFolder, SessionStatus } from '../../../workbench/services/sessions/common/session.js';
 import { IRecentSessionWorkspace, ISessionWorkspacesService } from '../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { TestSessionWorkspacesService } from '../../../workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
 import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { getEntryAddress, IRemoteAgentHostEntry, IRemoteAgentHostService, RemoteAgentHostEntryType } from '../../../platform/agentHost/common/remoteAgentHostService.js';
 import { Codicon } from '../../../base/common/codicons.js';
-import { agentHostAuthority, agentHostLabelFormatter, toAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
+import { agentHostAuthority, toAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
 import { IAgentHostSessionsProvider } from '../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ISessionsProvider } from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { LabelService } from '../../../workbench/services/label/common/labelService.js';
 import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
-import { splitRecentLabel } from '../../../base/common/labels.js';
 import { ILabelService } from '../../../platform/label/common/label.js';
 import { TestInstantiationService } from '../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IAgentHostConnectionsService } from '../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { remoteAgentHostSessionTypeId } from '../../../platform/agentHost/common/agentHostSessionType.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { PathStyle } from '../../../platform/agentHost/common/state/protocol/common/commands.js';
 import { IGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/common/missionControlEnvironment.js';
 import { NullGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/test/common/testGitHubEnvironmentDevTunnelService.js';
 
@@ -48,8 +42,6 @@ suite('VS Code Actions', () => {
 		labelService = disposables.add(instantiationService.createInstance(LabelService));
 		instantiationService.stub(ILabelService, labelService);
 		instantiationService.stub(ISessionsProvidersService, upcastPartial<ISessionsProvidersService>({ getProvider: () => undefined }));
-		instantiationService.stub(IRemoteAgentHostService, new class extends mock<IRemoteAgentHostService>() { }());
-		instantiationService.stub(IAgentHostConnectionsService, upcastPartial<IAgentHostConnectionsService>({ resolveSessionResourceIdentity: () => undefined }));
 		instantiationService.stub(ISessionWorkspacesService, new TestSessionWorkspacesService());
 		instantiationService.stub(IGitHubEnvironmentDevTunnelService, new NullGitHubEnvironmentDevTunnelService());
 		notifications = [];
@@ -299,41 +291,6 @@ suite('VS Code Actions', () => {
 		assert.deepStrictEqual(calls, [undefined, undefined, undefined]);
 	});
 
-	for (const [connection, remoteAuthority] of [
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'test:host', hostName: 'host', sshConfigHost: 'my-ssh-host' }, 'ssh-remote+my-ssh-host'],
-		[{ type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region' }, 'tunnel+host.region'],
-		[{ type: RemoteAgentHostEntryType.WSL, address: 'test:host', distro: 'Ubuntu' }, 'wsl+Ubuntu'],
-		[{ type: RemoteAgentHostEntryType.CloudSandbox, address: 'test:host', environmentId: 'environment' }, undefined],
-		[{ type: RemoteAgentHostEntryType.WebSocket, address: 'test:host' }, undefined],
-	] satisfies [IRemoteAgentHostEntry['connection'], string | undefined][]) {
-		test(`opens an empty ${remoteAuthority ? 'remote' : 'local'} editor for a folderless ${connection.type} chat`, async () => {
-			const calls: { toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[]; options?: IOpenWindowOptions }[] = [];
-			const provider: ISessionsProvider = upcastPartial<IAgentHostSessionsProvider>({ id: 'agenthost-test', remoteAddress: 'test:host' });
-			instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
-			instantiationService.stub(IRemoteAgentHostService, { getEntryByAddress: () => ({ name: 'Remote host', connection }) });
-			instantiationService.stub(INativeHostService, new class extends mock<INativeHostService>() {
-				override async openWindow(toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[], options?: IOpenWindowOptions): Promise<void> {
-					calls.push({ toOpen, options });
-				}
-			}());
-
-			await instantiationService.invokeFunction(openSessionInVSCode, createSession('no-workspace', true));
-			await instantiationService.invokeFunction(openSessionInVSCode, createSession('empty-workspace', true, []));
-			await instantiationService.invokeFunction(
-				openSessionInVSCode,
-				createSession('parent', true, [toAgentHostUri(URI.file('/remote/project'), agentHostAuthority('test:host'))]),
-				createSession('nested', true).mainChat.get(),
-			);
-
-			const toOpen = remoteAuthority ? { remoteAuthority } : undefined;
-			assert.deepStrictEqual(calls, [
-				{ toOpen, options: undefined },
-				{ toOpen, options: undefined },
-				{ toOpen, options: undefined },
-			]);
-		});
-	}
-
 	test('opens the clicked nested chat and its workspace instead of the active chat', async () => {
 		const calls: { folders: string[]; chat: string | undefined }[] = [];
 		const session = createSession('parent', true, [URI.file('/active')]);
@@ -373,12 +330,6 @@ suite('VS Code Actions', () => {
 				}
 			}());
 			instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
-			instantiationService.stub(IRemoteAgentHostService, {
-				getEntryByAddress: () => ({
-					name: 'Windows dev box',
-					connection: { type: RemoteAgentHostEntryType.CloudSandbox, address: 'cloudsandbox:environment', environmentId: 'environment', environmentKind: 'user-local' },
-				}),
-			});
 			await instantiationService.invokeFunction(openSessionInVSCode, session);
 			assert.deepStrictEqual({
 				calls,
@@ -391,81 +342,6 @@ suite('VS Code Actions', () => {
 			});
 		});
 	}
-
-	for (const connection of [
-		{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' },
-		{ type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region' },
-		{ type: RemoteAgentHostEntryType.WSL, address: 'wsl:Ubuntu', distro: 'Ubuntu' },
-		{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:host', hostPath: '/source/project' },
-		{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:environment', environmentId: 'environment', volume: { volumeName: 'ubuntu', folder: 'ubuntu' }, hostAuthority: 'ssh-remote+build' },
-	] satisfies IRemoteAgentHostEntry['connection'][]) {
-		test(`preserves the ${connection.type}${hasKey(connection, { environmentId: true }) ? ' environment' : ''} workspace and original session URI`, async () => {
-			const calls: { folders?: { uri: URI; label: string | undefined }[]; options?: IOpenWindowOptions }[] = [];
-			const entry: IRemoteAgentHostEntry = { name: 'Remote host', connection };
-			const address = getEntryAddress(entry);
-			const folder = toAgentHostUri(URI.file('/remote/project'), agentHostAuthority(address));
-			const provider: ISessionsProvider = upcastPartial<IAgentHostSessionsProvider>({ id: 'agenthost-test', remoteAddress: address });
-			const formatter = agentHostLabelFormatter(folder.authority, PathStyle.Posix);
-			disposables.add(labelService.registerFormatter({
-				...formatter,
-				formatting: { ...formatter.formatting, workspaceSuffix: entry.name },
-			}));
-			instantiationService.stub(INativeHostService, new class extends mock<INativeHostService>() {
-				override async openWindow(toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[], options?: IOpenWindowOptions): Promise<void> {
-					calls.push({ folders: Array.isArray(toOpen) ? toOpen.filter(isFolderToOpen).map(openable => ({ uri: openable.folderUri, label: openable.label })) : undefined, options });
-				}
-			}());
-			instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
-			instantiationService.stub(IRemoteAgentHostService, { getEntryByAddress: () => entry });
-			const resource = URI.from({ scheme: remoteAgentHostSessionTypeId(folder.authority, 'copilotcli'), path: '/remote', fragment: 'chat' });
-			await instantiationService.invokeFunction(openSessionInVSCode, createSession('remote', true, [folder], resource));
-			assert.deepStrictEqual({
-				folders: calls[0].folders?.map(folder => ({ scheme: folder.uri.scheme, path: folder.uri.path, label: folder.label, title: folder.label && splitRecentLabel(folder.label).name })),
-				options: calls[0].options,
-				notifications,
-			}, {
-				folders: [{ scheme: 'vscode-remote', path: '/remote/project', label: '/remote/project [Remote host]', title: 'project [Remote host]' }],
-				options: { forceNewWindow: true, chatSessionToOpen: resource },
-				notifications: [],
-			});
-		});
-	}
-
-	test('preserves Windows remote labels for every folder opened through a tunnel', async () => {
-		const calls: { uri: URI; label: string | undefined; title: string | undefined }[][] = [];
-		const authority = agentHostAuthority('test:host');
-		const folders = ['/c:/remote/project', '/d:/other/repository'].map(path => toAgentHostUri(URI.from({ scheme: 'file', path }), authority));
-		const formatter = agentHostLabelFormatter(authority, PathStyle.Windows);
-		disposables.add(labelService.registerFormatter({
-			...formatter,
-			formatting: { ...formatter.formatting, workspaceSuffix: 'Windows dev box' },
-		}));
-		const provider: ISessionsProvider = upcastPartial<IAgentHostSessionsProvider>({ id: 'agenthost-test', remoteAddress: 'test:host' });
-		instantiationService.stub(INativeHostService, new class extends mock<INativeHostService>() {
-			override async openWindow(toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[]): Promise<void> {
-				calls.push(Array.isArray(toOpen) ? toOpen.filter(isFolderToOpen).map(openable => ({
-					uri: openable.folderUri,
-					label: openable.label,
-					title: openable.label && splitRecentLabel(openable.label).name,
-				})) : []);
-			}
-		}());
-		instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
-		instantiationService.stub(IRemoteAgentHostService, {
-			getEntryByAddress: () => ({ name: 'Windows dev box', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region', label: 'my-tunnel' } }),
-		});
-		await instantiationService.invokeFunction(openSessionInVSCode, createSession('remote', true, folders));
-
-		assert.deepStrictEqual(calls, [[{
-			uri: URI.from({ scheme: 'vscode-remote', authority: 'tunnel+my-tunnel', path: '/c:/remote/project' }),
-			label: 'C:\\remote\\project [Windows dev box]',
-			title: 'project [Windows dev box]',
-		}, {
-			uri: URI.from({ scheme: 'vscode-remote', authority: 'tunnel+my-tunnel', path: '/d:/other/repository' }),
-			label: 'D:\\other\\repository [Windows dev box]',
-			title: 'repository [Windows dev box]',
-		}]]);
-	});
 
 	test('propagates a failure to open the fallback Editor window', async () => {
 		const error = new Error('Editor window could not be opened');

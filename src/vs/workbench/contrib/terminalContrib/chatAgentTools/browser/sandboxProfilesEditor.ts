@@ -49,7 +49,6 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { EditorPane } from '../../../../browser/parts/editor/editorPane.js';
 import { IEditorOpenContext } from '../../../../common/editor.js';
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
-import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { getSimpleCodeEditorWidgetOptions, getSimpleEditorOptions } from '../../../codeEditor/browser/simpleEditorOptions.js';
 import { IListDataItem, ListSettingWidget, SettingListEvent } from '../../../preferences/browser/settingsWidgets.js';
 import { settingsSashBorder, settingsSelectBackground, settingsSelectBorder, settingsSelectForeground, settingsSelectListBorder, settingsTextInputBackground, settingsTextInputBorder, settingsTextInputForeground } from '../../../preferences/common/settingsEditorColorRegistry.js';
@@ -151,15 +150,7 @@ export class SandboxProfilesEditor extends EditorPane {
 		@IModelService private readonly _modelService: IModelService,
 		@ILanguageService private readonly _languageService: ILanguageService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
 	) { super(SandboxProfilesEditor.ID, group, telemetry, theme, storage); }
-
-	/** Explains where profiles are assigned; Remote Environments exists only in the Agents window. */
-	private get _assignmentHint(): string {
-		return this._environmentService.isSessionsWindow
-			? localize('assignHintAgentsWindow', "To use a profile, run Manage Remote Environments, connect to a host, and choose the profile in its Sandbox Profile column.")
-			: localize('assignHintEditorWindow', "To use a profile, open the Agents window, run Manage Remote Environments, connect to a host, and choose the profile in its Sandbox Profile column.");
-	}
 
 	private get _profileInput(): SandboxProfilesInput | undefined {
 		return this.input instanceof SandboxProfilesInput ? this.input : undefined;
@@ -286,28 +277,14 @@ export class SandboxProfilesEditor extends EditorPane {
 		if (!input) {
 			return;
 		}
-		const showInUse = async (hosts: readonly string[]) => {
-			await this._dialogs.info(
-				localize('deleteInUse', "Sandbox profile '{0}' can't be deleted because it is in use.", row.name),
-				localize('deleteInUseDetail', "It is assigned to these remote environments: {0}. Disconnected environments count by their last-known assignment. Connect and choose another profile or Default for them in Remote Environments, then delete it.", hosts.join(', ')),
-			);
-		};
-		const hosts = input.hostsUsingProfile(row.id);
-		if (hosts.length) {
-			await showInUse(hosts);
-			return;
-		}
 		if ((await this._dialogs.confirm({
 			type: 'warning',
 			message: localize('deletePrompt', "Delete sandbox profile '{0}'?", row.name),
 			detail: localize('deleteDetail', "This removes the profile from this machine."),
 			primaryButton: localize('deleteButton', "&&Delete"),
 		})).confirmed) {
-			if (input.deleteProfile(row.id)) {
-				status(localize('deleted', "Sandbox profile {0} deleted.", row.name));
-			} else {
-				await showInUse(input.hostsUsingProfile(row.id));
-			}
+			input.deleteProfile(row.id);
+			status(localize('deleted', "Sandbox profile {0} deleted.", row.name));
 		}
 	}
 
@@ -348,7 +325,7 @@ export class SandboxProfilesEditor extends EditorPane {
 		if (!draft) {
 			const empty = dom.append(this._header, $('.profiles-empty'));
 			dom.append(empty, $('h2.section-title', {}, localize('noProfiles', "No Sandbox Profiles")));
-			dom.append(empty, $('p.section-description', {}, localize('noProfilesDescription', "Select New Profile to create a profile from your current sandbox settings. {0}", this._assignmentHint)));
+			dom.append(empty, $('p.section-description', {}, localize('noProfilesDescription', "Select New Profile to create a profile from your current sandbox settings.")));
 			this._bodyScrollable.scanDomNode();
 			return;
 		}
@@ -357,7 +334,7 @@ export class SandboxProfilesEditor extends EditorPane {
 		dom.append(heading, renderIcon(Codicon.settings)).setAttribute('aria-hidden', 'true');
 		const title = dom.append(heading, $('h2.section-title'));
 		title.textContent = draft.name;
-		dom.append(this._header, $('p.section-description', {}, localize('autoSaveDescription', "Changes are saved automatically and update the connected hosts using this profile. {0}", this._assignmentHint)));
+		dom.append(this._header, $('p.section-description', {}, localize('autoSaveDescription', "Changes are saved automatically on this machine.")));
 
 		const nameRow = dom.append(this._header, $('.inline-field'));
 		dom.append(nameRow, $('label.inline-field-label', {}, localize('name', "Name")));

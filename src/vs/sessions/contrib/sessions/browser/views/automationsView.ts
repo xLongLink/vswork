@@ -27,7 +27,6 @@ import { IActionViewItemService } from '../../../../../platform/actions/browser/
 import { SubmenuEntryActionViewItem } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { MenuItemAction, MenuRegistry, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
 import { getAutomationAfterDate } from '../../../../../platform/agentHost/common/automationDisableConditions.js';
-import { IRemoteAgentHostService, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -56,23 +55,19 @@ import { IAgentPluginService } from '../../../../../workbench/contrib/chat/commo
 import { markOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 import { AUTOMATIONS_CUSTOM_VIEW_ID } from '../../../../../workbench/contrib/sessions/browser/automationsConstants.js';
 import { AbstractCustomView, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { OPEN_REMOTES_EDITOR_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ChatEntitlementContextKeys } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { AutomationsCustomViewFocusContext, AutomationsHasItemsContext, AutomationsHasOthersContext, ShowSharedAutomationsByOthersContext } from '../../../../common/agentsWindowContextKeys.js';
 import { logAutomationViewShown, withAutomationDialogPersistenceTelemetry } from '../../../automations/browser/automationTelemetry.js';
-import { formatSchedule, getAutomationOwnershipGroups, getAutomationRemoteStatusPresentation, getAutomationsViewContent, getConnectedAutomationRemoteCount, getUnavailableAutomationsReasons, hasEmptyAutomationSection } from './automationCataloguePresentation.js';
+import { formatSchedule, getAutomationOwnershipGroups, getAutomationRemoteStatusPresentation, getAutomationsViewContent, getUnavailableAutomationsReasons, hasEmptyAutomationSection } from './automationCataloguePresentation.js';
 import { isLocalAutomationRunStarting } from './automationRunProgress.js';
 import { IAutomationTemplate, readAutomationTemplates } from './automationTemplates.js';
 import { AUTOMATIONS_MODAL_SETTING } from '../../../automations/browser/automationsEditorInput.js';
 
-
 import '../../../../../workbench/contrib/sessions/browser/media/disclosure.css';
 import '../media/automationsCards.css';
-
 
 import { AutomationHeaderButtonActionViewItem, AutomationHeaderSplitButtonActionViewItem } from '../../../automations/browser/automationActionViewItems.js';
 import { AutomationCommands, getErrorMessage, handOffAutomationCatalogueRefresh, registerAutomationCatalogueRefresh, showAutomationEditDialog, showAutomationsDisabled } from '../../../automations/browser/automationCommands.js';
@@ -81,17 +76,7 @@ import { AutomationImportDropTarget } from '../../../automations/browser/automat
 
 import { AutomationHistorySection, resolveAutomationRunSessions } from '../../../automations/browser/automationRunHistory.js';
 
-
 const $ = DOM.$;
-
-
-
-
-
-
-
-
-
 
 export const SEEN_PLUGIN_AUTOMATION_TEMPLATES_STORAGE_KEY = 'sessions.automations.seenPluginTemplateIds';
 const ShowDisabledAutomationsContext = new RawContextKey<boolean>('sessionsAutomationsShowDisabled', true);
@@ -106,7 +91,6 @@ const AutomationCardCanUpdateContext = new RawContextKey<boolean>('sessionsAutom
 const AutomationCardHasExternalResourceContext = new RawContextKey<boolean>('sessionsAutomationCardHasExternalResource', false);
 const AutomationCardEnabledContext = new RawContextKey<boolean>('sessionsAutomationCardEnabled', false);
 const AutomationCardHasLimitsContext = new RawContextKey<boolean>('sessionsAutomationCardHasLimits', false);
-
 
 const AutomationCardIsCloudContext = new RawContextKey<boolean>('sessionsAutomationCardIsCloud', false);
 const AutomationCardHasEventTriggerContext = new RawContextKey<boolean>('sessionsAutomationCardHasEventTrigger', false);
@@ -169,16 +153,6 @@ interface IAutomationOwnershipSection {
 	readonly emptyState: HTMLElement | undefined;
 	readonly disposables: DisposableStore;
 }
-
-
-
-
-
-
-
-
-
-
 
 interface IAutomationTemplateSectionOptions {
 	readonly className: string;
@@ -381,7 +355,6 @@ class AutomationCardsSection extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
-		@IRemoteAgentHostService private readonly remoteAgentHostService: IRemoteAgentHostService,
 	) {
 		super();
 		// Storage restores the preference; delayed storage echoes must not overwrite live input.
@@ -419,8 +392,6 @@ class AutomationCardsSection extends Disposable {
 		const unavailableState = this.renderUnavailableState();
 		this.unavailableCreateButton = unavailableState.createButton;
 		this.unavailableDescription = unavailableState.description;
-		const partialManageRemotes = this.renderManageRemotesLink(partialStateContent);
-		const unavailableManageRemotes = this.renderManageRemotesLink(unavailableState.manageRemotesTarget);
 		this.errorContainer = DOM.append(parent, $('.automations-cards-state.automations-cards-error'));
 		this.errorContainer.style.display = 'none';
 		this.errorCreateButton = this.renderErrorState();
@@ -450,43 +421,16 @@ class AutomationCardsSection extends Disposable {
 			}
 			this.ownershipSections.clear();
 		}));
-		const configurationChanged = observableSignalFromEvent(this, this.configurationService.onDidChangeConfiguration);
-		const remoteHostsChanged = observableSignalFromEvent(this, Event.any(
-			this.remoteAgentHostService.onDidChangeConnections,
-			this.remoteAgentHostService.onDidChangeConfiguredEntries,
-		));
 		let announcedPartialWarning: string | undefined;
 		this._register(autorun(reader => {
 			const { showsCards, catalogueState, unavailableProviders } = this.renderedCatalogue.read(reader);
-			configurationChanged.read(reader);
-			remoteHostsChanged.read(reader);
-			const remoteManagementEnabled = catalogueState === 'unavailable'
-				&& this.configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId)
-				&& this.configurationService.getValue<boolean>(ENVIRONMENT_PICKER_SETTING)
-				&& this.configurationService.getValue<boolean>(ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING);
-			const presentation = getAutomationRemoteStatusPresentation(
-				unavailableProviders,
-				this.remoteAgentHostService.configuredEntries,
-				remoteManagementEnabled,
-			);
-			const manageRemotesVisible = catalogueState === 'unavailable' && presentation.replacedTunnelProviderIds.size > 0;
-			const connectedCount = getConnectedAutomationRemoteCount(presentation.tunnelEntries, this.remoteAgentHostService.connections);
-			const countLabel = localize('automationsDetectedRemotes', "{0}/{1} remotes detected", connectedCount, presentation.tunnelEntries.length);
-			const linkLabel = localize('automationsManageRemotesWithCount', "{0}, Manage Remotes", countLabel);
-			for (const { count, link } of [partialManageRemotes, unavailableManageRemotes]) {
-				if (count.textContent !== countLabel) {
-					count.textContent = countLabel;
-				}
-				if (link.getAttribute('aria-label') !== linkLabel) {
-					link.setAttribute('aria-label', linkLabel);
-				}
-			}
 			let warningMessage = '';
 			if (catalogueState === 'unavailable') {
-				const reasons = getUnavailableAutomationsReasons(presentation.visibleUnavailableProviders);
-				this.renderUnavailableMessage(this.unavailableDescription, reasons, presentation.suppressedAllReasons);
-				this.renderUnavailableMessage(this.partialStateMessage, reasons, presentation.suppressedAllReasons);
-				warningMessage = presentation.suppressedAllReasons ? '' : reasons.length > 0
+				const { visibleUnavailableProviders, suppressedAllReasons } = getAutomationRemoteStatusPresentation(unavailableProviders);
+				const reasons = getUnavailableAutomationsReasons(visibleUnavailableProviders);
+				this.renderUnavailableMessage(this.unavailableDescription, reasons, suppressedAllReasons);
+				this.renderUnavailableMessage(this.partialStateMessage, reasons, suppressedAllReasons);
+				warningMessage = suppressedAllReasons ? '' : reasons.length > 0
 					? reasons.join('\n')
 					: localize('automationsPartialUnavailable', "Some automations are unavailable.");
 			} else if (catalogueState === 'error') {
@@ -498,36 +442,15 @@ class AutomationCardsSection extends Disposable {
 				this.partialStateMessage.style.display = '';
 			}
 			this.partialStateContainer.classList.toggle('automations-cards-partial-state-error', catalogueState === 'error');
-			this.partialErrorIcon.style.display = catalogueState === 'unavailable' && presentation.suppressedAllReasons ? 'none' : '';
-			const showPartialState = showsCards && (catalogueState === 'error'
-				|| catalogueState === 'unavailable' && (!presentation.suppressedAllReasons || manageRemotesVisible));
+			const showPartialState = showsCards && !!warningMessage;
 			if (showPartialState) {
 				this.partialStateContainer.style.display = '';
-			}
-			if (manageRemotesVisible) {
-				partialManageRemotes.container.style.display = '';
-				unavailableManageRemotes.container.style.display = '';
-			}
-			const activeElement = DOM.getActiveElement();
-			if (partialManageRemotes.container.contains(activeElement) && (!showPartialState || !manageRemotesVisible)
-				|| unavailableManageRemotes.container.contains(activeElement) && (showsCards || catalogueState !== 'unavailable' || !manageRemotesVisible)) {
-				if (manageRemotesVisible) {
-					(showsCards ? partialManageRemotes : unavailableManageRemotes).link.focus();
-				} else if (showsCards) {
-					this.focusRoot.focus();
-				} else {
-					this.focusVisibleState([], catalogueState);
-				}
-			}
-			if (!manageRemotesVisible) {
-				partialManageRemotes.container.style.display = 'none';
-				unavailableManageRemotes.container.style.display = 'none';
 			}
 			if (!showPartialState) {
 				this.partialStateContainer.style.display = 'none';
 			}
 			const partialWarning = showPartialState
-				? [warningMessage, manageRemotesVisible ? localize('automationsManageRemotes', "Manage Remotes") : ''].filter(Boolean).join('\n')
+				? warningMessage
 				: undefined;
 			if (partialWarning && partialWarning !== announcedPartialWarning) {
 				status(partialWarning);
@@ -1281,34 +1204,14 @@ class AutomationCardsSection extends Disposable {
 		return this.renderStateCreateButton(this.loadingContainer);
 	}
 
-	private renderUnavailableState(): { readonly createButton: IButton; readonly description: HTMLElement; readonly manageRemotesTarget: HTMLElement } {
+	private renderUnavailableState(): { readonly createButton: IButton; readonly description: HTMLElement } {
 		const title = DOM.append(this.unavailableContainer, $('h3.automations-cards-state-title'));
 		title.textContent = localize('noAvailableAutomations', "No available automations");
 		const emptyDescription = DOM.append(this.unavailableContainer, $('p.automations-cards-state-description'));
 		emptyDescription.textContent = localize('noAutomationsDesc', "Describe what you want to automate, then choose when it runs.");
-		const manageRemotesTarget = DOM.append(this.unavailableContainer, $('div.automations-manage-remotes-target'));
 		const description = DOM.append(this.unavailableContainer, $('div.automations-cards-state-description.automations-cards-unavailable-message'));
 		description.textContent = localize('automationsUnavailableDescription', "One or more providers are disabled or do not support automations.");
-		return { createButton: this.renderStateCreateButton(this.unavailableContainer), description, manageRemotesTarget };
-	}
-
-	private renderManageRemotesLink(parent: HTMLElement): { readonly container: HTMLElement; readonly count: HTMLElement; readonly link: HTMLAnchorElement } {
-		const container = DOM.append(parent, $('span.automations-manage-remotes'));
-		container.style.display = 'none';
-		const count = DOM.append(container, $('span.automations-manage-remotes-count'));
-		count.setAttribute('aria-hidden', 'true');
-		this._register(this.instantiationService.createInstance(Link, container, {
-			label: localize('automationsManageRemotes', "Manage Remotes"),
-			href: `command:${OPEN_REMOTES_EDITOR_COMMAND_ID}`,
-		}, {
-			opener: () => {
-				void this.commandService.executeCommand(OPEN_REMOTES_EDITOR_COMMAND_ID).catch(error => {
-					this.logService.error('[Automations] Failed to open Remote Environments.', error);
-					this.notificationService.error(error);
-				});
-			},
-		}));
-		return { container, count, link: container.lastElementChild as HTMLAnchorElement };
+		return { createButton: this.renderStateCreateButton(this.unavailableContainer), description };
 	}
 
 	private renderErrorState(): IButton {
@@ -1556,21 +1459,14 @@ class AutomationCardsSection extends Disposable {
 
 /** Combines authoritative run history with newer local conversation progress. */
 
-
 /**
  * Renders the run history list grouped by date. Groups are persistent to avoid
  * the context-key default-value flash that a full tear-down/rebuild would cause.
  */
 
-
-
 //#endregion
 
 //#region Helpers
-
-
-
-
 
 function getAutomationTargetLabel(target: AutomationTarget): string {
 	return target.kind === 'workspace' ? basename(target.folderUri) : '';
@@ -1604,29 +1500,6 @@ function isSameLocalDate(first: Date, second: Date): boolean {
 		&& first.getMonth() === second.getMonth()
 		&& first.getDate() === second.getDate();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 //#endregion
 
@@ -1773,14 +1646,6 @@ export class AutomationsCustomViewContribution extends Disposable {
 	}
 }
 
-
-
-
-
-
-
-
-
 MenuRegistry.appendMenuItem(AgentsWindowMenus.CustomViewAutomations, {
 	submenu: AgentsWindowMenus.AutomationsMoreActions,
 	title: localize('automationsViewOptions', "View options"),
@@ -1832,8 +1697,6 @@ MenuRegistry.appendMenuItem(AgentsWindowMenus.CustomViewAutomations, {
 
 });
 
-
-
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationCardContext, {
 	command: { ...AutomationCommands.duplicate, precondition: ChatAutomationsEnabledContext },
 	group: '3_copy',
@@ -1882,9 +1745,5 @@ MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationCardContext, {
 	order: 1,
 	when: ContextKeyExpr.and(ChatAutomationsEnabledContext, AutomationCardEnabledContext.negate()),
 });
-
-
-
-
 
 //#endregion

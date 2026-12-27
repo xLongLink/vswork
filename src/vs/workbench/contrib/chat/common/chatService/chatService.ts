@@ -935,9 +935,7 @@ export function isLegacyChatTerminalToolInvocationData(data: unknown): data is I
  * - `local`: resolves the MCP server via {@link IMcpService} from a
  *   `serverDefinitionId` + `collectionId`. Used for locally-configured
  *   MCP servers whose state lives in the workbench.
- * - `agentHost`: routes through {@link IAgentHostService.handleMcpRequest}
- *   on an AHP `mcp://` side channel. Used for MCP servers owned by an
- *   agent host (e.g. Copilot CLI).
+ * - `agentHost`: legacy serialized data without a live transport.
  */
 export type ChatMcpAppData =
 	| {
@@ -1327,7 +1325,6 @@ export namespace IChatToolInvocation {
 		return state.confirmationMessages;
 	}
 }
-
 
 export interface IToolResultOutputDetailsSerialized {
 	output: {
@@ -1906,7 +1903,6 @@ export interface IChatApplyAction {
 	editsProposed: boolean;
 }
 
-
 export interface IChatTerminalAction {
 	kind: 'runInTerminal';
 	codeBlockIndex: number;
@@ -1931,7 +1927,6 @@ export interface IChatInlineChatCodeAction {
 	kind: 'inlineChat';
 	action: 'accepted' | 'discarded';
 }
-
 
 export interface IChatEditingSessionAction {
 	kind: 'chatEditingSessionAction';

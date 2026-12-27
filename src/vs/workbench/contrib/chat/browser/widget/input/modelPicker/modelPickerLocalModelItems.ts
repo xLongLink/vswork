@@ -14,7 +14,7 @@ import { isDefined } from '../../../../../../../base/common/types.js';
 import { localize } from '../../../../../../../nls.js';
 import { ActionListItemKind, IActionListItem } from '../../../../../../../platform/actionWidget/browser/actionList.js';
 import { IActionWidgetDropdownAction } from '../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IAgentConnection, IAgentHostService } from '../../../../../../../platform/agentHost/common/agentService.js';
+import { IAgentConnection } from '../../../../../../../platform/agentHost/common/agentService.js';
 import { deriveLocalModelReadiness, ILocalModelConsent, ILocalModelErrorV1, ILocalModelFamilyV1, ILocalModelLoadV1, ILocalModelStatusV1, LOCAL_MODEL_SENTINEL_PROVIDER_NAME, LocalModelEnabledSettingId, LocalModelReadiness } from '../../../../../../../platform/agentHost/common/localModel.js';
 import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
@@ -752,12 +752,10 @@ export class ModelPickerLocalModels extends Disposable {
 	private readonly _pendingStops: IObservable<ReadonlySet<string>>;
 	private readonly _progressRefresh = this._register(new RunOnceScheduler(() => this._onDidChange.fire(), PROGRESS_REFRESH_INTERVAL_MS));
 
-	/** @param connection The chat's Agent Host connection; the local Agent Host when omitted. */
 	constructor(
-		connection: IAgentConnection | undefined,
+		connection: IAgentConnection,
 		private readonly _logAction: (event: ILocalModelPickerActionEvent) => void,
 		@ILocalModelService private readonly _localModelService: ILocalModelService,
-		@IAgentHostService agentHostService: IAgentHostService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@ICommandService private readonly _commandService: ICommandService,
@@ -765,7 +763,7 @@ export class ModelPickerLocalModels extends Disposable {
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 	) {
 		super();
-		this._connection = connection ?? agentHostService;
+		this._connection = connection;
 		this._status = this._localModelService.getStatus(this._connection);
 		this._pendingStops = this._localModelService.getPendingStops(this._connection);
 

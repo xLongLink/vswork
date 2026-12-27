@@ -14,7 +14,6 @@ import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
 import { AGENTS_WINDOW_LAST_SESSION_CREATED_STORAGE_KEY, AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, AgentsWindowInvitationState } from '../../../../../platform/chat/common/agentsWindowInvitation.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IAgentHostEnablementService } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
@@ -239,7 +238,6 @@ suite('AgentsWindowInvitation', () => {
 				instantiation.stub(IDialogService, {});
 				instantiation.stub(IWorkspaceContextService, {});
 				instantiation.stub(IAgentHostEnablementService, {});
-				instantiation.stub(IAgentHostConnectionsService, {});
 				instantiation.stub(IProgressService, {});
 				const editor = store.add(instantiation.createInstance(ChatEditorInput, resource, {}));
 				closed.fire({ editor, groupId: 1, context, index: 0, sticky: false });

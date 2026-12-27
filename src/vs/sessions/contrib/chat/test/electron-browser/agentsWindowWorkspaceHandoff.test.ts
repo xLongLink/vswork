@@ -19,7 +19,7 @@ import { TestLifecycleService } from '../../../../../workbench/test/common/workb
 import { ISessionsWindowOpenContext, SessionsWindowOpenTelemetry } from '../../../sessions/browser/sessionsWindowOpenTelemetry.js';
 import { AgentsWindowRequestActivity, SelectAgentsFolderContribution } from '../../electron-browser/chat.contribution.js';
 import { Emitter } from '../../../../../base/common/event.js';
-import { IChat, ISession } from '../../../../../workbench/services/sessions/common/session.js';
+import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IAgentsWindowWorkspaceFolders, IAgentsWindowWorkspaceHandoff } from '../../browser/agentsWindowWorkspaceHandoff.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -33,12 +33,7 @@ import { INativeHostService } from '../../../../../platform/native/common/native
 import { AgentHostEditorUpdate } from '../../../../../platform/chat/common/agentsWindowInvitation.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { extUri } from '../../../../../base/common/resources.js';
-import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { buildOpenSessionLinkUri } from '../../../../../platform/agentHost/common/openSessionLink.js';
-import { IChatWindow, IChatWindowOpenOptions } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { IAgentHostSessionResolution } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { IAgentConnection } from '../../../../../platform/agentHost/common/agentService.js';
-import type { IAgentSessionMetadata } from '../../../../../platform/agentHost/common/agent.js';
+import { constObservable } from '../../../../../base/common/observable.js';
 
 const getSessionForResource = Reflect.get(SelectAgentsFolderContribution.prototype, 'getSessionForResource') as (
 	chatResource: URI,
@@ -374,118 +369,26 @@ suite('Agents Window workspace handoff telemetry', () => {
 		assert.strictEqual(opened, false);
 	});
 
-	for (const kind of ['session', 'link'] as const) {
-		for (const alreadyCancelled of [false, true]) {
-			test(`disposes ${kind} lookup listeners on ${alreadyCancelled ? 'immediate' : 'pending'} cancellation`, async () => {
-				const changed = disposables.add(new Emitter<void>());
-				const resolved = disposables.add(new Emitter<void>());
-				const cancellation = disposables.add(new CancellationTokenSource());
-				const harness = {
-					waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (resource: URI, token: CancellationToken) => Promise<boolean>,
-					getSessionForResource,
-					waitForSessionLinkAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionLinkAvailable') as (resource: URI, token: CancellationToken) => Promise<ISession | undefined>,
-					sessionsManagementService: { getSession: () => undefined, getSessionForChatResource: () => undefined, getSessions: () => [], onDidChangeSessions: changed.event },
-					agentHostConnectionsService: { onDidChangeSessionResolution: resolved.event },
-				};
-				if (alreadyCancelled) {
-					cancellation.cancel();
-				}
-				const resource = URI.parse('agent-host-copilot:/session');
-				const opening = kind === 'link'
-					? harness.waitForSessionLinkAvailable(resource, cancellation.token)
-					: harness.waitForSessionAvailable(resource, cancellation.token);
-				const listening = changed.hasListeners();
+	for (const alreadyCancelled of [false, true]) {
+		test(`disposes session lookup listeners on ${alreadyCancelled ? 'immediate' : 'pending'} cancellation`, async () => {
+			const changed = disposables.add(new Emitter<void>());
+			const cancellation = disposables.add(new CancellationTokenSource());
+			const harness = {
+				waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (resource: URI, token: CancellationToken) => Promise<boolean>,
+				getSessionForResource,
+				sessionsManagementService: { getSession: () => undefined, getSessionForChatResource: () => undefined, getSessions: () => [], onDidChangeSessions: changed.event },
+			};
+			if (alreadyCancelled) {
 				cancellation.cancel();
-				const result = await opening;
-				assert.deepStrictEqual({ listening, result, listenersRemain: changed.hasListeners() || resolved.hasListeners() }, {
-					listening: !alreadyCancelled, result: kind === 'link' ? undefined : false, listenersRemain: false,
-				});
+			}
+			const resource = URI.parse('agent-host-copilot:/session');
+			const opening = harness.waitForSessionAvailable(resource, cancellation.token);
+			const listening = changed.hasListeners();
+			cancellation.cancel();
+			const result = await opening;
+			assert.deepStrictEqual({ listening, result, listenersRemain: changed.hasListeners() }, {
+				listening: !alreadyCancelled, result: false, listenersRemain: false,
 			});
-		}
-	}
-
-	test('a session link that arrives while a chat window has focus, such as from its canvas, opens in that window as a click there does', async () => {
-		const lifecycleService = disposables.add(new TestLifecycleService());
-		lifecycleService.usePhases = true;
-		const configurationService = new TestConfigurationService();
-		disposables.add(configurationService.onDidChangeConfigurationEmitter);
-		const sessionResource = URI.parse('agent-host-copilotcli:/session-1');
-		const chatResource = sessionResource.with({ fragment: 'chat-2' });
-		const mainChat = upcastPartial<IChat>({ resource: sessionResource, isArchived: observableValue('archived', false) });
-		const chat = upcastPartial<IChat>({ resource: chatResource, isArchived: observableValue('archived', false) });
-		const session = upcastPartial<ISession>({ resource: sessionResource, mainChat: observableValue('mainChat', mainChat), chats: observableValue('chats', [mainChat, chat]), loading: observableValue('loading', false) });
-		const activatedChat = URI.parse('agent-host-copilotcli:/session-0');
-		const activeChat = observableValue('activeChat', activatedChat);
-		const chatWindow = upcastPartial<IChatWindow>({ windowId: 42, chat: activeChat });
-		let activeWindow: IChatWindow | undefined;
-		let resolvesInWindow = true;
-		let pendingWindowOpen: DeferredPromise<IChatWindow | undefined> | undefined;
-		let resolution: IAgentHostSessionResolution | undefined;
-		const log: string[] = [];
-		const harness = {
-			lifecycleService,
-			configurationService,
-			logService: new NullLogService(),
-			sessionsPartService: { getProgressIndicator: () => ({ showWhile: (promise: Promise<void>) => promise }) },
-			resolveAndOpenSessionLink: Reflect.get(SelectAgentsFolderContribution.prototype, 'resolveAndOpenSessionLink'),
-			waitForSessionLinkAvailable: async () => session,
-			sessionsProvidersService: { getProvider: () => undefined },
-			agentHostConnectionsService: { resolveSessionResource: () => resolution },
-			chatWindowService: {
-				get activeWindow() { return activeWindow; },
-				open: async (resource: URI, options?: IChatWindowOpenOptions) => {
-					log.push(`window:${resource}:tabOf=${options?.tabOf}:beside=${options?.beside}:in=${options?.window === chatWindow}:exact=${options?.exactChat}`);
-					return pendingWindowOpen ? pendingWindowOpen.p : resolvesInWindow ? chatWindow : undefined;
-				},
-			},
-			sessionsService: { openChat: async (_session: ISession, resource: URI) => { log.push(`main:${resource}`); } },
-		};
-		const openExistingSession = Reflect.get(SelectAgentsFolderContribution.prototype, 'openExistingSession') as (this: typeof harness, resource: URI, token: CancellationToken) => Promise<'unsupported' | undefined>;
-		const link = URI.parse(buildOpenSessionLinkUri(URI.parse('copilotcli:/session-1'), 'chat-2'));
-
-		// Focus and the active chat of the window change while the window restores: the link opens where it arrived.
-		activeWindow = chatWindow;
-		const restoring = openExistingSession.call(harness, link, CancellationToken.None);
-		activeWindow = undefined;
-		activeChat.set(URI.parse('agent-host-copilotcli:/session-9'), undefined);
-		lifecycleService.phase = LifecyclePhase.Restored;
-		await restoring;
-		activeChat.set(activatedChat, undefined);
-		// No chat window has focus: a canvas of the main window, or a link from another app while this one has no focus.
-		await openExistingSession.call(harness, link, CancellationToken.None);
-		// A chat the chat window cannot resolve
-		activeWindow = chatWindow;
-		resolvesInWindow = false;
-		await openExistingSession.call(harness, link, CancellationToken.None);
-		resolvesInWindow = true;
-		// A chat id that names the session's advertised default chat opens its main chat, as a click on the link does
-		const backendSession = URI.parse('copilotcli:/session-1');
-		resolution = upcastPartial<IAgentHostSessionResolution>({
-			backendSession,
-			connection: upcastPartial<IAgentConnection>({
-				getSubscriptionUnmanaged: () => undefined,
-				listSessions: async () => [upcastPartial<IAgentSessionMetadata>({ session: backendSession, chats: [{ chat: URI.parse('ahp-chat:/11111111-1111-4111-8111-111111111111'), kind: 'default' }] })],
-			}),
 		});
-		await openExistingSession.call(harness, URI.parse(buildOpenSessionLinkUri(backendSession, '11111111-1111-4111-8111-111111111111')), CancellationToken.None);
-		resolution = undefined;
-		// A newer opening supersedes the link while the chat window opens it, which then fails
-		const superseded = disposables.add(new CancellationTokenSource());
-		pendingWindowOpen = new DeferredPromise<IChatWindow | undefined>();
-		const opening = openExistingSession.call(harness, link, superseded.token);
-		await timeout(0);
-		superseded.cancel();
-		await pendingWindowOpen.complete(undefined);
-		await opening;
-		pendingWindowOpen = undefined;
-
-		assert.deepStrictEqual(log, [
-			`window:${chatResource}:tabOf=${activatedChat}:beside=undefined:in=true:exact=true`,
-			`main:${chatResource}`,
-			`window:${chatResource}:tabOf=${activatedChat}:beside=undefined:in=true:exact=true`,
-			`main:${chatResource}`,
-			`window:${sessionResource}:tabOf=${activatedChat}:beside=undefined:in=true:exact=true`,
-			`window:${chatResource}:tabOf=${activatedChat}:beside=undefined:in=true:exact=true`,
-		]);
-	});
+	}
 });

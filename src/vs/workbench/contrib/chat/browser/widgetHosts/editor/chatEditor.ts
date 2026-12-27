@@ -42,7 +42,6 @@ import { IChatService } from '../../../common/chatService/chatService.js';
 import { IChatSessionsService, localChatSessionType } from '../../../common/chatSessionsService.js';
 import { ChatAgentLocation, ChatModeKind, IResolvedNewChatSessionType, SessionTypeSelectionReason } from '../../../common/constants.js';
 import { clearChatEditor } from '../../actions/chatClear.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
 import { ChatEditorInput } from './chatEditorInput.js';
 import { ChatWidget } from '../../widget/chatWidget.js';
 import { IChatWidgetService, IChatWidgetViewState, setModelPreservingInputTypedWhileLoading } from '../../chat.js';
@@ -123,7 +122,6 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		@ITextResourceConfigurationService textResourceConfigurationService: ITextResourceConfigurationService,
 		@IEditorService editorService: IEditorService,
 		@IEditorGroupsService editorGroupService: IEditorGroupsService,
-		@IAgentHostUntitledProvisionalSessionService private readonly provisionalSessionService: IAgentHostUntitledProvisionalSessionService,
 		@IChatViewHostService private readonly chatViewHostService: IChatViewHostService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 	) {
@@ -394,9 +392,6 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 				throw new Error(`Failed to get model for chat editor. resource: ${input.sessionResource}`);
 			}
 
-			if (isUntitledChatSession(editorModel.model.sessionResource)) {
-				await raceCancellationError(this.provisionalSessionService.prepareSessionConfig(editorModel.model.sessionResource, token), token);
-			}
 			const resolvedType = getChatSessionType(editorModel.model.sessionResource);
 			let isContributedChatSession = false;
 			if (resolvedType !== localChatSessionType) {

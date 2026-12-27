@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from '../../../../nls.js';
-
 /**
  * Command identifiers for session-view actions that are invoked from more than
  * one layer. Kept in `vs/sessions/common` so both the action registration under
@@ -120,17 +118,6 @@ export const SESSION_GRID_DOCK_COMMANDS = {
 } as const;
 
 export const FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID = 'sessions.focusNewSessionWorkspacePicker';
-export const OPEN_REMOTES_EDITOR_COMMAND_ID = 'sessions.openRemotes';
-/** Describes {@link OPEN_REMOTES_EDITOR_COMMAND_ID} wherever a menu offers it, e.g. the antenna menu and the Environment picker. */
-export function getManageRemoteEnvironmentsDescription(): string {
-	return localize('manageRemoteEnvironmentsDescription', "Add, connect, and manage remote environments");
-}
-/** Connects the remote behind an agent host sessions provider, given the provider's id. Resolves to whether it found that remote. */
-export const CONNECT_REMOTE_COMMAND_ID = 'sessions.connectRemote';
-/** Turns this computer's remote connections on or off from the Agents window. */
-export const TOGGLE_REMOTE_CONNECTIONS_COMMAND_ID = 'sessions.tunnelHost.toggleSharingFromAgents';
-/** Asks to share this computer as a GitHub environment and resolves to whether it is shared afterwards. */
-export const SHARE_THIS_COMPUTER_COMMAND_ID = 'sessions.shareThisComputerAsGitHubEnvironment';
 
 export const FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID = 'sessions.focusNewSessionEnvironmentPicker';
 

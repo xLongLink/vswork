@@ -655,16 +655,14 @@ export interface ICloudSandboxConnectOptions {
  * Protocol relay connections to Copilot cloud sandbox environments. Mints
  * credentials via {@link ICloudSandboxApiService}, opens a
  * {@link WebPubSubRelayTransport}, drives the AHP handshake (including the
- * sealed-token `authenticate`), and registers the connection with
- * {@link IRemoteAgentHostService} so it surfaces as a native agent-host session.
+ * sealed-token `authenticate`).
  */
 export interface ICloudSandboxAgentHostService {
 	readonly _serviceBrand: undefined;
 
 	/**
 	 * Establish (or reuse) a live AHP relay connection to the given sandbox
-	 * environment. Resolves with the connection's display address once the
-	 * connection is registered with {@link IRemoteAgentHostService}.
+	 * environment. Resolves with the connection's display address.
 	 *
 	 * Retries while the environment is waking (bounded), honoring the
 	 * server-provided Retry-After delay.

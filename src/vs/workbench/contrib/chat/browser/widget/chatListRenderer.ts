@@ -84,10 +84,7 @@ import { ChatSuggestedRequestMenu, ChatTreeItem, IChatCodeBlockInfo, IChatFileTr
 import { getCompactCodicon } from '../chatIcons.js';
 import { stripSystemNotificationWrapper } from '../chatRequestText.js';
 import { ChatModelFeedbackSurveyWidget } from '../feedbackSurvey/chatModelFeedbackSurveyWidget.js';
-import { AgentHostSnapshotController } from '../agentSessions/agentHost/agentHostSnapshotController.js';
-import { RestoreCheckpointActionId, StartOverActionId } from '../chatEditing/chatEditingActions.js';
 import { ChatForkActionViewItem } from './chatForkActionViewItem.js';
-import { ChatRestoreCheckpointActionViewItem } from './chatRestoreCheckpointActionViewItem.js';
 import { ChatAgentHover, getChatAgentHoverOptions } from './chatAgentHover.js';
 import { ChatContentMarkdownRenderer } from './chatContentMarkdownRenderer.js';
 import { ChatAgentCommandContentPart } from './chatContentParts/chatAgentCommandContentPart.js';
@@ -1047,7 +1044,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	private readonly _onDidClickRerunWithAgentOrCommandDetection = this._register(new Emitter<{ readonly sessionResource: URI; readonly requestId: string }>());
 	readonly onDidClickRerunWithAgentOrCommandDetection = this._onDidClickRerunWithAgentOrCommandDetection.event;
 
-
 	private readonly _onDidClickRequest = this._register(new Emitter<IChatListItemTemplate>());
 	readonly onDidClickRequest: Event<IChatListItemTemplate> = this._onDidClickRequest.event;
 	private readonly scheduledRequestActionRunner = this._register(new ActionRunner());
@@ -1200,8 +1196,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	editorsInUse(): Iterable<CodeBlockPart> {
 		return Iterable.concat(this._editorPool.inUse(), this._toolEditorPool.inUse());
 	}
-
-
 
 	private traceLayout(method: ChatLayoutTraceMethod, message: () => string, index?: number) {
 		if (forceVerboseLayoutTracing) {
@@ -1830,16 +1824,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const checkpointToolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, checkpointContainer, MenuId.ChatMessageCheckpoint, {
 			actionViewItemProvider: (action, options) => {
 				if (action instanceof MenuItemAction) {
-					if (action.item.id === RestoreCheckpointActionId || action.item.id === StartOverActionId) {
-						const isStartOver = action.item.id === StartOverActionId;
-						const cancelLabel = isStartOver
-							? localize('chat.startOver.cancelTooltip', "Cancel starting over")
-							: localize('chat.restoreCheckpoint.cancelTooltip', "Cancel restoring this checkpoint");
-						const confirmTooltip = isStartOver
-							? localize('chat.startOver.confirmTooltip', "Confirm starting over and discarding all edits")
-							: localize('chat.restoreCheckpoint.confirmTooltip', "Confirm restoring this checkpoint and discarding later edits");
-						return this.instantiationService.createInstance(ChatRestoreCheckpointActionViewItem, action, { hoverDelegate: options.hoverDelegate }, (context: unknown) => this.discardEditsActionNeedsConfirmation(context), cancelLabel, confirmTooltip);
-					}
 					if (action.item.id === ForkConversationActionId) {
 						return this.instantiationService.createInstance(ChatForkActionViewItem, action, { hoverDelegate: options.hoverDelegate });
 					}
@@ -1928,7 +1912,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		dom.append(checkpointRestoreContainer, $('.checkpoint-line-right'));
 
-
 		const agentHover = templateDisposables.add(this.instantiationService.createInstance(ChatAgentHover));
 		const hoverContent = () => {
 			if (isResponseVM(template.currentElement) && template.currentElement.agent && !template.currentElement.agent.isDefault) {
@@ -2007,31 +1990,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 
 		return template;
-	}
-
-	/**
-	 * Determines whether an action at the given chat item would discard file
-	 * edits that the user should confirm in-place.
-	 */
-	private discardEditsActionNeedsConfirmation(context: unknown): boolean {
-		if (!isRequestVM(context) && !isResponseVM(context)) {
-			return false;
-		}
-
-		const requestId = isRequestVM(context) ? context.id : context.requestId;
-		const model = this.chatService.getSession(context.sessionResource);
-		const session = model?.editingSession;
-		if (!model || !(session instanceof AgentHostSnapshotController)) {
-			return false;
-		}
-
-		const requests = model.getRequests();
-		const index = requests.findIndex(request => request.id === requestId);
-		if (index === -1) {
-			return false;
-		}
-
-		return requests.slice(index).some(request => session.hasEditsInRequest(request.id));
 	}
 
 	renderElement(node: ITreeNode<ChatTreeItem, FuzzyScore>, index: number, templateData: IChatListItemTemplate, details?: IListElementRenderDetails): void {
@@ -5717,7 +5675,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		super.dispose();
 	}
 
-
 	private renderChatErrorDetails(context: IChatContentPartRenderContext, content: IChatErrorDetailsPart, templateData: IChatListItemTemplate): IChatContentPart {
 		if (!isResponseVM(context.element)) {
 			return this.renderNoContent(other => content.kind === other.kind);
@@ -6201,7 +6158,6 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const taskPart = this.instantiationService.createInstance(ChatTaskContentPart, task, this._contentReferencesListPool, this.chatContentMarkdownRenderer, context);
 		return taskPart;
 	}
-
 
 	private renderConfirmation(context: IChatContentPartRenderContext, confirmation: IChatConfirmation, templateData: IChatListItemTemplate): IChatContentPart {
 		const part = this.instantiationService.createInstance(ChatConfirmationContentPart, confirmation, context);

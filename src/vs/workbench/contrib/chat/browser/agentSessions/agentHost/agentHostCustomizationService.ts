@@ -4,61 +4,49 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { URI } from '../../../../../../base/common/uri.js';
-import { equals } from '../../../../../../base/common/arrays.js';
 import { UriTemplate } from '../../../../../../base/common/uriTemplate.js';
 import { autorun } from '../../../../../../base/common/observable.js';
 import { isEqual } from '../../../../../../base/common/resources.js';
 import { status } from '../../../../../../base/browser/ui/aria/aria.js';
-import { disposableTimeout, raceCancellation, raceCancellationError } from '../../../../../../base/common/async.js';
+import { disposableTimeout, raceCancellationError } from '../../../../../../base/common/async.js';
 import { cancelOnDispose, CancellationToken } from '../../../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { CancellationError, getErrorMessage, isCancellationError } from '../../../../../../base/common/errors.js';
 import { StringSHA1 } from '../../../../../../base/common/hash.js';
-import { Disposable, DisposableResourceMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import { Disposable, DisposableResourceMap, DisposableStore, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { ResourceSet } from '../../../../../../base/common/map.js';
 import { AgentHostMcpServers, AgentHostMcpServersConfigKey, IPermissionsValue } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
 import { readMcpServerLogsChannelTemplate } from '../../../../../../platform/agentHost/common/otlp/mcpServerLogsChannel.js';
 import { iterateOtlpLogRecords, logLevelToOtlpLevelName, severityNumberToLogLevel, type IOtlpLogRecord } from '../../../../../../platform/agentHost/common/otlp/otlpLogEmitter.js';
 import { SessionConfigKey } from '../../../../../../platform/agentHost/common/sessionConfigKeys.js';
-import { affectsAgentHostProviderPreference, IAgentConnection, isLocalAgentHostProviderDisabledByPolicy } from '../../../../../../platform/agentHost/common/agentService.js';
+import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
 import { type AgentProvider, type IAgentPluginInstallation } from '../../../../../../platform/agentHost/common/agent.js';
 import { readRuntimePluginEnablement, withRuntimePluginEnablement } from '../../../../../../platform/agentHost/common/meta/pluginEnablementMeta.js';
 import { withCustomizationTeamProvided } from '../../../../../../platform/agentHost/common/meta/customizationTeamMeta.js';
 import { getAgentHostCustomizationUri } from '../../../common/agentHostSessionCustomizations.js';
 import { IAgentHostResourceUriMapper } from '../../../../../../platform/agentHost/common/agentHostUri.js';
 import { hasReadableCustomizationContent } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { AMBIENT_AGENT_HOST_AUTHORITY, IAgentHostConnectionsService, IAgentHostSessionResolution } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { getEffectiveAgents } from '../../../../../../platform/agentHost/common/customAgents.js';
 import { readMcpServerConnectorName, readMcpServerControllingSetting, readMcpServerDisplayName, readMcpServerSource, readMcpServerSourcePlugin } from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
-import { readAgentToolFullReferenceName } from '../../../../../../platform/agentHost/common/meta/agentToolDefinitionMeta.js';
 import { getCustomizationDisabledReason, isCustomizationEnabled, withCustomizationEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { type IAgentSubscription } from '../../../../../../platform/agentHost/common/state/agentSubscription.js';
 import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { ActionType } from '../../../../../../platform/agentHost/common/state/protocol/actions.js';
-import { CustomizationEnablementKind, CustomizationLoadStatus, CustomizationType, McpServerCustomization, McpServerStatus, type Customization, type CustomizationEnablement, type McpServerState, type PluginCustomization, type RootConfigState, type SessionState } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { AgentCustomization, DEFAULT_CHAT_ID, ROOT_STATE_URI, StateComponents, getSessionChatResource, readSessionFolderPickerDecision, type ISessionFolderPickerDecision } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import { CustomizationEnablementKind, CustomizationLoadStatus, CustomizationType, McpServerCustomization, McpServerStatus, type Customization, type CustomizationEnablement, type McpServerState, type PluginCustomization, type RootConfigState } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import { AgentCustomization, type ISessionFolderPickerDecision } from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IMcpServerConfiguration } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { canLog, ILogger, ILoggerService, ILogService, log, LogLevel } from '../../../../../../platform/log/common/log.js';
 import { INotificationService, Severity } from '../../../../../../platform/notification/common/notification.js';
 import { CopilotConnectorsError, ICopilotConnectorsService } from '../../aiCustomization/copilotConnectorsService.js';
 import { getConnectorRowPresentation, isConnectorConnectAction } from '../../aiCustomization/connectorPresentation.js';
 import { AuthenticationSession } from '../../../../../services/authentication/common/authentication.js';
 import { localize } from '../../../../../../nls.js';
-import { IChatService } from '../../../common/chatService/chatService.js';
 import type { IAgentFileToolInventoryEntry } from '../../../common/customizationHarnessService.js';
-import { isUntitledChatSession } from '../../../common/model/chatUri.js';
-import { IAgentHostUntitledProvisionalSessionService } from './agentHostUntitledProvisionalSessionService.js';
-import { IAgentHostActiveClientService } from './agentHostActiveClientService.js';
 import { IAgentHostMcpServer, setSessionMcpServerEnabled } from '../../../../sessions/common/agentHostSessionsProvider.js';
 import { resolveMcpServerAuthentication, agentHostMcpServerId, autoAuthenticateMcpServer, authenticateCopilotConnectorCredential, type IAgentHostAuthenticateRequest } from './agentHostAuth.js';
 import { IOutputService } from '../../../../../services/output/common/output.js';
-import { IMcpService } from '../../../../../contrib/mcp/common/mcpTypes.js';
 import { MCP } from '../../../../mcp/common/modelContextProtocol.js';
-import { ContributionEnablementState } from '../../../common/enablement.js';
-import { getLocalAgentHostSessionProvider, isLocalCopilotAgentHostSession } from './agentHostSessionUri.js';
+import { isLocalCopilotAgentHostSession } from './agentHostSessionUri.js';
 
 export const IAgentHostCustomizationService = createDecorator<IAgentHostCustomizationService>('agentHostCustomizationService');
 
@@ -656,8 +644,6 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			sessionSignIns.delete(signIn);
 		}
 		const verification = this._verifyMcpAuthentication(sessionResource, server.id, challenge, true);
-		// Refresh queues behind work in every live session; the verification deadline and disposal still release Sign In.
-		await Promise.race([this._copilotConnectorAuthorization.refresh(connectorName), verification.outcome]);
 		verification.settle();
 		const outcome = await verification.outcome;
 		return this._reportMcpAuthenticationOutcome(server, outcome);
@@ -973,14 +959,6 @@ class AgentHostCopilotConnectorAuthorization {
 		return true;
 	}
 
-	async refresh(connectorName: string | undefined): Promise<void> {
-		try {
-			await this._copilotConnectorsService.refreshAgentHostSessions(connectorName);
-		} catch (error) {
-			this._logService.warn(`[AgentHost] Failed to refresh Copilot Connector sessions`, error);
-		}
-	}
-
 	notifyStillUnauthorized(label: string): void {
 		this._notificationService.notify({
 			severity: Severity.Warning,
@@ -1065,364 +1043,7 @@ function getHostMcpServerConfiguration(rootConfig: RootConfigState | undefined, 
 	return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration as IMcpServerConfiguration : undefined;
 }
 
-function hasSessionSnapshot(subscription: IAgentSubscription<SessionState>): boolean {
-	return subscription.value !== undefined && !(subscription.value instanceof Error);
-}
-
-/**
- * A live session-state subscription plus the memoized readiness wait shared by
- * every {@link WorkbenchAgentHostCustomizationService.whenCustomizationsReady}
- * caller for that subscription.
- */
-interface ISessionStateSubscriptionEntry extends IDisposable {
-	readonly connection: IAgentConnection;
-	readonly backendSession: URI;
-	readonly sub: IAgentSubscription<SessionState>;
-	readonly token: CancellationToken;
-	readiness?: Promise<void>;
-}
-
-export class WorkbenchAgentHostCustomizationService extends AbstractAgentHostCustomizationService {
-
-	private readonly _sessionStateSubscriptions = this._register(new DisposableResourceMap<ISessionStateSubscriptionEntry>());
-
-	constructor(
-		@IAgentHostConnectionsService private readonly _connectionsService: IAgentHostConnectionsService,
-		@IAgentHostUntitledProvisionalSessionService private readonly _provisionalSessionService: IAgentHostUntitledProvisionalSessionService,
-		@IInstantiationService instantiationService: IInstantiationService,
-		@ILogService logService: ILogService,
-		@IChatService private readonly _chatService: IChatService,
-		@IAgentHostActiveClientService private readonly _activeClientService: IAgentHostActiveClientService,
-		@IMcpService private readonly _mcpService: IMcpService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@INotificationService notificationService: INotificationService,
-	) {
-		super(instantiationService, logService, notificationService);
-
-		this._register(this._connectionsService.ambientConnection.onDidAction(envelope => {
-			switch (envelope.action.type) {
-				case ActionType.SessionCustomizationsChanged:
-				case ActionType.SessionCustomizationUpdated:
-				case ActionType.SessionMcpServerStateChanged:
-					this._fireCustomizationsChanged();
-					this._fireCustomAgentsChanged();
-					break;
-				case ActionType.SessionCustomizationToggled:
-					if (!envelope.rejectionReason) {
-						this._syncClientMcpEnablement(envelope.channel, envelope.action.id, envelope.action.enablement);
-					}
-					this._fireCustomizationsChanged();
-					this._fireCustomAgentsChanged();
-					break;
-			}
-		}));
-		this._register(this._provisionalSessionService.onDidChange(sessionResource => {
-			const existing = this._sessionStateSubscriptions.get(sessionResource);
-			const currentBackend = this._provisionalSessionService.get(sessionResource);
-			if (existing && existing.backendSession.toString() !== currentBackend?.toString()) {
-				this._disposeMcpDiagnostics(sessionResource);
-			}
-			this._sessionStateSubscriptions.deleteAndDispose(sessionResource);
-			this._fireCustomizationsChanged();
-			this._fireCustomAgentsChanged();
-		}));
-		this._register(this._chatService.onDidDisposeSession(e => {
-			for (const sessionResource of e.sessionResources) {
-				this._sessionStateSubscriptions.deleteAndDispose(sessionResource);
-				this._disposeMcpDiagnostics(sessionResource);
-			}
-			this._fireCustomizationsChanged();
-			this._fireCustomAgentsChanged();
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (!affectsAgentHostProviderPreference(e, false)) {
-				return;
-			}
-			for (const sessionResource of this._sessionStateSubscriptions.keys()) {
-				if (this._isDisabledByPolicy(sessionResource)) {
-					this._sessionStateSubscriptions.deleteAndDispose(sessionResource);
-					this._disposeMcpDiagnostics(sessionResource);
-				}
-			}
-			this._fireCustomizationsChanged();
-			this._fireCustomAgentsChanged();
-		}));
-	}
-
-	private _syncClientMcpEnablement(channel: string, customizationId: string, enablement: readonly CustomizationEnablement[]): void {
-		const global = enablement.find(entry => entry.kind === CustomizationEnablementKind.Global);
-		if (!global) {
-			return;
-		}
-		const subscription = [...this._sessionStateSubscriptions.values()]
-			.find(entry => entry.backendSession.toString() === channel);
-		const value = subscription?.sub.value;
-		const state = value && !(value instanceof Error) ? value : subscription?.sub.verifiedValue;
-		const entry = flattenMcpServerCustomizations(state?.customizations ?? [])
-			.find(candidate => candidate.server.id === customizationId);
-		const pluginUri = entry?.plugin && subscription ? getAgentHostCustomizationUri(URI.parse(entry.plugin.uri), subscription.connection, entry.plugin) : undefined;
-		if (!entry || (entry.plugin && (entry.plugin.clientId !== subscription?.connection.clientId || !pluginUri || !this._activeClientService.isBundledMcpServer(pluginUri.toString(), entry.server.name)))) {
-			return;
-		}
-		const localServers = this._mcpService.servers.get()
-			.filter(server => server.definition.id === entry.server.name || server.definition.label === entry.server.name);
-		if (localServers.length === 0) {
-			return;
-		}
-		if (localServers.length > 1) {
-			this._logService.warn(`[AgentHostCustomizationService] Cannot synchronize global enablement for '${entry.server.name}' because multiple local MCP servers match.`);
-			return;
-		}
-		// Every toggle carries the global decision, so only mirror a change, and only the global
-		// level: a profile state would also clear the local workspace decision and select a collision winner.
-		const model = this._mcpService.enablementModel;
-		const id = localServers[0].definition.id;
-		if (model.readProfileEnabled(id) === global.enabled) {
-			return;
-		}
-		if (model.setGlobalEnabled) {
-			model.setGlobalEnabled(id, global.enabled);
-		} else {
-			model.setEnabled(id, global.enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile);
-		}
-	}
-
-	protected override _resolveTarget(sessionResource: URI): IAgentHostCustomizationTarget | undefined {
-		const target = this._resolveSessionTarget(sessionResource);
-		if (!target) {
-			return undefined;
-		}
-		const subscription = this._ensureSessionStateSubscription(sessionResource, target)?.sub;
-		const subscriptionValue = subscription?.value;
-		const sessionState = subscriptionValue && !(subscriptionValue instanceof Error) ? subscriptionValue : subscription?.verifiedValue;
-		const provisionalWorkingDirectories = sessionState ? undefined : this._provisionalSessionService.getProvisionalWorkingDirectories(sessionResource);
-		const workingDirectories = sessionState?.workingDirectories ?? provisionalWorkingDirectories?.map(root => target.connection.resourceUris.toAgentHost(root).toString()) ?? [];
-		const clientWorkingDirectories = provisionalWorkingDirectories ?? workingDirectories.map(directory => target.connection.resourceUris.fromAgentHost(URI.parse(directory)));
-		const rootState = target.connection.rootState.value;
-		const channel = target.backendSession.toString();
-		const defaultChatResource = sessionState && getSessionChatResource(sessionState, DEFAULT_CHAT_ID, sessionState.defaultChat);
-		return {
-			backendSession: target.backendSession,
-			connection: target.connection,
-			defaultChatResource: defaultChatResource ? URI.parse(defaultChatResource.toString()) : undefined,
-			clientId: target.connection.clientId,
-			customizations: sessionState?.customizations ?? [],
-			resourceUris: target.connection.resourceUris,
-			folderPickerDecision: readSessionFolderPickerDecision(sessionState?._meta),
-			workingDirectory: workingDirectories[0],
-			workingDirectories,
-			clientWorkingDirectories,
-			rootConfig: rootState && !(rootState instanceof Error) ? rootState.config : undefined,
-			isBundledMcpServer: (pluginUri, serverName) => this._activeClientService.isBundledMcpServer(pluginUri, serverName),
-			authenticate: request => target.connection.authenticate(request),
-			handleMcpRequest: (channel, method, params) => target.connection.handleMcpRequest(channel, method, params),
-			setCustomizationEnablement: (rawId, enablement) => {
-				target.connection.dispatch(channel, {
-					type: ActionType.SessionCustomizationToggled,
-					id: rawId,
-					enablement: enablement.map(entry => entry.kind === CustomizationEnablementKind.Workspace
-						? { ...entry, uri: target.connection.resourceUris.toAgentHost(URI.parse(entry.uri)).toString() }
-						: entry),
-				});
-			},
-			setPluginEnabled: target.connection.setPluginEnabled
-				? (provider, plugin, enabled, scope, session, chat) => target.connection.setPluginEnabled!(provider, plugin, enabled, scope, session, chat)
-				: undefined,
-			listPluginInstallations: target.connection.listPluginInstallations
-				? (provider, session, chat) => target.connection.listPluginInstallations!(provider, session, chat)
-				: undefined,
-			startMcpServer: rawId => {
-				target.connection.dispatch(channel, {
-					type: ActionType.SessionMcpServerStartRequested,
-					id: rawId,
-				});
-				return Promise.resolve();
-			},
-			stopMcpServer: rawId => {
-				target.connection.dispatch(channel, {
-					type: ActionType.SessionMcpServerStopRequested,
-					id: rawId,
-				});
-				return Promise.resolve();
-			},
-			backgroundMcpServer: rawId => {
-				target.connection.dispatch(channel, {
-					type: ActionType.SessionMcpServerBackgroundRequested,
-					id: rawId,
-				});
-				return Promise.resolve();
-			},
-			setRootConfigValue: (property, value) => {
-				target.connection.dispatch(ROOT_STATE_URI, {
-					type: ActionType.RootConfigChanged,
-					config: { [property]: value },
-				});
-			}
-		};
-	}
-
-	/**
-	 * Session state arrives asynchronously over the protocol, so a freshly
-	 * created subscription reports `undefined` until its first snapshot lands.
-	 *
-	 * The wait is memoized per subscription so that callers can apply their own
-	 * cancellation or timeout policy without affecting other consumers.
-	 */
-	override async whenCustomizationsReady(sessionResource: URI, token: CancellationToken = CancellationToken.None): Promise<boolean> {
-		const target = this._resolveSessionTarget(sessionResource);
-		if (!target) {
-			return false;
-		}
-
-		const entry = this._ensureSessionStateSubscription(sessionResource, target);
-		if (!entry || entry.sub.value !== undefined) {
-			return !!entry && hasSessionSnapshot(entry.sub);
-		}
-
-		// Each caller races the shared wait against its own token, so one
-		// cancellation cannot settle the wait for the others.
-		entry.readiness ??= this._awaitFirstSnapshot(entry.sub, entry.token);
-		await raceCancellation(entry.readiness, token);
-		return this._sessionStateSubscriptions.get(sessionResource) === entry && hasSessionSnapshot(entry.sub);
-	}
-
-	getAgentFileToolInventory(sessionResource: URI): readonly IAgentFileToolInventoryEntry[] | undefined {
-		const target = this._resolveSessionTarget(sessionResource);
-		const entry = target ? this._ensureSessionStateSubscription(sessionResource, target) : undefined;
-		const value = entry?.sub.value;
-		const state = value && !(value instanceof Error) ? value : entry?.sub.verifiedValue;
-		if (!state) {
-			return undefined;
-		}
-		const tools = new Map<string, IAgentFileToolInventoryEntry>();
-		for (const client of state.activeClients) {
-			for (const tool of client.tools) {
-				const referenceName = readAgentToolFullReferenceName(tool) ?? tool.name;
-				tools.set(referenceName, {
-					name: referenceName,
-					...(tool.description ? { description: tool.description } : {}),
-					availability: 'available',
-				});
-			}
-		}
-		for (const server of this.getMcpServers(sessionResource)) {
-			tools.set(`${server.name}/*`, {
-				name: `${server.name}/*`,
-				availability: !server.enabled
-					? 'disabled'
-					: server.status === McpServerStatus.Ready ? 'available' : 'unavailable',
-			});
-		}
-		return [...tools.values()];
-	}
-
-	override getBackendChatResource(sessionResource: URI): URI | undefined {
-		const owningSession = sessionResource.with({ fragment: null });
-		const target = this._resolveSessionTarget(owningSession);
-		const entry = target ? this._ensureSessionStateSubscription(owningSession, target) : undefined;
-		if (!entry) {
-			return undefined;
-		}
-		const value = entry.sub.value;
-		const state = value && !(value instanceof Error) ? value : entry.sub.verifiedValue;
-		const resource = state && getSessionChatResource(state, sessionResource.fragment || DEFAULT_CHAT_ID, state.defaultChat);
-		return resource ? URI.parse(resource.toString()) : undefined;
-	}
-
-	private async _awaitFirstSnapshot(subscription: IAgentSubscription<SessionState>, token: CancellationToken): Promise<void> {
-		const store = new DisposableStore();
-		try {
-			const firstSnapshot = new Promise<void>(resolve => {
-				store.add(subscription.onDidChange(() => resolve()));
-				const onDidError = subscription.onDidError;
-				if (onDidError) {
-					store.add(onDidError(() => resolve()));
-				}
-			});
-			await raceCancellation(firstSnapshot, token);
-		} finally {
-			store.dispose();
-		}
-	}
-
-	private _ensureSessionStateSubscription(sessionResource: URI, target: IAgentHostSessionResolution): ISessionStateSubscriptionEntry | undefined {
-		const existing = this._sessionStateSubscriptions.get(sessionResource);
-		if (existing?.backendSession.toString() === target.backendSession.toString() && existing.connection === target.connection) {
-			return existing;
-		}
-
-		const store = new DisposableStore();
-		const ref = store.add(target.connection.getSubscription(StateComponents.Session, target.backendSession, 'AgentHostCustomizationService'));
-		const sub = ref.object;
-		const recordMcpDiagnostics = () => {
-			const value = sub.value;
-			const state = value && !(value instanceof Error) ? value : sub.verifiedValue;
-			this._trackMcpDiagnostics(sessionResource, { connection: target.connection, customizations: state?.customizations ?? [] });
-		};
-		let previousState = sub.value instanceof Error ? sub.verifiedValue : sub.value;
-		store.add(Event.any(sub.onDidChange, sub.onDidError ?? Event.None)(() => {
-			const state = sub.value instanceof Error ? sub.verifiedValue : sub.value;
-			if (state === previousState || (state && previousState
-				&& state.customizations === previousState.customizations
-				&& state.workingDirectories === previousState.workingDirectories
-				&& state.activeClients === previousState.activeClients
-				&& state.defaultChat === previousState.defaultChat
-				&& equals(state.chats, previousState.chats, (a, b) => a.resource === b.resource)
-				&& state._meta === previousState._meta)) {
-				return;
-			}
-			previousState = state;
-			recordMcpDiagnostics();
-			this._fireCustomizationsChanged();
-			this._fireCustomAgentsChanged();
-		}));
-		// A new generation starts with no memoized readiness, so the untitled →
-		// real rebind that backs a first send always gets a full wait.
-		const entry: ISessionStateSubscriptionEntry = {
-			connection: target.connection,
-			backendSession: target.backendSession,
-			sub,
-			token: cancelOnDispose(store),
-			dispose: () => store.dispose(),
-		};
-		this._sessionStateSubscriptions.set(sessionResource, entry);
-		recordMcpDiagnostics();
-		return entry;
-	}
-
-	/**
-	 * Resolves a chat session resource to the backend agent-session URI plus
-	 * the {@link IAgentConnection} (local or remote) that owns it. Returns
-	 * `undefined` for sessions not backed by an agent host.
-	 */
-	private _resolveSessionTarget(sessionResource: URI): IAgentHostSessionResolution | undefined {
-		if (this._isDisabledByPolicy(sessionResource)) {
-			return undefined;
-		}
-		const provisionalSession = this._provisionalSessionService.get(sessionResource);
-		if (provisionalSession) {
-			// Provisional (untitled) sessions are always backed by the ambient host.
-			return {
-				connection: this._connectionsService.ambientConnection,
-				connectionAuthority: AMBIENT_AGENT_HOST_AUTHORITY,
-				backendSession: provisionalSession,
-			};
-		}
-
-		if (isUntitledChatSession(sessionResource)) {
-			return undefined;
-		}
-
-		return this._connectionsService.resolveSessionResource(sessionResource);
-	}
-
-	private _isDisabledByPolicy(sessionResource: URI): boolean {
-		const provider = getLocalAgentHostSessionProvider(sessionResource);
-		return provider !== undefined && isLocalAgentHostProviderDisabledByPolicy(provider, this._configurationService);
-	}
-}
-
-registerSingleton(IAgentHostCustomizationService, WorkbenchAgentHostCustomizationService, InstantiationType.Delayed);
+registerSingleton(IAgentHostCustomizationService, NullAgentHostCustomizationService, InstantiationType.Delayed);
 
 interface IMcpServerLogEntry {
 	readonly logger: ILogger;

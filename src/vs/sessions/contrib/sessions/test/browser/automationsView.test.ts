@@ -28,7 +28,7 @@ import { ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { getErrorMessage } from '../../../../../base/common/errors.js';
 import { Schemas } from '../../../../../base/common/network.js';
-import { constObservable, IObservable, ITransaction, observableValue, transaction } from '../../../../../base/common/observable.js';
+import { constObservable, IObservable, ITransaction, observableValue } from '../../../../../base/common/observable.js';
 import { isWeb } from '../../../../../base/common/platform.js';
 import { ExtUri } from '../../../../../base/common/resources.js';
 import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
@@ -38,7 +38,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { AccessibleViewRegistry } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
-import { getEntryAddress, IRemoteAgentHostConnectionInfo, IRemoteAgentHostEntry, IRemoteAgentHostService, RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { getEntryAddress, IRemoteAgentHostEntry, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { IMissionControlEnvironmentService, IMissionControlHost } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
@@ -118,15 +118,14 @@ import { IMenuService, MenuId, registerAction2, SubmenuItemAction } from '../../
 import { MenuService } from '../../../../../platform/actions/common/menuService.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { ArchiveSessionAction } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
-import { HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, MARK_SESSION_READ_COMMAND_ID, MARK_SESSION_UNREAD_COMMAND_ID, OPEN_REMOTES_EDITOR_COMMAND_ID, SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID, UNARCHIVE_SESSION_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import { HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, MARK_SESSION_READ_COMMAND_ID, MARK_SESSION_UNREAD_COMMAND_ID, SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID, UNARCHIVE_SESSION_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import { ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { TestCommandService } from './sessionsListTestUtils.js';
 import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
 import { ITestSessionWithChat, testGridPanes, stubSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import '../../browser/views/sessionsViewActions.js';
 import '../../../automations/browser/automations.desktop.contribution.js';
-
 
 const AUTOMATION_ID = 'automation-1';
 const RUN_ID = 'run-1';
@@ -733,39 +732,6 @@ class FakeSessionsManagementService extends mock<ISessionsManagementService>() i
 	}
 }
 
-class FakeRemoteAgentHostService extends mock<IRemoteAgentHostService>() implements IDisposable {
-	private readonly connectionsEmitter = new Emitter<void>();
-	private readonly configuredEntriesEmitter = new Emitter<void>();
-	private _connections: readonly IRemoteAgentHostConnectionInfo[] = [];
-	private _configuredEntries: readonly IRemoteAgentHostEntry[] = [];
-
-	override readonly onDidChangeConnections = this.connectionsEmitter.event;
-	override readonly onDidChangeConfiguredEntries = this.configuredEntriesEmitter.event;
-
-	override get connections(): readonly IRemoteAgentHostConnectionInfo[] {
-		return this._connections;
-	}
-
-	override get configuredEntries(): readonly IRemoteAgentHostEntry[] {
-		return this._configuredEntries;
-	}
-
-	setConnections(connections: readonly IRemoteAgentHostConnectionInfo[]): void {
-		this._connections = connections;
-		this.connectionsEmitter.fire();
-	}
-
-	setConfiguredEntries(configuredEntries: readonly IRemoteAgentHostEntry[]): void {
-		this._configuredEntries = configuredEntries;
-		this.configuredEntriesEmitter.fire();
-	}
-
-	dispose(): void {
-		this.connectionsEmitter.dispose();
-		this.configuredEntriesEmitter.dispose();
-	}
-}
-
 class FakeMissionControlEnvironmentService extends mock<IMissionControlEnvironmentService>() {
 	override readonly hosts = observableValue<readonly IMissionControlHost[]>(this, []);
 
@@ -778,18 +744,6 @@ function tunnelEntry(name: string, tunnelId: string): IRemoteAgentHostEntry {
 	return {
 		name,
 		connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId, clusterId: 'test' },
-	};
-}
-
-function githubEnvironmentEntry(name: string, environmentId: string): IRemoteAgentHostEntry {
-	return {
-		name,
-		connection: {
-			type: RemoteAgentHostEntryType.CloudSandbox,
-			address: `cloudsandbox:${environmentId}`,
-			environmentId,
-			environmentKind: 'user-local',
-		},
 	};
 }
 
@@ -854,18 +808,15 @@ suite('AutomationsCardsWidget', () => {
 			chat: { automations: { enabled: true }, experimental: { sessionArchiveActionWording: archiveWording } },
 			[RemoteAgentHostsEnabledSettingId]: initialState !== undefined,
 			[ENVIRONMENT_PICKER_SETTING]: initialState !== undefined,
-			[ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]: initialState !== undefined,
 		});
 		const logService = new TestLogService();
 		const commandService = new TestCommandService();
 		const keybindingService = new TestKeybindingService();
 		const telemetryService = new TestDataTelemetryService();
-		const remoteAgentHostService = disposables.add(new FakeRemoteAgentHostService());
 		const missionControlEnvironmentService = new FakeMissionControlEnvironmentService();
 		if (initialState) {
 			automationService.setUnavailableProviders(initialState.unavailableProviders);
 			automationService.setCatalogueState(initialState.catalogueState);
-			remoteAgentHostService.setConfiguredEntries(initialState.configuredEntries);
 			missionControlEnvironmentService.setHosts(initialState.githubEnvironments ?? []);
 		}
 		const store = disposables.add(new DisposableStore());
@@ -897,7 +848,6 @@ suite('AutomationsCardsWidget', () => {
 		instantiationService.stub(IOnboardingScenarioService, { shouldShowNudge: () => false });
 		instantiationService.stub(ISessionDraftsService, { enabled: constObservable(false) });
 		instantiationService.stub(ISessionsManagementService, sessionsManagementService);
-		instantiationService.stub(IRemoteAgentHostService, remoteAgentHostService);
 		instantiationService.stub(IMissionControlEnvironmentService, missionControlEnvironmentService);
 		instantiationService.stub(IConfigurationService, configurationService);
 		if (fileService) {
@@ -953,7 +903,7 @@ suite('AutomationsCardsWidget', () => {
 		const disabledFilter = () => instantiationService.get(IMenuService).getMenuActions(AgentsWindowMenus.AutomationsMoreActions, contextKeyService)
 			.flatMap(([, actions]) => actions).find(action => action.id === 'sessions.automations.toggleShowDisabled')!;
 		const toggleDisabled = () => instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('sessions.automations.toggleShowDisabled')!.handler(accessor));
-		return { agentPluginService, automationService, automationDialogService, commandService, configurationService, contextKeyService, contextMenuService, dialogService, instantiationService, keybindingService, logService, missionControlEnvironmentService, remoteAgentHostService, runner, sessionsManagementService, sessionsService, shownAutomationSessionIds, telemetryService, refreshErrors, opened, chatModels, windowFocus, actionFactories, disabledFilter, toggleDisabled };
+		return { agentPluginService, automationService, automationDialogService, commandService, configurationService, contextKeyService, contextMenuService, dialogService, instantiationService, keybindingService, logService, missionControlEnvironmentService, runner, sessionsManagementService, sessionsService, shownAutomationSessionIds, telemetryService, refreshErrors, opened, chatModels, windowFocus, actionFactories, disabledFilter, toggleDisabled };
 	}
 
 	function setup(...args: Parameters<typeof setupServices>) {
@@ -4557,150 +4507,16 @@ suite('AutomationsCardsWidget', () => {
 		});
 	});
 
-	test('renders an initially unavailable disconnected remote without reading uninitialized state', () => {
-		const entry = tunnelEntry('Remote host', 'remote');
-		const { widget } = setup('archive', NullHoverService, undefined, undefined, {
-			catalogueState: 'unavailable',
-			unavailableProviders: [{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }],
-			configuredEntries: [entry],
-		});
-
-		assert.deepStrictEqual({
-			count: widget.element.querySelector('.automations-cards-unavailable .automations-manage-remotes-count')?.textContent,
-			warningDisplay: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable-message')?.style.display,
-			previousSibling: widget.element.querySelector('.automations-manage-remotes-target')?.previousElementSibling?.className,
-			hasIcon: !!widget.element.querySelector('.automations-cards-unavailable .automations-cards-state-icon'),
-		}, {
-			count: '0/1 remotes detected',
-			warningDisplay: 'none',
-			previousSibling: 'automations-cards-state-description',
-			hasIcon: false,
-		});
-	});
-
-	test('late configured remotes show only the centered warning when all seven saved automations are hidden', () => {
-		const entries = Array.from({ length: 6 }, (_, index) => tunnelEntry(`Host ${index}`, `host-${index}`));
-		const ssh: IRemoteAgentHostEntry = { name: 'SSH host', connection: { type: RemoteAgentHostEntryType.SSH, address: 'localhost:1234', hostName: 'ssh-host' } };
-		const { automationService, remoteAgentHostService, widget } = setup('archive', NullHoverService, undefined, hiddenDisabledStorage(), {
-			catalogueState: 'unavailable',
-			unavailableProviders: [...entries, ssh].map(entry => ({ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' })),
-			configuredEntries: [],
-		});
-		automationService.setAutomations(Array.from({ length: 7 }, (_, index) => automation({ id: `disabled-${index}`, enabled: false })));
-		remoteAgentHostService.setConnections(entries.slice(0, 2).map(entry => ({ name: entry.name, address: getEntryAddress(entry), status: RemoteAgentHostConnectionStatus.connected })));
-		// Discovery can arrive after the unavailable catalogue and the disabled filter.
-		remoteAgentHostService.setConfiguredEntries([...entries, ssh]);
-		const partial = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!;
-		const centered = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable')!;
-		assert.deepStrictEqual({
-			partialVisible: partial.checkVisibility(),
-			centeredVisible: centered.checkVisibility(),
-			counts: [...widget.element.querySelectorAll<HTMLElement>('.automations-manage-remotes-count')].filter(element => element.checkVisibility()).map(element => element.textContent),
-			links: [...widget.element.querySelectorAll<HTMLElement>('.automations-manage-remotes .monaco-link')].filter(element => element.checkVisibility()).length,
-			reason: centered.querySelector('.automations-cards-unavailable-message')?.textContent,
-		}, {
-			partialVisible: false, centeredVisible: true, counts: ['2/6 remotes detected'], links: 1,
-			reason: '',
-		});
-	});
-
-	test('late remote discovery does not show a partial warning for other-owned shared automations', () => {
-		const entry = tunnelEntry('Host', 'host');
-		const { automationService, remoteAgentHostService, widget } = setup('archive', NullHoverService, undefined, undefined, {
-			catalogueState: 'unavailable',
-			unavailableProviders: [{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }],
-			configuredEntries: [],
-		});
-		automationService.setAutomations([automation({ ownership: 'repository', isCreatedByCurrentUser: false })]);
-		remoteAgentHostService.setConfiguredEntries([entry]);
-		assert.deepStrictEqual({
-			partial: widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!.checkVisibility(),
-			centered: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable')!.checkVisibility(),
-			cards: widget.element.querySelectorAll('.automations-card').length,
-		}, { partial: false, centered: true, cards: 0 });
-	});
-
-	test('warning focus follows the committed filter and catalogue state before the outgoing surface hides', () => {
-		const entry = tunnelEntry('Host', 'host');
-		const { automationService, toggleDisabled, widget } = setup('archive', NullHoverService, undefined, undefined, {
-			catalogueState: 'unavailable',
-			unavailableProviders: [{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }],
-			configuredEntries: [entry],
-		});
-		automationService.setAutomations([automation({ enabled: false })]);
-		const partial = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!;
-		const link = partial.querySelector<HTMLElement>('.monaco-link')!;
-		const centered = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable')!;
-		const centeredLink = centered.querySelector<HTMLElement>('.monaco-link')!;
-		const snapshots: { state: AutomationCatalogueState; partial: boolean; centered: boolean; error: boolean; focusedVisible: boolean; message: string | null; errorStyle: boolean }[] = [];
-		// Focus must leave while the outgoing warning is still visible, not after display:none.
-		const outgoingVisibility: boolean[] = [];
-		for (const target of [widget.element, centeredLink, widget.element.querySelector<HTMLElement>('.automations-cards-error .automations-cards-state-create-button')!]) {
-			const focus = target.focus.bind(target);
-			const focusStub = stub(target, 'focus').callsFake(() => {
-				if (document.activeElement === link) {
-					outgoingVisibility.push(partial.checkVisibility());
-				}
-				focus();
-			});
-			disposables.add(toDisposable(() => focusStub.restore()));
-		}
-		const snapshot = () => snapshots.push({
-			state: automationService.catalogueState.get(), partial: partial.checkVisibility(),
-			centered: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable')!.checkVisibility(),
-			error: widget.element.querySelector<HTMLElement>('.automations-cards-error')!.checkVisibility(),
-			focusedVisible: document.activeElement instanceof HTMLElement && document.activeElement !== document.body && document.activeElement.checkVisibility(),
-			message: partial.querySelector('.automations-cards-partial-state-message')!.textContent,
-			errorStyle: partial.classList.contains('automations-cards-partial-state-error'),
-		});
-		link.focus();
-		assert.strictEqual(document.activeElement, link);
-		toggleDisabled();
-		const centeredHandoff = { focused: document.activeElement === centeredLink, partial: partial.checkVisibility(), centered: centered.checkVisibility() };
-		toggleDisabled();
-		link.focus();
-		transaction(tx => {
-			automationService.setCatalogueState('error', tx);
-			toggleDisabled();
-		});
-		snapshot();
-		automationService.setCatalogueState('ready');
-		snapshot();
-		transaction(tx => {
-			automationService.setCatalogueState('unavailable', tx);
-			toggleDisabled();
-		});
-		link.focus();
-		assert.ok(partial.checkVisibility());
-		assert.strictEqual(document.activeElement, link);
-		automationService.setCatalogueState('error');
-		snapshot();
-		automationService.setCatalogueState('ready');
-		snapshot();
-		automationService.setCatalogueState('loading');
-		snapshot();
-		assert.deepStrictEqual({ snapshots, outgoingVisibility, centeredHandoff, roles: [partial.getAttribute('role'), partial.getAttribute('aria-live'), widget.element.querySelector('.automations-cards-error')!.getAttribute('role')] }, {
-			snapshots: [
-				{ state: 'error', partial: false, centered: false, error: true, focusedVisible: true, message: 'Some automations could not be loaded.', errorStyle: true },
-				{ state: 'ready', partial: false, centered: false, error: false, focusedVisible: true, message: 'Some automations could not be loaded.', errorStyle: false },
-				{ state: 'error', partial: true, centered: false, error: false, focusedVisible: true, message: 'Some automations could not be loaded.', errorStyle: true },
-				{ state: 'ready', partial: false, centered: false, error: false, focusedVisible: true, message: 'Some automations could not be loaded.', errorStyle: false },
-				{ state: 'loading', partial: false, centered: false, error: false, focusedVisible: true, message: 'Some automations could not be loaded.', errorStyle: false },
-			],
-			outgoingVisibility: [true, true, true], centeredHandoff: { focused: true, partial: false, centered: true }, roles: ['status', 'off', 'alert'],
-		});
-	});
-
 	for (const state of ['unavailable', 'error'] as const) {
 		test(`exposes one polite announcement when a partial ${state} warning appears or reappears`, () => {
 			const ariaHost = document.body.appendChild(document.createElement('div'));
 			disposables.add(toDisposable(() => ariaHost.remove()));
 			setARIAContainer(ariaHost);
 			const entry = tunnelEntry('Host', 'host');
-			const { automationService, remoteAgentHostService, widget } = setup('archive', NullHoverService, undefined, undefined, {
+			const { automationService, widget } = setup('archive', NullHoverService, undefined, undefined, {
 				catalogueState: 'ready',
 				unavailableProviders: [
-					{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' },
+					{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'unsupported' },
 					{ id: 'local', label: 'This Computer', unavailableReasonCode: 'disconnected' },
 				],
 				configuredEntries: [entry],
@@ -4714,7 +4530,6 @@ suite('AutomationsCardsWidget', () => {
 			automationService.setCatalogueState(state);
 			snapshots.push(announcements());
 			automationService.setUnavailableProviders([...automationService.unavailableProviders.get()]);
-			remoteAgentHostService.setConnections([{ name: entry.name, address: getEntryAddress(entry), status: RemoteAgentHostConnectionStatus.connected }]);
 			snapshots.push(announcements());
 			automationService.setCatalogueState('ready');
 			snapshots.push(announcements());
@@ -4724,124 +4539,17 @@ suite('AutomationsCardsWidget', () => {
 			snapshots.push(announcements());
 			automationService.setUnavailableProviders([{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }]);
 			snapshots.push(announcements());
-			const warning = state === 'error' ? 'Some automations could not be loaded.' : 'Manage Remotes';
+			const warning = state === 'error' ? 'Some automations could not be loaded.' : 'Automations are not supported on Host.';
 			assert.deepStrictEqual({
 				snapshots,
 				localLive: widget.element.querySelector('.automations-cards-partial-state')!.getAttribute('aria-live'),
 				exposedPoliteRegions: [...ariaHost.querySelectorAll<HTMLElement>('[aria-live="polite"]')].every(element => element.checkVisibility()),
 			}, {
-				snapshots: [[warning], [], [], [warning], state === 'error' ? [] : ['Automations are not supported on This Computer.'], state === 'error' ? [] : ['Manage Remotes']],
+				snapshots: [[warning], [], [], [warning], state === 'error' ? [] : ['Automations are not supported on This Computer.'], []],
 				localLive: 'off', exposedPoliteRegions: true,
 			});
 		});
 	}
-
-	for (const revealDisabled of [false, true]) {
-		test(`centered Manage Remotes transfers focus before hiding when ${revealDisabled ? 'the filter reveals a card' : 'a background catalogue adds a card'}`, () => {
-			const entry = tunnelEntry('Host', 'host');
-			const { automationService, widget, toggleDisabled } = setup('archive', NullHoverService, undefined, revealDisabled ? hiddenDisabledStorage() : undefined, {
-				catalogueState: 'unavailable',
-				unavailableProviders: [{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }],
-				configuredEntries: [entry],
-			});
-			if (revealDisabled) {
-				automationService.setAutomations([automation({ enabled: false })]);
-			}
-			const centered = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable')!;
-			const centeredLink = centered.querySelector<HTMLElement>('.monaco-link')!;
-			const partial = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!;
-			const partialLink = partial.querySelector<HTMLElement>('.monaco-link')!;
-			const handoffs: { outgoingFocused: boolean; outgoingVisible: boolean; destinationVisible: boolean }[] = [];
-			const focus = partialLink.focus.bind(partialLink);
-			const focusStub = stub(partialLink, 'focus').callsFake(() => {
-				handoffs.push({ outgoingFocused: document.activeElement === centeredLink, outgoingVisible: centered.checkVisibility(), destinationVisible: partial.checkVisibility() });
-				focus();
-			});
-			disposables.add(toDisposable(() => focusStub.restore()));
-			centeredLink.focus();
-			if (revealDisabled) {
-				toggleDisabled();
-			} else {
-				automationService.setAutomations([automation()]);
-			}
-			assert.deepStrictEqual({
-				handoffs, focused: document.activeElement === partialLink,
-				centered: centered.checkVisibility(), partial: partial.checkVisibility(),
-			}, {
-				handoffs: [{ outgoingFocused: true, outgoingVisible: true, destinationVisible: true }],
-				focused: true, centered: false, partial: true,
-			});
-		});
-	}
-
-	test('connection-only events preserve unchanged status DOM, card DOM and focus', () => {
-		const entries = [tunnelEntry('Host 1', 'host-1'), tunnelEntry('Host 2', 'host-2')];
-		const { automationService, remoteAgentHostService, widget } = setup('archive', NullHoverService, undefined, undefined, {
-			catalogueState: 'unavailable',
-			unavailableProviders: [
-				{ id: providerId(entries[0]), label: entries[0].name, unavailableReasonCode: 'disconnected' },
-				{ id: 'local', label: 'This Computer', unavailableReasonCode: 'disconnected' },
-				{ id: 'unsupported', label: 'Unsupported host', unavailableReasonCode: 'unsupported' },
-			],
-			configuredEntries: entries,
-		});
-		automationService.setAutomations([automation()]);
-		const partial = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!;
-		const link = partial.querySelector<HTMLElement>('.monaco-link')!;
-		const count = partial.querySelector<HTMLElement>('.automations-manage-remotes-count')!;
-		const message = partial.querySelector<HTMLElement>('.automations-cards-partial-state-message')!;
-		const grid = widget.element.querySelector<HTMLElement>('.automations-cards-grid')!;
-		const observer = new MutationObserver(() => { });
-		disposables.add(toDisposable(() => observer.disconnect()));
-		for (const target of [message, grid, count, link]) {
-			observer.observe(target, { childList: true, subtree: true, characterData: true, attributes: true });
-		}
-		link.focus();
-		remoteAgentHostService.setConnections([]);
-		const unchangedMutations = observer.takeRecords().length;
-		remoteAgentHostService.setConnections([{ name: entries[0].name, address: getEntryAddress(entries[0]), status: RemoteAgentHostConnectionStatus.connected }]);
-		const changed = observer.takeRecords();
-		assert.deepStrictEqual({
-			unchangedMutations,
-			messageOrGridMutations: changed.filter(record => message.contains(record.target) || grid.contains(record.target)).length,
-			count: count.textContent, ariaLabel: link.getAttribute('aria-label'), focused: document.activeElement === link,
-			reason: message.textContent,
-		}, {
-			unchangedMutations: 0, messageOrGridMutations: 0, count: '1/2 remotes detected', ariaLabel: '1/2 remotes detected, Manage Remotes', focused: true,
-			reason: 'Automations are not supported on Unsupported host.',
-		});
-	});
-
-	test('restores the partial warning message when a disconnected catalogue becomes an error', async () => {
-		const { automationService, configurationService, remoteAgentHostService, widget } = setup();
-		for (const setting of [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		const entry = tunnelEntry('Remote host', 'remote');
-		remoteAgentHostService.setConfiguredEntries([entry]);
-		automationService.setAutomations([automation()]);
-		automationService.setUnavailableProviders([{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }]);
-		automationService.setCatalogueState('unavailable');
-		const message = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state-message')!;
-		const disconnectedDisplay = message.style.display;
-		const icon = widget.element.querySelector<HTMLElement>('.automations-cards-partial-state-icon')!;
-		const disconnectedIconDisplay = icon.style.display;
-		automationService.setCatalogueState('error');
-
-		assert.deepStrictEqual({
-			disconnectedDisplay,
-			disconnectedIconDisplay,
-			errorDisplay: message.style.display,
-			errorIconDisplay: icon.style.display,
-			error: message.textContent,
-		}, {
-			disconnectedDisplay: 'none',
-			disconnectedIconDisplay: 'none',
-			errorDisplay: '',
-			errorIconDisplay: '',
-			error: 'Some automations could not be loaded.',
-		});
-	});
 
 	for (const hasSavedAutomations of [false, true]) {
 		test(`omits disconnected WSL warnings ${hasSavedAutomations ? 'with' : 'without'} saved automations`, () => {
@@ -4910,9 +4618,8 @@ suite('AutomationsCardsWidget', () => {
 			});
 		});
 
-		test(`registered Accessible View suppresses disconnected hosts with management disabled ${hasSavedAutomations ? 'with' : 'without'} saved automations`, async () => {
-			const { automationService, configurationService, instantiationService } = setup();
-			await configurationService.setUserConfiguration(ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, false);
+		test(`registered Accessible View suppresses disconnected hosts ${hasSavedAutomations ? 'with' : 'without'} saved automations`, async () => {
+			const { automationService, instantiationService } = setup();
 			automationService.setAutomations(hasSavedAutomations ? [automation()] : []);
 			const disconnected: IAutomationProviderDescriptor[] = ['WSL', 'SSH', 'Local', 'Tunnel', 'GitHub Environment']
 				.map(label => ({ id: label, label, unavailableReasonCode: 'disconnected', unavailableMessage: `Reconnect ${label}.` }));
@@ -4942,81 +4649,6 @@ suite('AutomationsCardsWidget', () => {
 			}, {
 				disconnected: { hasReconnect: false, hasUnavailable: false, hasSavedAutomation: hasSavedAutomations, hasAuthoritativeEmpty: false, hasNoneAvailable: !hasSavedAutomations },
 				mixed: { hasReconnect: false, hasUpgrade: true, hasSavedAutomation: hasSavedAutomations },
-			});
-		});
-
-		test(`opens Manage Remotes from disconnected providers ${hasSavedAutomations ? 'with' : 'without'} saved automations`, async () => {
-			const { automationService, widget, configurationService, commandService, remoteAgentHostService } = setup();
-			const settings = [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING];
-			const setSetting = async (setting: string, value: boolean) => {
-				await configurationService.setUserConfiguration(setting, value);
-				configurationService.onDidChangeConfigurationEmitter.fire({
-					source: ConfigurationTarget.USER,
-					affectedKeys: new Set([setting]),
-					change: { keys: [setting], overrides: [] },
-					affectsConfiguration: key => key === setting,
-				});
-			};
-			for (const setting of settings) {
-				await setSetting(setting, true);
-			}
-			const entries = [
-				tunnelEntry('Host 1', 'host-1'),
-				tunnelEntry('Host 2', 'host-2'),
-			];
-			remoteAgentHostService.setConfiguredEntries(entries);
-			automationService.setAutomations(hasSavedAutomations ? [automation()] : []);
-			automationService.setUnavailableProviders(entries.map(entry => ({
-				id: providerId(entry),
-				label: entry.name,
-				unavailableReasonCode: 'disconnected' as const,
-			})));
-			automationService.setCatalogueState('unavailable');
-			const selector = hasSavedAutomations ? '.automations-cards-partial-state' : '.automations-cards-unavailable';
-			const container = widget.element.querySelector<HTMLElement>(`${selector} .automations-manage-remotes`)!;
-			const link = container.querySelector<HTMLAnchorElement>('.monaco-link')!;
-			const description = widget.element.querySelector<HTMLElement>(hasSavedAutomations ? '.automations-cards-partial-state-message' : '.automations-cards-unavailable-message')!;
-			const initial = {
-				display: container.style.display,
-				label: link.textContent,
-				role: link.getAttribute('role'),
-				tabIndex: link.tabIndex,
-				count: container.querySelector('.automations-manage-remotes-count')?.textContent,
-				ariaLabel: link.getAttribute('aria-label'),
-				children: [...container.children].map(child => child.className),
-				disconnectedWarningDisplay: description.style.display,
-			};
-			link.click();
-			dispatchKeydown(link, { key: 'Enter', keyCode: 13 });
-			dispatchKeydown(link, { key: ' ', keyCode: 32 });
-			await Promise.resolve();
-			automationService.setUnavailableProviders([{ id: providerId(entries[0]), label: entries[0].name, unavailableReasonCode: 'disconnected' }]);
-			const singleRemote = container.style.display;
-			const disabledSettings = [];
-			for (const setting of settings) {
-				await setSetting(setting, false);
-				disabledSettings.push(container.style.display);
-				await setSetting(setting, true);
-			}
-			const restored = container.style.display;
-			automationService.setUnavailableProviders([{ id: providerId(entries[0]), label: entries[0].name, unavailableReasonCode: 'unsupported' }]);
-			const unsupported = { control: container.style.display, warning: description.textContent, warningDisplay: description.style.display };
-			automationService.setUnavailableProviders([{ id: providerId(entries[0]), label: entries[0].name, unavailableReasonCode: 'disconnected' }]);
-			automationService.setCatalogueState('ready');
-			assert.deepStrictEqual({
-				initial, singleRemote, disabledSettings, restored, unsupported, ready: container.style.display,
-				sameLink: container.querySelector('.monaco-link') === link,
-				commands: commandService.calls.map(call => call.commandId),
-			}, {
-				initial: {
-					display: '', label: 'Manage Remotes', role: 'button', tabIndex: 0,
-					count: '0/2 remotes detected', ariaLabel: '0/2 remotes detected, Manage Remotes',
-					children: ['automations-manage-remotes-count', 'monaco-link'], disconnectedWarningDisplay: 'none',
-				},
-				singleRemote: '', disabledSettings: ['none', 'none', 'none'], restored: '', ready: 'none',
-				unsupported: { control: 'none', warning: 'Automations are not supported on Host 1.', warningDisplay: '' },
-				sameLink: true,
-				commands: [OPEN_REMOTES_EDITOR_COMMAND_ID, OPEN_REMOTES_EDITOR_COMMAND_ID, OPEN_REMOTES_EDITOR_COMMAND_ID],
 			});
 		});
 
@@ -5067,192 +4699,6 @@ suite('AutomationsCardsWidget', () => {
 			});
 		});
 	}
-
-	test('omits local disconnected warnings while preserving generic unavailable warnings', async () => {
-		const { automationService, configurationService, remoteAgentHostService, widget } = setup();
-		for (const setting of [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		const remote = tunnelEntry('Remote host', 'remote');
-		remoteAgentHostService.setConfiguredEntries([remote]);
-		automationService.setUnavailableProviders([
-			{ id: providerId(remote), label: remote.name, unavailableReasonCode: 'disconnected' },
-			{ id: 'local-agent-host', label: 'This Computer', unavailableReasonCode: 'disconnected' },
-		]);
-		automationService.setCatalogueState('unavailable');
-		const warning = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable-message')!;
-		const remoteReplaced = {
-			control: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable .automations-manage-remotes')?.style.display,
-			warning: warning.textContent,
-			warningDisplay: warning.style.display,
-		};
-		automationService.setUnavailableProviders([]);
-		const generic = { warning: warning.textContent, warningDisplay: warning.style.display };
-
-		assert.deepStrictEqual({ remoteReplaced, generic }, {
-			remoteReplaced: {
-				control: '',
-				warning: '',
-				warningDisplay: 'none',
-			},
-			generic: {
-				warning: 'Some automations are unavailable.',
-				warningDisplay: '',
-			},
-		});
-	});
-
-	test('ignores disconnected GitHub Environments and excludes them from the remote count', async () => {
-		const { automationService, configurationService, instantiationService, missionControlEnvironmentService, remoteAgentHostService, widget } = setup();
-		for (const setting of [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		const tunnel = tunnelEntry('benbox3', 'benbox3');
-		const environment = githubEnvironmentEntry('CPC-bevil', 'environment');
-		remoteAgentHostService.setConfiguredEntries([tunnel]);
-		remoteAgentHostService.setConnections([{
-			name: tunnel.name,
-			address: getEntryAddress(tunnel),
-			status: RemoteAgentHostConnectionStatus.connected,
-		}]);
-		missionControlEnvironmentService.setHosts([{
-			id: 'environment',
-			name: environment.name,
-			kind: 'user-local',
-			status: 'offline',
-		}]);
-		automationService.setUnavailableProviders([{
-			id: providerId(environment),
-			label: environment.name,
-			unavailableReasonCode: 'disconnected',
-		}]);
-		automationService.setCatalogueState('unavailable');
-
-		const emptyState = {
-			controlDisplay: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable .automations-manage-remotes')?.style.display,
-			count: widget.element.querySelector('.automations-cards-unavailable .automations-manage-remotes-count')?.textContent,
-			warningDisplay: widget.element.querySelector<HTMLElement>('.automations-cards-unavailable-message')?.style.display,
-		};
-		automationService.setAutomations([automation()]);
-		const savedState = {
-			bannerDisplay: widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')?.style.display,
-			warningDisplay: widget.element.querySelector<HTMLElement>('.automations-cards-partial-state-message')?.style.display,
-		};
-		instantiationService.stub(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() { });
-		stubSessionsHostLayout(instantiationService);
-		const accessibleView = AccessibleViewRegistry.getImplementations().find(implementation => implementation.name === 'sessions-automations-view')!;
-		const accessibleProvider = disposables.add(instantiationService.invokeFunction(accessor => accessibleView.getProvider(accessor))!);
-		const accessibleContent = accessibleProvider.provideContent();
-		await configurationService.setUserConfiguration(ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, false);
-		configurationService.onDidChangeConfigurationEmitter.fire({
-			source: ConfigurationTarget.USER,
-			affectedKeys: new Set([ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]),
-			change: { keys: [ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING], overrides: [] },
-			affectsConfiguration: key => key === ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING,
-		});
-
-		assert.deepStrictEqual({
-			emptyState, savedState, suppressedWithoutRemoteManagement: !widget.element.querySelector<HTMLElement>('.automations-cards-partial-state')!.checkVisibility(), accessible: {
-				includesEnvironment: accessibleContent.includes(environment.name),
-				includesUnavailable: accessibleContent.includes('Some automations are unavailable.'),
-			}
-		}, {
-			emptyState: {
-				controlDisplay: 'none',
-				count: '1/1 remotes detected',
-				warningDisplay: 'none',
-			},
-			savedState: {
-				bannerDisplay: 'none',
-				warningDisplay: 'none',
-			},
-			suppressedWithoutRemoteManagement: true,
-			accessible: {
-				includesEnvironment: false,
-				includesUnavailable: false,
-			},
-		});
-	});
-
-	test('updates Manage Remotes detected count for connection and configured-entry changes', async () => {
-		const { automationService, configurationService, remoteAgentHostService, widget } = setup();
-		const settings = [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING];
-		for (const setting of settings) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		configurationService.onDidChangeConfigurationEmitter.fire({
-			source: ConfigurationTarget.USER,
-			affectedKeys: new Set(settings),
-			change: { keys: settings, overrides: [] },
-			affectsConfiguration: key => settings.includes(key),
-		});
-
-		const entries = Array.from({ length: 5 }, (_, index) => tunnelEntry(`Host ${index + 1}`, `host-${index + 1}`));
-		const githubEnvironment = githubEnvironmentEntry('GitHub Environment', 'environment');
-		const connection = (index: number, status: RemoteAgentHostConnectionStatus): IRemoteAgentHostConnectionInfo => ({
-			name: entries[index].name,
-			address: getEntryAddress(entries[index]),
-			status,
-		});
-
-		remoteAgentHostService.setConfiguredEntries([...entries, githubEnvironment]);
-		remoteAgentHostService.setConnections([
-			connection(0, RemoteAgentHostConnectionStatus.connected),
-			connection(1, RemoteAgentHostConnectionStatus.connected),
-			connection(2, RemoteAgentHostConnectionStatus.connecting),
-			connection(3, RemoteAgentHostConnectionStatus.reconnecting),
-			connection(4, RemoteAgentHostConnectionStatus.disconnected),
-		]);
-		automationService.setUnavailableProviders([{ id: providerId(entries[0]), label: entries[0].name, unavailableReasonCode: 'disconnected' }]);
-		automationService.setCatalogueState('unavailable');
-
-		const count = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable .automations-manage-remotes-count');
-		const link = widget.element.querySelector<HTMLElement>('.automations-cards-unavailable .automations-manage-remotes .monaco-link');
-		assert.ok(count);
-		assert.ok(link);
-
-		const snapshots: { readonly text: string; readonly ariaLabel: string | null }[] = [];
-		const snapshot = () => snapshots.push({ text: count.textContent ?? '', ariaLabel: link.getAttribute('aria-label') });
-		snapshot();
-
-		remoteAgentHostService.setConnections([
-			connection(0, RemoteAgentHostConnectionStatus.reconnecting),
-			connection(1, RemoteAgentHostConnectionStatus.connecting),
-			connection(2, RemoteAgentHostConnectionStatus.disconnected),
-		]);
-		snapshot();
-
-		remoteAgentHostService.setConnections([connection(0, RemoteAgentHostConnectionStatus.connected)]);
-		remoteAgentHostService.setConfiguredEntries(entries.slice(0, 4));
-		snapshot();
-
-		remoteAgentHostService.setConfiguredEntries([...entries.slice(0, 4), tunnelEntry('Host 6', 'host-6'), githubEnvironment]);
-		snapshot();
-
-		assert.deepStrictEqual(snapshots, [
-			{ text: '2/5 remotes detected', ariaLabel: '2/5 remotes detected, Manage Remotes' },
-			{ text: '0/5 remotes detected', ariaLabel: '0/5 remotes detected, Manage Remotes' },
-			{ text: '1/4 remotes detected', ariaLabel: '1/4 remotes detected, Manage Remotes' },
-			{ text: '1/5 remotes detected', ariaLabel: '1/5 remotes detected, Manage Remotes' },
-		]);
-	});
-
-	test('reports Manage Remotes command failures', async () => {
-		const { automationService, widget, configurationService, commandService, refreshErrors, remoteAgentHostService } = setup();
-		for (const setting of [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		const entry = tunnelEntry('Host 1', 'host-1');
-		remoteAgentHostService.setConfiguredEntries([entry]);
-		automationService.setUnavailableProviders([{ id: providerId(entry), label: entry.name, unavailableReasonCode: 'disconnected' }]);
-		automationService.setCatalogueState('unavailable');
-		const failure = new Error('Remote Environments could not be opened');
-		const stubbedCommand = stub(commandService, 'executeCommand').rejects(failure);
-		disposables.add(toDisposable(() => stubbedCommand.restore()));
-		widget.element.querySelector<HTMLAnchorElement>('.automations-cards-unavailable .automations-manage-remotes .monaco-link')!.click();
-		await Promise.resolve();
-		assert.deepStrictEqual(refreshErrors, [String(failure)]);
-	});
 
 	test('hides built-in templates when saved automations become available', () => {
 		const { automationService, widget } = setup();
@@ -7846,15 +7292,6 @@ suite('AutomationsCardsWidget', () => {
 			assert.strictEqual(provider.provideContent().includes('New local terminals start in your user profile because this view has no active session workspace.'), panelAvailable);
 		});
 	}
-
-	test('accessibility help explains the disconnected remote management link', () => {
-		const { instantiationService } = setup();
-		instantiationService.stub(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() { });
-		stubSessionsHostLayout(instantiationService);
-		const help = AccessibleViewRegistry.getImplementations().find(implementation => implementation.name === 'sessions-automations-help')!;
-		const provider = disposables.add(instantiationService.invokeFunction(accessor => help.getProvider(accessor))!);
-		assert.ok(provider.provideContent().includes('the remote status shows how many dev tunnels are detected followed by Manage Remotes. Tab to this link and press Enter or Space to open Remote Environments, where you can manage dev tunnels. GitHub Environments do not appear in this count.'));
-	});
 
 	test('accessibility help explains showing run sessions in the Sessions list', () => {
 		const { instantiationService } = setup();

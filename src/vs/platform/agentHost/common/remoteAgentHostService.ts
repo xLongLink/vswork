@@ -3,12 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '../../../base/common/event.js';
-
-import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ConfigurationTarget, type IConfigurationService } from '../../configuration/common/configuration.js';
 import { StorageScope, type IStorageService } from '../../storage/common/storage.js';
-import type { IAgentConnection } from './agentService.js';
 import type { UnsupportedProtocolVersionErrorData } from './state/protocol/errors.js';
 import { AHP_UNSUPPORTED_PROTOCOL_VERSION, ProtocolError } from './state/sessionProtocol.js';
 import { AgentHostTransportFailureReason } from './state/sessionTransport.js';
@@ -18,8 +14,6 @@ import { getGlobalConfigurationValue } from '../../configuration/common/globalCo
 import type { AgentHostServerType } from './agentHostEndpointRegistry.js';
 import type { IDevContainerRepository } from './devContainerSamples.js';
 import type { IDevContainerVolumeFolder } from './devContainerEnvironments.js';
-
-import type { PathStyle } from './state/protocol/common/commands.js';
 
 /**
  * Connection status for a remote agent host.
@@ -328,7 +322,6 @@ interface IRemoteAgentHostEntryTypeConfigBase<TConnection extends RemoteAgentHos
 	readonly type: TConnection['type'];
 	/**
 	 * Whether this entry-driven kind is dialed during reconciliation from the factory's entries.
-	 * On-demand kinds set this to `false`, but an explicit {@link IRemoteAgentHostService.reconnect} still dials their staged entries.
 	 */
 	readonly dialedFromEntries: boolean;
 	/**
@@ -517,93 +510,4 @@ export function parseWebSocketRemoteAgentHostEntries(raw: unknown): IRemoteAgent
 		.filter(isRawRemoteAgentHostEntry)
 		.filter(entry => !isLegacySshRawEntry(entry))
 		.map(entry => WEBSOCKET_ENTRY_TYPE_CONFIG.fromRaw(entry));
-}
-
-export const IRemoteAgentHostService = createDecorator<IRemoteAgentHostService>('remoteAgentHostService');
-
-/**
- * Owns factory-built remote agent host connections, including handshake, status,
- * retry, and disposal. Each connection is identified by address and exposed as an {@link IAgentConnection}.
- */
-export interface IRemoteAgentHostService {
-	readonly _serviceBrand: undefined;
-
-	/** Fires when remote connections change; client-local renames only fire {@link onDidChangeDisplayName}. */
-	readonly onDidChangeConnections: Event<void>;
-
-	/** Gets the client-local display-name override, or undefined to use the configured or discovered name. */
-	getDisplayNameOverride(address: string): string | undefined;
-
-	/**
-	 * Known remote addresses with metadata. This is a status catalog, not a
-	 * liveness list: an entry is retained after a failed dial so its
-	 * {@link IRemoteAgentHostConnectionInfo.status} — and its disconnect reason —
-	 * stay observable. Callers asking "is this host usable?" must test `status`
-	 * (see `RemoteAgentHostConnectionStatus.isConnected`) rather than presence.
-	 */
-	readonly connections: readonly IRemoteAgentHostConnectionInfo[];
-
-	/** All remote agent host entries exposed by registered factories, regardless of connection status. */
-	readonly configuredEntries: readonly IRemoteAgentHostEntry[];
-
-	/** Fires when the configured entries change, independently of connection attempts. */
-	readonly onDidChangeConfiguredEntries: Event<void>;
-
-	/**
-	 * Get a per-connection {@link IAgentConnection} for subscribing to
-	 * state, dispatching actions, creating sessions, etc.
-	 *
-	 * Returns `undefined` if no active connection exists for the address.
-	 */
-	getConnection(address: string): IAgentConnection | undefined;
-
-	/**
-	 * Get a per-connection {@link IAgentConnection} by its sanitized
-	 * connection authority (as produced by `agentHostAuthority`), rather than
-	 * its raw address. Useful for callers that only have the authority
-	 * component of a remote session URI scheme (`remote-<authority>-<provider>`).
-	 *
-	 * Returns `undefined` if no active connection matches the authority.
-	 */
-	getConnectionByAuthority(authority: string): IAgentConnection | undefined;
-
-	/**
-	 * Forcefully reconnect to a configured remote host.
-	 * Tears down any existing connection and starts a fresh connect attempt
-	 * with reset backoff.
-	 */
-	reconnect(address: string, userInitiated?: boolean): void;
-
-	/**
-	 * Look up the {@link IRemoteAgentHostEntry} for a given address.
-	 * Entries are supplied by registered connection factories.
-	 */
-	getEntryByAddress(address: string): IRemoteAgentHostEntry | undefined;
-}
-
-/** Metadata about a single remote connection. */
-export interface IRemoteAgentHostConnectionInfo {
-	readonly address: string;
-	readonly name: string;
-	/** Identifier of the backing protocol client, when one exists. */
-	readonly clientId?: string;
-	readonly defaultDirectory?: string;
-	readonly status: RemoteAgentHostConnectionStatus;
-	/** Last user-visible failure; automatic retries retain it until they fail or succeed. */
-	readonly lastConnectionError?: string;
-	/** Last path style advertised by this host. */
-	readonly pathStyle?: PathStyle;
-}
-
-export class NullRemoteAgentHostService implements IRemoteAgentHostService {
-	declare readonly _serviceBrand: undefined;
-	readonly onDidChangeConnections = Event.None;
-	readonly connections: readonly IRemoteAgentHostConnectionInfo[] = [];
-	readonly configuredEntries: readonly IRemoteAgentHostEntry[] = [];
-	readonly onDidChangeConfiguredEntries = Event.None;
-	getDisplayNameOverride(): string | undefined { return undefined; }
-	getConnection(): IAgentConnection | undefined { return undefined; }
-	getConnectionByAuthority(): IAgentConnection | undefined { return undefined; }
-	reconnect(_address: string, _userInitiated?: boolean): void { }
-	getEntryByAddress(): IRemoteAgentHostEntry | undefined { return undefined; }
 }

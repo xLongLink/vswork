@@ -13,7 +13,6 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ITextResourceConfigurationService } from '../../../../../editor/common/services/textResourceConfiguration.js';
 import { IMenuService } from '../../../../../platform/actions/common/actions.js';
 import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { AgentHostCodexAgentEnabledSettingId } from '../../../../../platform/agentHost/common/agentService.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
@@ -27,7 +26,6 @@ import { TitleBarAccountWidget } from '../../../../../sessions/contrib/accountMe
 import { chatPetAchievements, ChatPetAchievementIds } from '../../../../contrib/chat/browser/chatPetAchievements.js';
 import { IChatPetService } from '../../../../contrib/chat/browser/chatPetService.js';
 import { IChatStatusItemService } from '../../../../contrib/chat/browser/chatStatus/chatStatusItemService.js';
-import { ICodexAccountService, ICodexAccountViewInfo } from '../../../../services/agentHost/browser/codexAccountService.js';
 import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -61,27 +59,12 @@ async function renderAccountMenu(context: ComponentFixtureContext, usageState: U
 	container.style.backgroundColor = 'var(--vscode-sideBar-background)';
 	configureChatPetFixtureFileRoot(disposableStore);
 
-	const now = Math.floor(Date.now() / 1000);
-	const weekly = { usedPercent: 35, windowDurationMins: 7 * 24 * 60, resetsAt: now + 5 * 24 * 60 * 60 };
-	const fiveHour = { usedPercent: 12, windowDurationMins: 5 * 60, resetsAt: now + 2 * 60 * 60 };
-	const account: ICodexAccountViewInfo = {
-		status: 'signedIn',
-		email: 'alex@example.com',
-		planType: 'plus',
-		profileImageDataUri,
-		rateLimit: usageState === 'weeklyOnly' ? weekly : undefined,
-		rateLimits: usageState === 'both' ? [weekly, fiveHour]
-			: usageState === 'fiveHourOnly' ? [fiveHour]
-				: usageState === 'withoutReset' ? [{ ...weekly, usedPercent: 100, resetsAt: undefined }, { ...fiveHour, usedPercent: 0, resetsAt: undefined }]
-					: undefined,
-	};
 	const defaultAccount = new class extends mock<IDefaultAccount>() {
 		override readonly accountName = 'Alex';
 		override readonly sessionId = 'fixture-session';
 		override readonly authenticationProvider = { id: fixtureAccount.providerId, name: fixtureAccount.providerName, scopes: [], enterprise: false };
 	}();
 	const configurationService = new TestConfigurationService({
-		[AgentHostCodexAgentEnabledSettingId]: true,
 		[ACCOUNTS_AVATAR_SETTING]: true,
 	});
 	disposableStore.add(configurationService.onDidChangeConfigurationEmitter);
@@ -115,13 +98,6 @@ async function renderAccountMenu(context: ComponentFixtureContext, usageState: U
 					account: { id: 'fixture-account', label: defaultAccount.accountName, icon: fixtureAccount.icon },
 					scopes: [],
 				}],
-			});
-			registry.definePartialInstance(ICodexAccountService, {
-				agent: 'codex',
-				account,
-				onDidChangeAccount: Event.None,
-				signIn: () => { },
-				signOut: () => { },
 			});
 			registry.definePartialInstance(IChatEntitlementService, {
 				entitlement: fixtureAccount.entitlement,
@@ -165,7 +141,6 @@ async function renderAccountMenu(context: ComponentFixtureContext, usageState: U
 	if (!panel) {
 		throw new Error('Account popover fixture did not open the account panel.');
 	}
-	// The title bar avatar has no src without an account icon; the Codex avatar always has one.
 	const expectedImages = fixtureAccount.icon ? 2 : 1;
 	await waitForFixtureCondition(() => {
 		const images = [...container.querySelectorAll<HTMLImageElement>('img[src]')];
