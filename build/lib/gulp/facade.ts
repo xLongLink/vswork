@@ -17,7 +17,6 @@ import path from 'path';
 import type File from 'vinyl';
 import rename_ from 'gulp-rename';
 import replace_ from 'gulp-replace';
-import plumber_ from 'gulp-plumber';
 import sourcemaps_ from 'gulp-sourcemaps';
 import flatmap_ from 'gulp-flatmap';
 import gunzip_ from 'gulp-gunzip';
@@ -60,7 +59,6 @@ function compileFilterPattern(pattern: string | readonly string[], options: mini
 export type { FileFunction } from 'gulp-filter';
 export const rename = rename_;
 export const replace = replace_;
-export const plumber = plumber_;
 export const sourcemaps = sourcemaps_;
 export const flatmap = flatmap_;
 export const gunzip = gunzip_;

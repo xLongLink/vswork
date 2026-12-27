@@ -8,10 +8,9 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, suite, test } from 'node:test';
-import { setImmediate } from 'node:timers/promises';
 import { createTsgoStream, spawnTsgo } from '../tsgo.ts';
 
-suite('tsgo completion callbacks', () => {
+suite('tsgo', () => {
 	let root: string;
 	let project: string;
 
@@ -29,50 +28,20 @@ suite('tsgo completion callbacks', () => {
 		await fs.rm(root, { recursive: true, force: true });
 	});
 
-	test('rejects a synchronous completion exception', async () => {
-		const failure = new Error('completion failed');
-		await assert.rejects(spawnTsgo(project, { taskName: 'test', noEmit: true }, () => {
-			throw failure;
-		}), error => error === failure);
-	});
-
-	test('rejects an asynchronous completion failure', async () => {
-		const failure = new Error('completion failed');
-		await assert.rejects(spawnTsgo(project, { taskName: 'test', noEmit: true }, () => Promise.reject(failure)), error => error === failure);
-	});
-
-	test('waits for asynchronous completion', async () => {
-		const started = Promise.withResolvers<void>();
-		const completion = Promise.withResolvers<void>();
-		let settled = false;
-		const build = spawnTsgo(project, { taskName: 'test', noEmit: true }, () => {
-			started.resolve();
-			return completion.promise;
-		}).then(() => { settled = true; });
-		await started.promise;
-		await setImmediate();
-		try {
-			assert.equal(settled, false);
-		} finally {
-			completion.resolve();
-		}
-		await build;
-		assert.equal(settled, true);
-	});
-
-	test('succeeds without a completion callback', async () => {
+	test('type checking preserves the emitting compiler cache and writes no JavaScript', async () => {
+		const cache = path.join(root, 'tsconfig.tsbuildinfo');
+		await fs.writeFile(cache, 'existing cache');
 		await spawnTsgo(project, { taskName: 'test', noEmit: true });
+		assert.equal(await fs.readFile(cache, 'utf8'), 'existing cache');
+		await assert.rejects(fs.access(path.join(root, 'entry.js')), { code: 'ENOENT' });
 	});
 
-	test('reports a synchronous completion exception through the stream', async () => {
-		const failure = new Error('completion failed');
-		const stream = createTsgoStream(project, { taskName: 'test', noEmit: true }, () => {
-			throw failure;
-		});
+	test('reports compiler failures through the watch stream', async () => {
+		const stream = createTsgoStream(path.join(root, 'missing.json'), { taskName: 'test', noEmit: true });
 		const error = await new Promise<Error>((resolve, reject) => {
 			stream.once('end', () => reject(new Error('Expected a stream error')));
 			stream.once('error', resolve);
 		});
-		assert.equal(error, failure);
+		assert.match(error.message, /tsgo exited with code/);
 	});
 });

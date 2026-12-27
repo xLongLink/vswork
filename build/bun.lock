@@ -18,7 +18,6 @@
         "@types/gulp-filter": "^3.0.32",
         "@types/gulp-flatmap": "^1.0.0",
         "@types/gulp-json-editor": "^2.2.31",
-        "@types/gulp-plumber": "^0.0.37",
         "@types/gulp-rename": "^0.0.33",
         "@types/gulp-replace": "^0.0.31",
         "@types/gulp-sort": "^2.0.4",
@@ -437,8 +436,6 @@
     "@types/gulp-flatmap": ["@types/gulp-flatmap@1.0.0", "", { "dependencies": { "@types/node": "24.12.4", "@types/vinyl": "2.0.12" } }, "sha512-GTv0a9BxhbWYkxaPDCqnZFI13pXUUpJ90hBWkhGOQQ76qDDtHWugr0+IEiTEc0KYS0bOs80YszZE7WFNA5ndfg=="],
 
     "@types/gulp-json-editor": ["@types/gulp-json-editor@2.2.31", "", { "dependencies": { "@types/js-beautify": "1.8.0", "@types/node": "24.12.4" } }, "sha512-piis0ImYAy0dt18R4EtTbAY+RV8jwTq5VisnUV6OfP8kD4743aHGkAdAd08No4NY3rFa5mD6ytIu8L0YU7nL9w=="],
-
-    "@types/gulp-plumber": ["@types/gulp-plumber@0.0.37", "", { "dependencies": { "@types/node": "24.12.4" } }, "sha512-U1vFhhwDepAWmJ1ZVl6p+uwk/+rAs8+QLTRlrMLMQQ7KeqPPCvD5vy6JHMeqXwnxMSlbboa2PXQqoMg+ljZIJQ=="],
 
     "@types/gulp-rename": ["@types/gulp-rename@0.0.33", "", { "dependencies": { "@types/node": "24.12.4" } }, "sha512-FIZQvbZJj6V1gHPTzO+g/BCWpDur7fJrroae4gwV3LaoHBQ+MrR9sB+2HssK8fHv4WdY6hVNxkcft9bYatuPIA=="],
 
