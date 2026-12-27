@@ -18,7 +18,7 @@ const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
-const EXTENSION_BUILD_ARGS = ['run', 'gulp', 'transpile-extensions', 'compile-extension-media'];
+const EXTENSION_BUILD_ARGS = ['run', 'gulp-extensions', 'transpile-extensions', 'compile-extension-media'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
