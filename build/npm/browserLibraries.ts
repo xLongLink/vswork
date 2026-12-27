@@ -10,6 +10,7 @@ import path from 'node:path';
 // Unbundled workbench windows and workers resolve relative ESM imports only.
 export const browserLibraries = [
 	'src/vs/base/browser/dompurify/dompurify',
+	'src/vs/base/common/yaml-parser',
 	'src/vs/base/common/marked/marked',
 	'src/vs/base/common/semver/semver',
 ];

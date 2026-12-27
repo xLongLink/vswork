@@ -621,6 +621,9 @@ importers:
       xml2js:
         specifier: ^0.5.0
         version: 0.5.0
+      yaml:
+        specifier: 2.9.0
+        version: 2.9.0
     optionalDependencies:
       windows-foreground-love:
         specifier: 0.6.1
@@ -1619,7 +1622,7 @@ importers:
         version: 3.3.4(webpack@5.105.4)
       vite:
         specifier: ^8.4.0
-        version: 8.4.0(@types/node@24.12.4)
+        version: 8.4.0(@types/node@24.12.4)(yaml@2.9.0)
       warnings-to-errors-webpack-plugin:
         specifier: ^2.3.0
         version: 2.3.0(webpack@5.105.4)
@@ -16778,7 +16781,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite@8.4.0(@types/node@24.12.4):
+  vite@8.4.0(@types/node@24.12.4)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -16789,6 +16792,7 @@ snapshots:
       '@types/node': 24.12.4
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
+      yaml: 2.9.0
 
   vscode-css-languageservice@7.0.0-next.4:
     dependencies:
