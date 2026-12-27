@@ -23,7 +23,7 @@ import { getProductionDependencies, toPackagedLayout } from '../lib/dependencies
 import { prepareElectron } from '../lib/electron.ts';
 import { getElectronVersion } from '../lib/electronVersion.ts';
 import { createAsar } from '../lib/asar.ts';
-import minimist from 'minimist';
+import { parseArgs } from 'node:util';
 import { compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileAllExtensionsBuildTask, compileExtensionMediaBuildTask, cleanExtensionsBuildTask } from './extensions.ts';
 import { copyCodiconsTask } from '../lib/compilation.ts';
 import { getRipgrepExcludeFilter } from '../lib/ripgrep.ts';
@@ -451,11 +451,9 @@ task.task(task.define(
 ));
 
 task.task('vscode-translations-import', function () {
-	const options = minimist(process.argv.slice(2), {
-		string: 'location',
-		default: {
-			location: '../vscode-translations-import'
-		}
+	const { values: options } = parseArgs({
+		options: { location: { type: 'string', default: '../vscode-translations-import' } },
+		strict: false
 	});
 	return merge([...i18n.defaultLanguages, ...i18n.extraLanguages].map(language => {
 		const id = language.id;

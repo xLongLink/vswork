@@ -7,13 +7,7 @@ import * as i18n from '../lib/i18n.ts';
 import fs from 'fs';
 import path from 'path';
 import { readFiles, writeFiles } from '../lib/buildFiles.ts';
-import minimist from 'minimist';
-
-interface Options {
-	_: string[];
-	location?: string;
-	externalExtensionsLocation?: string;
-}
+import { parseArgs } from 'node:util';
 
 interface PackageJson {
 	contributes?: {
@@ -33,16 +27,13 @@ interface TranslationPath {
 	resourceName: string;
 }
 
-function update(options: Options) {
-	const idOrPath = options._[0];
+function update(idOrPath: string, location?: string, externalExtensionsLocation?: string) {
 	if (!idOrPath) {
 		throw new Error('Argument must be the location of the localization extension.');
 	}
-	const location = options.location;
 	if (location !== undefined && !fs.existsSync(location)) {
 		throw new Error(`${location} doesn't exist.`);
 	}
-	const externalExtensionsLocation = options.externalExtensionsLocation;
 	if (externalExtensionsLocation !== undefined && !fs.existsSync(externalExtensionsLocation)) {
 		throw new Error(`${externalExtensionsLocation} doesn't exist.`);
 	}
@@ -118,9 +109,10 @@ function update(options: Options) {
 			});
 	});
 }
-if (path.basename(process.argv[1]) === 'update-localization-extension.ts') {
-	const options = minimist(process.argv.slice(2), {
-		string: ['location', 'externalExtensionsLocation']
-	}) as Options;
-	update(options);
+if (import.meta.main) {
+	const { positionals, values } = parseArgs({
+		allowPositionals: true,
+		options: { location: { type: 'string' }, externalExtensionsLocation: { type: 'string' } }
+	});
+	update(positionals[0], values.location, values.externalExtensionsLocation);
 }

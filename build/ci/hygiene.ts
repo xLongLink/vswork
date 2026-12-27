@@ -3,7 +3,7 @@
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import minimist from 'minimist';
+import { parseArgs } from 'node:util';
 import { hygiene, hygieneFiles } from '../hygiene.ts';
 import { checkNoNewJavaScriptFiles, getChangedFilesScope, getHygieneScope } from '../lib/changedFiles.ts';
 
@@ -12,8 +12,8 @@ function readManifest(file: string) {
 }
 
 export function checkPackages() {
-	const base: string | undefined = minimist(process.argv.slice(2), { string: ['changed-since'] })['changed-since'];
-	if (base !== undefined && !base) {
+	const { values: { 'changed-since': base } } = parseArgs({ options: { 'changed-since': { type: 'string' } }, strict: false });
+	if (base !== undefined && (typeof base !== 'string' || !base)) {
 		throw new Error('--changed-since requires a git revision.');
 	}
 	const root = readManifest('package.json');
