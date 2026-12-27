@@ -15,17 +15,11 @@ function code() {
 		bun build/lib/preLaunch.ts
 	fi
 
-	NODE=$(bun build/lib/node.ts)
-	if [ ! -e $NODE ];then
-		# Load remote node
-		bun run task node
-	fi
-
 	popd
 
 	NODE_ENV=development \
 	VSCODE_DEV=1 \
-	$NODE $ROOT/build/scripts/code-server.mts "$@"
+	bun "$ROOT/build/scripts/code-server.mts" "$@"
 }
 
 code "$@"

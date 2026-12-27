@@ -2,9 +2,8 @@
   "name": "code-oss-dev-integration-test",
   "version": "0.1.0",
   "license": "MIT",
-  "main": "./index.js",
   "scripts": {
-    "compile": "bun run tsc"
+    "typecheck": "bun check --no-script -p tsconfig.json"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

@@ -8,7 +8,7 @@ else
 	ROOT=$(dirname "$(dirname $(dirname $(readlink -f $0)))")
 fi
 
-cd $ROOT
+cd "$ROOT"
 
 if [ -z "$VSCODE_REMOTE_SERVER_PATH" ]
 then
@@ -17,50 +17,33 @@ else
 	echo "Using $VSCODE_REMOTE_SERVER_PATH as server path for web integration tests"
 fi
 
-if [ ! -e 'test/integration/browser/out/index.js' ];then
-	(cd test/integration/browser && bun run compile)
-	bun run playwright-install
-fi
+browser=chromium
+for arg in "$@"; do
+	case "$arg" in
+		firefox|webkit|--browser=firefox|--browser=webkit) browser=${arg#*=} ;;
+	esac
+done
+bun run --bun playwright install "$browser"
 
+run_suite() {
+	local extension="$ROOT/src/extensions/$1" workspace=$2 tests=$3
+	shift 3
+	echo "### ${extension##*/} ($tests)"
+	bun test/integration/browser/src/index.ts --workspacePath "$workspace" \
+		--extensionDevelopmentPath="$extension" --extensionTestsPath="$extension/out/$tests" "$@"
+}
 
-# Tests in the extension host
+api="$ROOT/src/extensions/vscode-api-tests"
+run_suite vscode-api-tests "$api/testWorkspace" singlefolder-tests --enable-proposed-api=vscode.vscode-api-tests "$@"
+run_suite vscode-api-tests "$api/testworkspace.code-workspace" workspace-tests --enable-proposed-api=vscode.vscode-api-tests "$@"
+run_suite typescript-language-features "$ROOT/src/extensions/typescript-language-features/test-workspace" test/unit "$@"
+for name in markdown-language-features emmet; do
+	run_suite "$name" "$ROOT/src/extensions/$name/test-workspace" test "$@"
+done
 
-echo
-echo "### API tests (folder)"
-echo
-node test/integration/browser/out/index.js --workspacePath $ROOT/src/extensions/vscode-api-tests/testWorkspace --enable-proposed-api=vscode.vscode-api-tests --extensionDevelopmentPath=$ROOT/src/extensions/vscode-api-tests --extensionTestsPath=$ROOT/src/extensions/vscode-api-tests/out/singlefolder-tests "$@"
-
-echo
-echo "### API tests (workspace)"
-echo
-node test/integration/browser/out/index.js --workspacePath $ROOT/src/extensions/vscode-api-tests/testworkspace.code-workspace --enable-proposed-api=vscode.vscode-api-tests --extensionDevelopmentPath=$ROOT/src/extensions/vscode-api-tests --extensionTestsPath=$ROOT/src/extensions/vscode-api-tests/out/workspace-tests "$@"
-
-echo
-echo "### TypeScript tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $ROOT/src/extensions/typescript-language-features/test-workspace --extensionDevelopmentPath=$ROOT/src/extensions/typescript-language-features --extensionTestsPath=$ROOT/src/extensions/typescript-language-features/out/test/unit "$@"
-
-echo
-echo "### Markdown tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $ROOT/src/extensions/markdown-language-features/test-workspace --extensionDevelopmentPath=$ROOT/src/extensions/markdown-language-features --extensionTestsPath=$ROOT/src/extensions/markdown-language-features/out/test "$@"
-
-echo
-echo "### Emmet tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $ROOT/src/extensions/emmet/test-workspace --extensionDevelopmentPath=$ROOT/src/extensions/emmet --extensionTestsPath=$ROOT/src/extensions/emmet/out/test "$@"
-
-echo
-echo "### Git tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $(mktemp -d 2>/dev/null) --extensionDevelopmentPath=$ROOT/src/extensions/git --extensionTestsPath=$ROOT/src/extensions/git/out/test "$@"
-
-echo
-echo "### Ipynb tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $(mktemp -d 2>/dev/null) --extensionDevelopmentPath=$ROOT/src/extensions/ipynb --extensionTestsPath=$ROOT/src/extensions/ipynb/out/test "$@"
-
-echo
-echo "### Configuration editing tests"
-echo
-node test/integration/browser/out/index.js --workspacePath $(mktemp -d 2>/dev/null) --extensionDevelopmentPath=$ROOT/src/extensions/configuration-editing --extensionTestsPath=$ROOT/src/extensions/configuration-editing/out/test "$@"
+workspaces=$(mktemp -d)
+trap 'rm -rf "$workspaces"' EXIT
+for name in git ipynb configuration-editing; do
+	mkdir "$workspaces/$name"
+	run_suite "$name" "$workspaces/$name" test "$@"
+done

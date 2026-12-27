@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import minimist from 'minimist';
-import * as nativeWatchdog from '@vscode/native-watchdog';
+import type * as nativeWatchdog from '@vscode/native-watchdog';
+import { Worker } from 'worker_threads';
 import * as net from 'net';
 import { ProcessTimeRunOnceScheduler } from '../../../base/common/async.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
@@ -385,10 +386,28 @@ function connectToRenderer(protocol: IMessagePassingProtocol): Promise<IRenderer
 				// In certain cases, the event loop can become busy and never yield
 				// e.g. while-true or process.nextTick endless loops
 				// So also use the native node module to do it from a separate thread
-				let watchdog: typeof nativeWatchdog;
 				try {
-					watchdog = require('@vscode/native-watchdog');
-					watchdog.start(initData.parentPid);
+					if (process.versions.bun) {
+						// The native watchdog calls uv_thread_create, which aborts Bun.
+						const worker = new Worker(
+							`
+							const { workerData } = require('node:worker_threads');
+							const timer = setInterval(() => {
+								try {
+									process.kill(workerData, 0);
+								} catch {
+									clearInterval(timer);
+									setTimeout(() => process.kill(process.pid, 'SIGKILL'), 5000);
+								}
+							}, 1000);
+						`,
+							{ eval: true, workerData: initData.parentPid }
+						);
+						worker.unref();
+					} else {
+						const watchdog: typeof nativeWatchdog = require('@vscode/native-watchdog');
+						watchdog.start(initData.parentPid);
+					}
 				} catch (err) {
 					// no problem...
 					onUnexpectedError(err);

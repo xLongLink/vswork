@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'node:fs';
-import { createRequire, isBuiltin, registerHooks, type Module } from 'node:module';
+import nodeModule, { createRequire, isBuiltin, type Module } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { product, pkg } from './bootstrap-meta.js';
@@ -118,7 +118,7 @@ function enableASARSupport(): void {
 	let commonJSConditions: readonly string[] | undefined;
 	let captureCommonJSConditions = true;
 
-	registerHooks({
+	nodeModule.registerHooks({
 		resolve(specifier, context, nextResolve) {
 			if (captureCommonJSConditions) {
 				captureCommonJSConditions = false;

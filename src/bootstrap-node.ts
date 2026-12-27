@@ -8,6 +8,7 @@ import * as fs from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { createRequire } from 'node:module';
 import type { IProductConfiguration } from './vs/base/common/product.js';
+import type { IBunPluginBuilder } from './vs/base/node/bunPlugin.js';
 
 const require = createRequire(import.meta.url);
 const isWindows = process.platform === 'win32';
@@ -139,7 +140,25 @@ export function devInjectNodeModuleLookupPath(injectPath: string): void {
 		throw new Error('Missing injectPath');
 	}
 
-	// register a loader hook
+	if (process.versions.bun) {
+		const root = path.dirname(injectPath);
+		const { dependencies } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+		const bun = require('bun');
+		bun.plugin({
+			name: 'vswork-server-dependencies',
+			setup(build: IBunPluginBuilder) {
+				build.onResolve({ filter: /^[\w@]/ }, args => {
+					if (!Object.hasOwn(dependencies, args.path)) {
+						return;
+					}
+					const entry = bun.resolveSync(args.path, root, args.kind !== 'require-call');
+					return path.isAbsolute(entry) ? { path: entry } : undefined;
+				});
+			}
+		});
+		return;
+	}
+
 	const Module = require('node:module');
 	Module.register('./bootstrap-import.js', { parentURL: import.meta.url, data: injectPath });
 }

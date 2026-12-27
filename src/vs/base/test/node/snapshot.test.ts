@@ -45,7 +45,7 @@ suite('snapshot', () => {
 		let str = '';
 
 		const printDir = async (dir: string, indent: number) => {
-			const children = await Promises.readdir(dir);
+			const children = (await Promises.readdir(dir)).sort();
 			for (const child of children) {
 				const p = join(dir, child);
 				if ((await fs.promises.stat(p)).isFile()) {
