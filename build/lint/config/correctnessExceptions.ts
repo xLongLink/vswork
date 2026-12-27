@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { OxlintOverride } from 'oxlint';
-import { typeAwareLintFolders } from '../../lib/changedFiles.ts';
+import { typeAwareLintFolders } from './typeAware.ts';
 
 // Narrow or remove these exceptions as existing violations are fixed.
 export const correctnessExceptions: OxlintOverride[] = [

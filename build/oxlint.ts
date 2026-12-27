@@ -6,7 +6,8 @@
 import { $ } from 'bun';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, splitFiles, typeAwareLintFolders } from './lib/changedFiles.ts';
+import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, splitFiles } from './lib/changedFiles.ts';
+import { typeAwareLintFolders } from './lint/config/typeAware.ts';
 
 const root = path.dirname(import.meta.dirname);
 const api = 'src/vscode-dts/vscode.d.ts';

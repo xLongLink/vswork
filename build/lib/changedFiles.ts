@@ -6,6 +6,7 @@
 import minimatch from 'minimatch';
 import path from 'path';
 import { lintFilter } from '../filters.ts';
+import { typeAwareLintFolders } from '../lint/config/typeAware.ts';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
@@ -44,18 +45,6 @@ const lintFullCheckPaths = [
 ];
 
 const lintConfigFile = /(^|\/)(oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.json)$/;
-
-/**
- * Extensions that oxlint checks with type information. A change to one file can
- * change the type-aware results in other files, so a change to these extensions lints all of their files.
- */
-export const typeAwareLintFolders = [
-	'src/extensions/markdown-language-features/',
-	'src/extensions/mermaid-markdown-features/',
-	'src/extensions/pdf-preview/',
-	'src/extensions/simple-browser/',
-	'src/extensions/typescript-language-features/',
-];
 
 /** Files that the type information of the type-aware extensions depends on. */
 const typeAwareLintInputs = [
