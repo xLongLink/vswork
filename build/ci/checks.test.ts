@@ -39,9 +39,9 @@ test('each lockfile invalidates only its own install while shared native build c
 	git('add', 'package.json');
 	const keys = () => Object.fromEntries(execFileSync(process.execPath, [join(import.meta.dirname, 'installKey.ts')], { cwd, encoding: 'utf8' })
 		.trim().split('\n').map(line => line.split('=')));
-	const changed = (file: string) => {
+	const changed = (file: string, contents = 'changed') => {
 		const before = keys();
-		writeFileSync(join(cwd, file), 'changed');
+		writeFileSync(join(cwd, file), contents);
 		git('add', file);
 		const after = keys();
 		return Object.keys(before).filter(name => before[name] !== after[name]).sort();
@@ -49,6 +49,10 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('bun.lock'), ['root']);
 	assert.deepEqual(changed('build/bun.lock'), ['build']);
 	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
+	const manifest = (scripts: Record<string, string>) => JSON.stringify({ packageManager: 'bun@1.5.0', scripts });
+	assert.deepEqual(changed('package.json', manifest({ 'gulp-extensions': 'gulp --gulpfile extensions.ts' })), []);
+	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run gulp-extensions' })), ['root']);
+	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run gulp-extensions', 'gulp-extensions': 'gulp' })), ['root']);
 	mkdirSync(join(cwd, '.github/actions/prepare-linux'), { recursive: true });
 	assert.deepEqual(changed('.github/actions/prepare-linux/action.yml'), []);
 	assert.deepEqual(changed('build/npm/postinstall.ts'), ['build', 'root', 'runtimes']);

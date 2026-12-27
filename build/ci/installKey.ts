@@ -31,10 +31,13 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		if (file === 'package.json' && hooks.every(name => name === 'postinstall' && manifest.scripts[name] === 'node build/npm/postinstall.ts')) {
 			// Only the known root hooks are independent of these commands.
 			for (const name of scripts) {
-				if (/^(test|smoketest|watch|perf|lint)(?:$|[:-])/.test(name)) {
+				if (/^(test|smoketest|watch|perf|lint|gulp)(?:$|[:-])/.test(name)) {
 					delete manifest.scripts[name];
+					}
 				}
-			}
+				if (!Object.keys(manifest.scripts ?? {}).length) {
+					delete manifest.scripts;
+				}
 		} else if (file !== 'package.json' && hooks.length === 0) {
 			delete manifest.scripts;
 		}
