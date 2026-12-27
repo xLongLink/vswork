@@ -58,5 +58,6 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task', task: 'bun build/tasks.ts' })), ['root']);
 	mkdirSync(join(cwd, '.github/actions/prepare-linux'), { recursive: true });
 	assert.deepEqual(changed('.github/actions/prepare-linux/action.yml'), []);
+	assert.deepEqual(changed('build/npm/update-localization-extension.ts'), []);
 	assert.deepEqual(changed('build/npm/postinstall.ts'), ['build', 'root', 'runtimes']);
 });
