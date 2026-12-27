@@ -12,7 +12,7 @@ import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
 import { getNativeBuildEnv, headerOverlayDir, nodeGypArgs, readNativeBuildConfig } from './nativeBuildEnv.ts';
-import { getMinimumNodeVersion, getPinnedBunVersion } from '../lib/toolchain.ts';
+import { getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
 
@@ -221,16 +221,8 @@ async function main() {
 		const install = (env: NodeJS.ProcessEnv) => () => bunInstallAsync(dir, env);
 
 		if (dir === 'build') {
-			const env = applyEnv({ ...process.env }, {
-				...getNativeBuildEnv(readNativeBuildConfig(path.join(root, dir))),
-				npm_config_arch: process.arch,
-				npm_config_target: getMinimumNodeVersion(root),
-			});
-			if (process.env['CC']) { env.CC = 'gcc'; }
-			if (process.env['CXX']) { env.CXX = 'g++'; }
-			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
-			if (process.env['LDFLAGS']) { env.LDFLAGS = ''; }
-			nativeTasks.push(install(env));
+			// Build tools such as vsce-sign need host binaries even when cross-compiling.
+			nativeTasks.push(install(applyEnv({ ...process.env, npm_config_arch: process.arch }, getNativeBuildEnv())));
 		} else if (dir === 'build/runtimes') {
 			if (process.env['VSCODE_SKIP_REMOTE_INSTALL'] !== '1') {
 				nativeTasks.push(install(getRemoteEnv()));

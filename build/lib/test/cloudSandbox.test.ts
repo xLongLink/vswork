@@ -27,7 +27,6 @@ function fixture(t: TestContext): string {
 	const directory = fs.mkdtempSync(path.join(parent, 'cloud-sandbox-test-'));
 	t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
 	fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({
-		engines: { node: '^24.18.0' },
 		nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers', msBuildId: '15553055' },
 	}));
 	fs.mkdirSync(path.join(directory, 'host-bin'));
@@ -407,7 +406,6 @@ suite('Cloud Sandbox install setup', () => {
 		`);
 		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
 			name: 'sandbox-install-test', version: '1.0.0', type: 'module',
-			engines: { node: '^24.18.0' },
 			scripts: {
 				postinstall: 'bun build/npm/postinstall.ts',
 			},
@@ -512,18 +510,14 @@ suite('Cloud Sandbox install setup', () => {
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 		}
-		// Fail preinstall before the node-gyp retry loop. Bun skips the Node version check.
+		// Fail preinstall before the node-gyp retry loop.
 		const manifest = path.join(root, 'package.json');
 		const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-		if (process.versions.bun) {
-			delete pkg.nativeBuild.disturl;
-		} else {
-			pkg.engines.node = '^24.999.0';
-		}
+		delete pkg.nativeBuild.disturl;
 		fs.writeFileSync(manifest, JSON.stringify(pkg));
 		const failedStartup = runSetup();
 		assert.notEqual(failedStartup.status, 0);
-		assert.match(failedStartup.stdout + failedStartup.stderr, process.versions.bun ? /"disturl" is required/ : /Please use Node\.js v24\.999\.0/);
+		assert.match(failedStartup.stdout + failedStartup.stderr, /"disturl" is required/);
 		assert.ok(!failedStartup.stdout.includes('prerequisites are ready'));
 	});
 

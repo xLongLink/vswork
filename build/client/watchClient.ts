@@ -8,7 +8,7 @@ import { writeApiProposalNames } from '../lib/apiProposalNames.ts';
 import { writeExtensionPointNames } from '../lib/extractExtensionPoints.ts';
 import { MonacoGenerator } from '../lib/monacoGenerator.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { spawnTsgo } from '../lib/tsgo.ts';
+import { runTypeScript } from '../lib/typescript.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
 
 export const watchProposals = () => watchBuild('src/vscode-dts', async () => writeApiProposalNames());
@@ -22,7 +22,7 @@ export async function watchClient() {
 		console.log('Starting compilation...');
 		let errors = 0;
 		try {
-			await spawnTsgo(path.resolve('src/tsconfig.json'), { taskName: 'watch-client-noEmit', noEmit: true });
+			await runTypeScript(path.resolve('src/tsconfig.json'), 'watch-client-noEmit');
 		} catch (error) {
 			errors++;
 			throw error;

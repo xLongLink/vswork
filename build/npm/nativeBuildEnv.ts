@@ -22,8 +22,7 @@ import path from 'path';
  *
  * The root `package.json` has the Electron version (read with `getElectronVersion()` of
  * `build/lib/electronVersion.ts`), `build/runtimes/package.json` the Node.js version of the server (read
- * with `getServerNodeVersion()` of `build/lib/node.ts`), and `build/package.json` has no `target`:
- * its native modules are built for the Node.js that runs the install. An Electron or Node.js
+ * with `getServerNodeVersion()` of `build/lib/node.ts`). An Electron or Node.js
  * update changes `target`, `msBuildId` and the checksums in `build/checksums/`.
  */
 export interface NativeBuildConfig {
@@ -41,12 +40,7 @@ export interface NativeBuildConfig {
 	readonly msBuildId?: string;
 	/** Build native modules from source instead of downloading prebuilt binaries (`npm_config_build_from_source`). */
 	readonly buildFromSource?: boolean;
-	/**
-	 * Use `process.config` for node-gyp (`npm_config_force_process_config`), for roots that build
-	 * for Node.js. Only applies on macOS, where it gives node-gyp the clang settings it needs; keep
-	 * the version check in preinstall.ts in sync with this, because `process.config` only has them
-	 * since https://github.com/nodejs/node/commit/6e0a2bb54c5bbeff0e9e33e1a0c683ed980a8a0f.
-	 */
+	/** Give node-gyp the Clang settings from `process.config` for macOS server builds. */
 	readonly forceProcessConfig?: boolean;
 }
 
