@@ -688,8 +688,8 @@ suite('Cloud Sandbox install setup', () => {
 		updateLockfile(root);
 		const git = spawnSync('git', ['init', '--quiet'], { cwd: root, encoding: 'utf8' });
 		assert.equal(git.status, 0, git.stderr);
-		fs.mkdirSync(path.join(root, 'remote'));
-		fs.writeFileSync(path.join(root, 'remote', 'package.json'), '{}');
+		fs.mkdirSync(path.join(root, 'runtimes'));
+		fs.writeFileSync(path.join(root, 'runtimes', 'package.json'), '{}');
 		// The postinstall links .claude/CLAUDE.md and .claude/skills to these.
 		fs.mkdirSync(path.join(root, '.github'));
 		fs.writeFileSync(path.join(root, '.github', 'copilot-instructions.md'), '');
@@ -796,8 +796,8 @@ suite('Cloud Sandbox install setup', () => {
 		}
 		const root = fixture(t);
 		const npmDirectory = path.join(root, 'build/npm');
-		fs.mkdirSync(path.join(root, 'remote'));
-		fs.writeFileSync(path.join(root, 'remote/package.json'), '{}');
+		fs.mkdirSync(path.join(root, 'runtimes'));
+		fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
 		// pnpm runs the preinstall with the first node on PATH.
 		const selectedNode = path.join(root, 'selected', 'node');
 		fs.mkdirSync(path.dirname(selectedNode));
@@ -842,8 +842,8 @@ exec ${quote(process.execPath)} "$@"
 		test(`concurrent sessions serialize setup and reuse success (initial failure: ${failFirst})`, async t => {
 			const root = fixture(t);
 			const npmDirectory = path.join(root, 'build/npm');
-			fs.mkdirSync(path.join(root, 'remote'));
-			fs.writeFileSync(path.join(root, 'remote/package.json'), '{}');
+			fs.mkdirSync(path.join(root, 'runtimes'));
+			fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
 			copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
 			copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
 			copyRepositoryFile(root, 'build/lib/pnpm.ts');

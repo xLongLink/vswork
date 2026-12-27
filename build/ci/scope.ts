@@ -9,10 +9,10 @@ const changed = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z'
 	encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
 }).split('\0').filter(Boolean);
 
-const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|dev\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
+const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|resources\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
-const build = changed.some(file => /^(?:build\/|scripts\/|\.eslint-plugin-local\/|\.github\/workflows\/|[^/]+$)/.test(file));
+const build = changed.some(file => /^(?:build\/|scripts\/|runtimes\/|\.github\/workflows\/|[^/]+$)/.test(file));
 const extensions = changed.some(file => file.startsWith('extensions/'));
 const extensionSuites = new Set<string>();
 for (const file of changed) {

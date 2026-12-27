@@ -15,7 +15,7 @@ const root = fs.realpathSync(path.dirname(path.dirname(import.meta.dirname)));
 /**
  * Returns the folder that holds the `pnpm-lock.yaml` and `node_modules` of `folder`: the main
  * workspace for its members, otherwise the folder itself (a separate install root, such as
- * `remote`).
+ * `runtimes`).
  */
 function getInstallRoot(folder: string): string {
 	const lockfileFolder = getLockfileFolder(path.relative(root, folder));
@@ -244,8 +244,9 @@ export function getProductionDependencies(folderPath: string): IProductionDepend
 	const result = getPnpmProductionDependencies(realFolderPath);
 	// Account for distro npm dependencies. The lockfile doesn't know them, so they are taken from
 	// where the mixin put them (npm listed them there as extraneous packages).
-	const relativeFolderPath = path.relative(root, realFolderPath);
-	const distroFolderPath = `${root}/.build/distro/npm/${relativeFolderPath}`;
+	const relativeFolderPath = path.relative(root, realFolderPath).split(path.sep).join('/');
+	const distroPath = relativeFolderPath === 'runtimes/server' ? 'remote' : relativeFolderPath === 'runtimes/web' ? 'remote/web' : relativeFolderPath;
+	const distroFolderPath = `${root}/.build/distro/npm/${distroPath}`;
 	for (const folder of getMixedInDistroDependencies(realFolderPath, distroFolderPath)) {
 		if (!result.some(dependency => dependency.folder === folder)) {
 			result.push({ folder, source: folder });

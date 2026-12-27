@@ -31,7 +31,8 @@ export type CheckScope =
  */
 const lintFullCheckPaths = [
 	// Read by oxlint.config.ts.
-	'.eslint-plugin-local/',
+	'build/lint/',
+	'build/pnpm-lock.yaml',
 	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
 	'package.json',
 	'pnpm-lock.yaml',
@@ -113,7 +114,7 @@ const isLintTarget = createGlobFilter(lintFilter);
 
 export function checkNoNewJavaScriptFiles(base?: string): void {
 	const patterns = ['*.js', '*.cjs', '*.mjs'];
-	const added = git(['diff', '--no-renames', '--diff-filter=A', '--name-only', '-z', ...(base ? [base, 'HEAD'] : ['--cached', 'HEAD']), '--', ...patterns]);
+	const added = git(['diff', '--find-renames=100%', '--diff-filter=A', '--name-only', '-z', ...(base ? [base, 'HEAD'] : ['--cached', 'HEAD']), '--', ...patterns]);
 	const untracked = base ? '' : git(['ls-files', '--others', '--exclude-standard', '-z', '--', ...patterns]);
 	const files = (added + untracked).split('\0').filter(Boolean);
 	if (files.length) {

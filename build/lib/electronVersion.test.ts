@@ -87,8 +87,8 @@ suite('Runtime versions', () => {
 		const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-runtime-versions-'));
 		try {
 			await writeNativeBuild(repoRoot);
-			await fs.mkdir(path.join(repoRoot, 'remote'));
-			await fs.writeFile(path.join(repoRoot, 'remote', 'package.json'), JSON.stringify({
+			await fs.mkdir(path.join(repoRoot, 'runtimes'));
+			await fs.writeFile(path.join(repoRoot, 'runtimes', 'package.json'), JSON.stringify({
 				nativeBuild: { runtime: 'node', target: '24.22.1', disturl: 'https://nodejs.org/dist', msBuildId: '488038' },
 			}));
 			assert.deepStrictEqual([getElectronVersion(repoRoot), getServerNodeVersion(repoRoot)], [
