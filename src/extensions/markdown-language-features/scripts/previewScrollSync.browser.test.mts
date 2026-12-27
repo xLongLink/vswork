@@ -15,6 +15,7 @@ import esbuild from 'esbuild';
 import MarkdownIt from 'markdown-it';
 import { chromium } from 'playwright';
 import { extendMarkdownItWithMermaid } from '../../mermaid-markdown-features/src/markdownMermaid/markdownIt.ts';
+import { bundlePreviewScript } from './bundlePreviewScript.mts';
 
 const extensionDir = path.join(import.meta.dirname, '..');
 const mermaidExtensionDir = path.join(extensionDir, '..', 'mermaid-markdown-features');
@@ -68,17 +69,6 @@ function escapeAttribute(value: string): string {
 
 function escapeScript(value: string): string {
 	return value.replaceAll('</script', '<\\/script');
-}
-
-async function bundlePreviewScript(entry: string): Promise<string> {
-	const result = await esbuild.build({
-		entryPoints: [path.join(extensionDir, 'preview-src', entry)],
-		bundle: true,
-		format: 'iife',
-		write: false,
-		logLevel: 'silent',
-	});
-	return result.outputFiles[0].text;
 }
 
 it('does not scroll the editor or the preview when content with a Mermaid diagram updates', async () => {

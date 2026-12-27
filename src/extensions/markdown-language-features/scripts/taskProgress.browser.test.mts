@@ -8,14 +8,13 @@ import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import esbuild from 'esbuild';
 import JSON5 from 'json5';
 import { chromium } from 'playwright';
 import { buildTaskProgressHtml } from './buildTaskProgressHtml.mts';
 
 it('renders isolated progress widgets with live checkbox/source updates, localized accessible zero state, theme tokens and no guest requests', async () => {
 	const extensionDir = fileURLToPath(new URL('..', import.meta.url));
-	const html = await buildTaskProgressHtml(path.join(extensionDir, 'markdown-editor-src', 'taskProgress'));
+	const taskProgressDir = path.join(extensionDir, 'markdown-editor-src', 'taskProgress');
 	const source = '- [ ] Todo\n- [x] Done\n\n```widget:task-progress\n```\n\n```widget:task-progress\n```\n\n```text\nOrdinary code\n```\n';
 	const themes: Record<string, { css: string; kind: string; id: string }> = {};
 	for (const [name, relPath, kind, id, scheme] of [
@@ -39,11 +38,12 @@ it('renders isolated progress widgets with live checkbox/source updates, localiz
 		kind: 'vscode-high-contrast',
 		id: 'Default High Contrast',
 	};
-	const bundle = await esbuild.build({
-		stdin: {
-			resolveDir: extensionDir,
-			loader: 'ts',
-			contents: `
+	const entry = path.join(extensionDir, 'test.ts');
+	const bundle = await Bun.build({
+		entrypoints: [entry],
+		files: {
+			[path.join(taskProgressDir, 'taskProgress.html')]: await buildTaskProgressHtml(taskProgressDir),
+			[entry]: `
 				import { EditorModel, EditorView, StringValue } from '@vscode/markdown-editor';
 				import { VirtualizedIframeEmbeddedEditorFactory } from '@vscode/markdown-editor/web-editors';
 				import { createTaskProgressProvider } from './markdown-editor-src/taskProgress/taskProgressProvider';
@@ -86,17 +86,9 @@ it('renders isolated progress widgets with live checkbox/source updates, localiz
 				};
 			`,
 		},
-		bundle: true,
-		write: false,
-		format: 'iife',
-		platform: 'browser',
+		target: 'browser',
 		external: ['node:fs/promises'],
-		plugins: [{
-			name: 'task-progress-html',
-			setup(build) {
-				build.onLoad({ filter: /taskProgress\.html$/ }, () => ({ contents: html, loader: 'text' }));
-			},
-		}],
+		loader: { '.html': 'text' },
 	});
 	const editorCss = await readFile(fileURLToPath(import.meta.resolve('@vscode/markdown-editor/editor.css')), 'utf8');
 	const themeCss = await readFile(fileURLToPath(import.meta.resolve('@vscode/markdown-editor/themes/vscode-default.css')), 'utf8');
@@ -115,13 +107,13 @@ it('renders isolated progress widgets with live checkbox/source updates, localiz
 			guestRequests.push(request.url());
 		}
 	});
-	await page.route('https://task-progress.test/**', route => {
+	await page.route('https://task-progress.test/**', async route => {
 		if (route.request().url().endsWith('/test.js')) {
-			return route.fulfill({ contentType: 'text/javascript', body: bundle.outputFiles[0].text });
+			return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: await bundle.outputs[0].text() });
 		}
 		return route.fulfill({
 			contentType: 'text/html',
-			body: `<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-task-progress-test'; style-src 'unsafe-inline'; frame-src 'self';"><style>${editorCss} ${themeCss} body { background: var(--vscode-editor-background); }</style></head><body><div id="editor"></div><script nonce="task-progress-test" src="/test.js"></script></body></html>`,
+			body: `<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-task-progress-test'; style-src 'unsafe-inline'; frame-src 'self';"><style>${editorCss} ${themeCss} body { background: var(--vscode-editor-background); }</style></head><body><div id="editor"></div><script type="module" nonce="task-progress-test" src="/test.js"></script></body></html>`,
 		});
 	});
 	try {
