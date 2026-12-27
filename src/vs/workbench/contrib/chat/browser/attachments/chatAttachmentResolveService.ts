@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../../base/common/types.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { basename, getComparisonKey } from '../../../../../base/common/resources.js';
@@ -268,7 +269,7 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 	public resolveMarkerAttachContext(markers: MarkerTransferData[]): IDiagnosticVariableEntry[] {
 		return markers.map((marker): IDiagnosticVariableEntry => {
 			let filter: IDiagnosticVariableEntryFilterData;
-			if (!('severity' in marker)) {
+			if (!hasKey(marker, { severity: true })) {
 				filter = { filterUri: URI.revive(marker.uri), filterSeverity: MarkerSeverity.Warning };
 			} else {
 				filter = IDiagnosticVariableEntryFilterData.fromMarker(marker);

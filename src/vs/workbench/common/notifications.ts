@@ -699,7 +699,7 @@ export class NotificationViewItem extends Disposable implements INotificationVie
 	}
 
 	get sourceId(): string | undefined {
-		return (this._source && typeof this._source !== 'string' && 'id' in this._source) ? this._source.id : undefined;
+		return (this._source && typeof this._source !== 'string') ? this._source.id : undefined;
 	}
 
 	get actions(): INotificationActions | undefined {

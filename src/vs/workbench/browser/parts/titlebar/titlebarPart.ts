@@ -586,8 +586,8 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 				// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Locale/textInfo
 
 				const localeInfo = safeIntl.Locale(platformLocale).value;
-				const textInfo = (localeInfo as { textInfo?: unknown }).textInfo;
-				if (textInfo && typeof textInfo === 'object' && 'direction' in textInfo && textInfo.direction === 'rtl') {
+				const textInfo = (localeInfo as { textInfo?: { direction?: string } }).textInfo;
+				if (textInfo?.direction === 'rtl') {
 					primaryWindowControlsLocation = 'right';
 				}
 			}

@@ -141,8 +141,8 @@ export class LoopbackAuthServer implements ILoopbackServer {
 			clearTimeout(portTimeout);
 			deferredPromise.complete();
 		});
-		server.on('error', err => {
-			if ('code' in err && err.code === 'EADDRINUSE') {
+		server.on('error', (err: NodeJS.ErrnoException) => {
+			if (err.code === 'EADDRINUSE') {
 				this._logger.error('Address in use, retrying with a different port...');
 				// Best effort to use a specific port, but fallback to a random one if it is in use
 				server.listen(0, '127.0.0.1');
