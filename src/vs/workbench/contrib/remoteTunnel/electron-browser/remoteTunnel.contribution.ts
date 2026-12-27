@@ -397,7 +397,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 						});
 						const token = this.getPreferredTokenFromSession(authenticationSession);
 						const account: IRemoteTunnelSession = { sessionId: authenticationSession.session.id, token, providerId: authenticationSession.providerId, accountLabel: authenticationSession.session.account.label };
-							const started = this.remoteTunnelService.startTunnel({ active: true, asService, session: account });
+						const started = this.remoteTunnelService.startTunnel({ active: true, asService, session: account });
 						started.then(status => {
 							if (!completed && (status.type === 'connected' || status.type === 'disconnected')) {
 								listener.dispose();

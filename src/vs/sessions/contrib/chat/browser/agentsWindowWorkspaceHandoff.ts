@@ -421,8 +421,8 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 	/** Explains why the remote editor window's folder is not selected after starting without a workspace. */
 	private _showRemoteUnavailable(intent: IAgentsWindowWorkspaceHandoff): void {
 		const message = intent.remote?.kind === 'codespaces'
-				? localize('agentsHandoff.codespacesUnsupported', "The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.")
-				: localize('agentsHandoff.remoteUnsupported', "The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.");
+			? localize('agentsHandoff.codespacesUnsupported', "The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.")
+			: localize('agentsHandoff.remoteUnsupported', "The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.");
 		const notification = this.notificationService.prompt(Severity.Warning, message, [
 			{ label: localize('agentsHandoff.chooseWorkspace', "Choose Workspace"), run: () => this.commandService.executeCommand('workbench.action.sessions.newSession.pickFolderQuickPick') },
 		]);

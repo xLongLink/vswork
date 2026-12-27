@@ -1437,9 +1437,11 @@ suite('DefaultAccountProvider', () => {
 			throw new Error(`Unexpected request: ${options.url}`);
 		});
 		const storage = disposables.add(new InMemoryStorageService());
-		storage.store('defaultAccount.cachedPolicyData', JSON.stringify({ accountPolicyData: {
-			...createCachedPolicy(false), managedSettingsCompatibilityError: { errorCode: 'client_update_required' },
-		} }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storage.store('defaultAccount.cachedPolicyData', JSON.stringify({
+			accountPolicyData: {
+				...createCachedPolicy(false), managedSettingsCompatibilityError: { errorCode: 'client_update_required' },
+			}
+		}), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		const provider = await createProvider(requestService, {}, {}, undefined, { getSessions: async () => sessions }, undefined, storage);
 		await provider.refresh({ forceRefresh: true });
 		assert.ok(provider.defaultAccount);
