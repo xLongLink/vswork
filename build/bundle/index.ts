@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Transpiler } from 'bun';
-import * as esbuild from 'esbuild';
+import type * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from './nls-plugin.ts';
@@ -17,7 +17,7 @@ import packageJson from '../../package.json' with { type: 'json' };
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
 import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
-import { compileEarlyBootstraps, compileLocalizedBootstraps, compileStandaloneFiles } from './standalone.ts';
+import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles } from './standalone.ts';
 import { copyMobileLibraries, mobileDirectory, mobilePlugin, mobileQuality, packageMobileExtensions, prepareMobile, writeMobileManifest } from './mobile.ts';
 import { parseArgs } from 'node:util';
 import { bundleDirectory, getBootstrapEntryPointsForTarget, getEntryPointsForTarget, getCssBundleEntryPointsForTarget, isBundleTarget, isExtensionHostBundle, type BuildTarget } from './targets.ts';
@@ -84,7 +84,8 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const contentMapperPlugin = fileContentMapperPlugin(target, version, commit, buildDate);
 
 	// Bundle each entry point directly from TypeScript source
-	const bundleEntries = (entries: string[], bundleCss: boolean) => {
+	const bundleEntries = async (entries: string[], bundleCss: boolean) => {
+		const { build } = await import('esbuild');
 		const plugins: esbuild.Plugin[] = bundleCss ? [] : [cssExternalPlugin()];
 		if (mobile) {
 			plugins.push(mobilePlugin(REPO_ROOT));
@@ -93,7 +94,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 		plugins.push(contentMapperPlugin);
 		plugins.unshift(localization);
 
-		return esbuild.build({
+		return build({
 			...getBundleOptions(doMinify, 'neutral', sourceMaps),
 			...(mobile ? { absWorkingDir: REPO_ROOT, metafile: true } : {}),
 			entryPoints: entries.map(entry => ({ in: path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`), out: entry })),
@@ -103,14 +104,25 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 			plugins,
 		});
 	};
+	const scripts = (entries: string[], target: 'node' | 'browser', plugins: Bun.BunPlugin[] = []) => {
+		const root = path.join(REPO_ROOT, SRC_DIR);
+		return compileLocalizedScripts(outDirPath, sourceMaps, {
+			root, target, minify: doMinify,
+			entrypoints: entries.map(entry => path.join(root, `${entry}.ts`)),
+			plugins: [localization, ...plugins, contentMapperPlugin],
+		});
+	};
 	if (mobile) {
 		for (const entryPoint of allEntryPoints) {
 			buildResults.push(await bundleEntries([entryPoint], bundleCssEntryPoints.has(entryPoint)));
 		}
 	} else {
 		// Share parsing across entry points with the same loaders, without splitting chunks.
-		const groups = Map.groupBy(allEntryPoints, entry => bundleCssEntryPoints.has(entry));
-		buildResults.push(...await Promise.all([...groups].map(([css, entries]) => bundleEntries(entries, css))));
+		const groups = Map.groupBy(allEntryPoints, entry => bundleCssEntryPoints.has(entry) ? 'css'
+			: /\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser');
+		buildResults.push(...await Promise.all([...groups].map(async ([kind, entries]) => kind === 'css'
+			? bundleEntries(entries, true)
+			: { outputFiles: await scripts(entries, kind) })));
 	}
 
 	const { early, localized } = Object.groupBy(bootstrapEntryPoints, entry =>
@@ -120,9 +132,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	}
 
 	if (localized) {
-		const entries = localized.map(entry => path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`));
-		const outputFiles = await compileLocalizedBootstraps(entries, outDirPath, doMinify, sourceMaps, [localization, inlineMinimistPlugin(), contentMapperPlugin]);
-		buildResults.push({ outputFiles });
+		buildResults.push({ outputFiles: await scripts(localized, 'node', [inlineMinimistPlugin()]) });
 	}
 
 	report('entry points');
@@ -136,10 +146,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const mangleEdits = new Map<string, { preMangleCode: string; edits: readonly import('./private-to-property.ts').TextEdit[] }>();
 	// Map from JS file path to pre-NLS content + edits, for source map adjustment
 	const nlsEdits = new Map<string, { preNLSCode: string; edits: readonly import('./private-to-property.ts').TextEdit[] }>();
-	// Defer .map files until all .js files are processed, because esbuild may
-	// emit the .map file in a different build result than the .js file (e.g.
-	// code-split chunks), and we need the NLS/mangle edits from the .js pass
-	// to be available when adjusting the .map.
+	// Adjust maps only after collecting all NLS and private field edits.
 	const deferredMaps: { path: string; text: string; contents: Uint8Array }[] = [];
 	const syntaxErrors: string[] = [];
 	const parser = new Transpiler({ loader: 'js' });
@@ -154,9 +161,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 			if (file.path.endsWith('.js') || file.path.endsWith('.css')) {
 				let content = file.text;
 
-				// Convert native #private fields to regular properties BEFORE NLS
-				// post-processing, so that the edit offsets align with esbuild's
-				// source map coordinate system (both reference the raw esbuild output).
+				// Convert private fields before NLS so edit offsets match the original bundle.
 				// Skip extension host bundles - they expose API surface to extensions
 				// where true encapsulation matters more than the perf gain.
 				if (file.path.endsWith('.js') && doMinify && !isExtensionHostBundle(file.path)) {

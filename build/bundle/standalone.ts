@@ -51,24 +51,28 @@ export function compileEarlyBootstraps(entrypoints: string[], outdir: string, mi
 	}, sourceMapBaseUrl);
 }
 
-export async function compileLocalizedBootstraps(entrypoints: string[], outdir: string, minify: boolean, sourceMaps: boolean, plugins: Bun.BunPlugin[]) {
-	const { outputs } = await build({
-		entrypoints, plugins, minify,
-		target: 'node',
+export async function compileLocalizedScripts(outdir: string, sourceMaps: boolean, options: Pick<BuildConfig, 'entrypoints' | 'root' | 'target' | 'plugins' | 'minify'>) {
+	const { outputs, logs } = await build({
+		...options,
+		external: ['*.css'],
 		packages: 'external',
 		banner: fileHeader,
 		sourcemap: sourceMaps ? 'linked' : 'none',
 		inputSourcemaps: sourceMaps,
 	});
+	if (logs.length) {
+		throw new AggregateError(logs, logs.map(log => log.message).join('\n'));
+	}
 	return Promise.all(outputs.map(async output => {
+		const destination = path.join(outdir, output.path);
 		let text = await output.text();
 		if (output.kind === 'sourcemap') {
 			// In-memory builds use the working directory as the source map base.
 			const map = JSON.parse(text);
-			map.sources = map.sources.map((source: string) => path.relative(outdir, source).replaceAll('\\', '/'));
+			map.sources = map.sources.map((source: string) => path.relative(path.dirname(destination), source).replaceAll('\\', '/'));
 			text = JSON.stringify(map);
 		}
-		return { path: path.join(outdir, output.path), text, contents: Buffer.from(text) };
+		return { path: destination, text, contents: Buffer.from(text) };
 	}));
 }
 
