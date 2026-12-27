@@ -10,19 +10,16 @@ import { CancellationToken, CancellationTokenSource } from '../../../../base/com
 import { raceCancellation, Sequencer } from '../../../../base/common/async.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { localize } from '../../../../nls.js';
-import { IAgentHostConnectionsService } from '../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { buildExternalOpenSessionLinkUri, parseOpenSessionLinkChatId, parseOpenSessionLinkConnectionAuthority, parseOpenSessionLinkTurnId, parseOpenSessionLinkUri } from '../../../../platform/agentHost/common/openSessionLink.js';
+import { parseOpenSessionLinkUri } from '../../../../platform/agentHost/common/openSessionLink.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { Extensions as WorkbenchExtensions, IWorkbenchContribution, IWorkbenchContributionsRegistry, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ILifecycleService, LifecyclePhase } from '../../../../workbench/services/lifecycle/common/lifecycle.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IProductService } from '../../../../platform/product/common/productService.js';
 import { INativeHostService } from '../../../../platform/native/common/native.js';
 import { ISessionsSetUpService } from '../../../browser/sessionsSetUpService.js';
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
@@ -30,14 +27,11 @@ import { SessionsCopilotConfigSlashSubmitHandlerContribution } from '../browser/
 import { AgentsWindowOpenSource, IAgentsWindowDraft, isAgentsWindowDraft, isAgentsWindowOpenSource } from '../../../../platform/window/common/window.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { isAgentHostProvider } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/agentsWindowUsage.js';
 import { ISessionsWindowOpenContext, ISessionsWindowOpenViewState, SessionsWindowOpenTelemetry, SessionsWindowSessionStartTelemetry } from '../../sessions/browser/sessionsWindowOpenTelemetry.js';
 import { getNonArchivedSessionListCount } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { INewSessionComposerService, NewSessionWorkspacePreselectionSource } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { getAgentsWindowWorkspaceArgumentKind, getAgentsWindowWorkspaceArgumentRemoteKind, resolveAgentsWindowFolderIntent } from '../browser/agentsWindowOpenIntent.js';
-import { findSessionForOpenSessionLink } from '../browser/openSessionLinkOpener.contribution.js';
-import { getChatWindowLinkSource, IChatWindowLinkSource, openLinkedChatInChatWindow, resolveLinkedChat } from '../browser/chatLinkRouting.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { AgentsWindowWorkspaceHandoff, IAgentsWindowWorkspaceFolders } from '../browser/agentsWindowWorkspaceHandoff.js';
 import { SessionsWorkspaceSelectionTelemetry } from '../../sessions/browser/sessionsWorkspaceSelectionTelemetry.js';
@@ -46,12 +40,10 @@ import { isAgentsWindowInvitationSource } from '../../../../workbench/contrib/ch
 import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
 import { isAgentHostTarget, isLocalAgentHostTarget } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
 import { getChatSessionType } from '../../../../workbench/contrib/chat/common/model/chatUri.js';
-import '../../../../workbench/contrib/chat/browser/aiCustomization/copilotCanvases.contribution.js';
 import '../../../../workbench/contrib/chat/browser/chatManagement/modelRouters.contribution.js';
 import './chatBackgroundTool.contribution.js';
 import { ScreenshotWindowToolContribution } from '../browser/screenshotWindowTool.js';
 import { ISession, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
-import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
 
 /** Revokes editor request ownership when the next request is submitted here. */
 export class AgentsWindowRequestActivity extends Disposable implements IWorkbenchContribution {
@@ -95,7 +87,6 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionsService private readonly sessionsService: ISessionsService,
 		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
-		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
 		@ISessionsSetUpService private readonly sessionsSetUpService: ISessionsSetUpService,
 		@ILogService private readonly logService: ILogService,
@@ -104,11 +95,8 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IAgentHostConnectionsService private readonly agentHostConnectionsService: IAgentHostConnectionsService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IProductService private readonly productService: IProductService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IChatWindowService private readonly chatWindowService: IChatWindowService,
 	) {
 		super();
 		// Session providers register in contributions instantiated after restore.
@@ -282,9 +270,6 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		this.logService.info(`[AgentsHandoff] openExistingSession: target=${sessionResource.toString()}`);
 
 		const backendSession = parseOpenSessionLinkUri(sessionResource);
-		// The chat window that has focus as the link arrives is the one it was activated in, such as from its canvas:
-		// read it before waiting, as focus can move meanwhile. No chat window has focus while another app has it.
-		const linkSource = backendSession && getChatWindowLinkSource(this.chatWindowService.activeWindow);
 
 		// Wait until initial restore has started so opening the target can cancel it,
 		// without delaying the handoff until the intentionally deferred Eventually phase.
@@ -294,12 +279,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		}
 		this.logService.info('[AgentsHandoff] reached LifecyclePhase.Restored');
 
-		if (backendSession) {
-			await this.sessionsPartService.getProgressIndicator().showWhile(this.resolveAndOpenSessionLink(sessionResource, backendSession, token, linkSource));
-			return undefined;
-		}
-
-		if (remoteAuthority) {
+		if (backendSession || remoteAuthority) {
 			return 'unsupported';
 		}
 
@@ -315,80 +295,6 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		// its restored state until the target session pops in.
 		await this.sessionsPartService.getProgressIndicator().showWhile(this.resolveAndOpenSession(sessionResource, token));
 		return undefined;
-	}
-
-	private async resolveAndOpenSessionLink(sessionLink: URI, backendSession: URI, token: CancellationToken, linkSource: IChatWindowLinkSource | undefined): Promise<void> {
-		const authority = parseOpenSessionLinkConnectionAuthority(sessionLink);
-		const session = await this.waitForSessionLinkAvailable(backendSession, token, undefined, authority);
-		if (token.isCancellationRequested) {
-			return;
-		}
-		if (!session) {
-			this.logService.warn('[AgentsHandoff] linked session never appeared in providers; aborting');
-			const externalLink = buildExternalOpenSessionLinkUri(
-				this.productService.urlProtocol,
-				backendSession,
-				parseOpenSessionLinkChatId(sessionLink),
-				parseOpenSessionLinkTurnId(sessionLink),
-				authority,
-			);
-			this.notificationService.error(localize('agentsHandoff.sessionNotFound', "The linked session could not be found: {0}", externalLink));
-			return;
-		}
-
-		const provider = this.sessionsProvidersService.getProvider(session.providerId, session.sessionId);
-		if (provider && isAgentHostProvider(provider) && provider.connect && !this.agentHostConnectionsService.resolveSessionResource(session.resource)) {
-			try {
-				await provider.connect();
-			} catch (error) {
-				// Still reveal the seeded session so its connection recovery UI can surface the failure.
-				this.logService.warn('[AgentsHandoff] linked session provider failed to connect on demand', error);
-			}
-		}
-
-		const chatResource = await resolveLinkedChat(this.agentHostConnectionsService, session, parseOpenSessionLinkChatId(sessionLink));
-		if (token.isCancellationRequested) {
-			return;
-		}
-		this.logService.info(`[AgentsHandoff] linked session available; opening ${chatResource.toString()}`);
-		if (linkSource && await openLinkedChatInChatWindow(this.chatWindowService, linkSource, session, chatResource, false)) {
-			return;
-		}
-		if (token.isCancellationRequested) {
-			return;
-		}
-		await this.sessionsService.openChat(session, chatResource, { source: 'link' });
-	}
-
-	private waitForSessionLinkAvailable(backendSession: URI, token: CancellationToken, timeoutMs = 15_000, connectionAuthority?: string): Promise<ReturnType<typeof findSessionForOpenSessionLink>> {
-		if (token.isCancellationRequested) {
-			return Promise.resolve(undefined);
-		}
-		const findSession = () => findSessionForOpenSessionLink(backendSession, this.sessionsManagementService, this.agentHostConnectionsService, connectionAuthority);
-		const existing = findSession();
-		if (existing) {
-			return Promise.resolve(existing);
-		}
-
-		return new Promise(resolve => {
-			const store = new DisposableStore();
-			const done = (session: ReturnType<typeof findSession>) => {
-				store.dispose();
-				resolve(session);
-			};
-			const tryFind = () => {
-				const session = findSession();
-				if (session) {
-					done(session);
-				}
-			};
-			const timer = setTimeout(() => done(findSession()), timeoutMs);
-			store.add({ dispose: () => clearTimeout(timer) });
-			store.add(this.sessionsManagementService.onDidChangeSessions(tryFind));
-			store.add(this.agentHostConnectionsService.onDidChangeSessionResolution(tryFind));
-			store.add(token.onCancellationRequested(() => done(undefined)));
-			tryFind();
-		});
 	}
 
 	private async resolveAndOpenSession(sessionResource: URI, token: CancellationToken): Promise<void> {

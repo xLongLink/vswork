@@ -8,7 +8,6 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { AgentFeedbackReviewCommandId } from '../../../../chat/common/chatService/chatService.js';
@@ -208,14 +207,6 @@ suite('AgentFeedbackReviewCommands', () => {
 				return undefined;
 			}
 		}());
-		instantiationService.stub(IAgentHostConnectionsService, new class extends mock<IAgentHostConnectionsService>() {
-			override resolveSessionResourceIdentity(resource: URI) {
-				return resource.scheme === 'agent-host-copilotcli' ? { connectionAuthority: 'local', backendSession: resource.with({ scheme: 'copilotcli' }) } : undefined;
-			}
-			override getSessionResource(backendSession: URI): URI | undefined {
-				return backendSession.scheme === 'copilotcli' ? backendSession.with({ scheme: 'agent-host-copilotcli' }) : undefined;
-			}
-		}());
 		instantiationService.stub(IFocusedSessionHostService, new class extends mock<IFocusedSessionHostService>() {
 			override getFocusedHost(): ISessionHost {
 				return new class extends mock<ISessionHost>() {
@@ -228,7 +219,7 @@ suite('AgentFeedbackReviewCommands', () => {
 		const revealThread = CommandsRegistry.getCommand(AgentFeedbackReviewCommandId.RevealPullRequestThread)?.handler;
 		assert.ok(revealThread);
 
-		// Explicit backend session URI targets session A even while session B has focus.
+		// A backend URI cannot redirect to the focused session.
 		const explicitBackend = await revealThread(instantiationService, 'PRRT_1', 'copilotcli:/session-a');
 		// Explicit frontend session URI also targets session A regardless of focus.
 		const explicitFrontend = await revealThread(instantiationService, 'PRRT_1', sessionA);
@@ -241,14 +232,13 @@ suite('AgentFeedbackReviewCommands', () => {
 		const unfocused = await revealThread(instantiationService, 'PRRT_1');
 
 		assert.deepStrictEqual({ explicitBackend, explicitFrontend, explicitUnknown, focused, unmirrored, unfocused, revealed }, {
-			explicitBackend: true,
+			explicitBackend: false,
 			explicitFrontend: true,
 			explicitUnknown: false,
 			focused: true,
 			unmirrored: false,
 			unfocused: false,
 			revealed: [
-				`${sessionA.toString()}:mirror-a`,
 				`${sessionA.toString()}:mirror-a`,
 				`${sessionB.toString()}:mirror-b`,
 			],

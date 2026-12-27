@@ -5,25 +5,10 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { formatUnavailableAutomationsMessage, getAutomationRemoteStatusPresentation, getConnectedAutomationRemoteCount } from '../../browser/views/automationCataloguePresentation.js';
-import { RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import { formatUnavailableAutomationsMessage, getAutomationRemoteStatusPresentation } from '../../browser/views/automationCataloguePresentation.js';
 
 suite('Automation catalogue presentation', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
-
-	test('counts only configured connected remotes using the shared address normalization', () => {
-		assert.deepStrictEqual([
-			getConnectedAutomationRemoteCount([], []),
-			getConnectedAutomationRemoteCount([
-				{ name: 'First', connection: { type: RemoteAgentHostEntryType.WebSocket, address: 'ws://first:1234' } },
-				{ name: 'Second', connection: { type: RemoteAgentHostEntryType.WebSocket, address: 'second:1234' } },
-			], [
-				{ name: 'First', address: 'first:1234', status: RemoteAgentHostConnectionStatus.connected },
-				{ name: 'Second', address: 'second:1234', status: RemoteAgentHostConnectionStatus.disconnected },
-				{ name: 'Unconfigured', address: 'other:1234', status: RemoteAgentHostConnectionStatus.connected },
-			]),
-		], [0, 1]);
-	});
 
 	test('puts distinct reasons on separate lines in first-seen order', () => {
 		assert.strictEqual(formatUnavailableAutomationsMessage([
@@ -76,18 +61,13 @@ suite('Automation catalogue presentation', () => {
 		]), '');
 	});
 
-	test('suppresses disconnected providers regardless of remote management availability', () => {
-		assert.deepStrictEqual([false, true].map(managementEnabled => {
-			const { visibleUnavailableProviders, suppressedAllReasons } = getAutomationRemoteStatusPresentation([
-				{ id: 'wsl', label: 'WSL', unavailableReasonCode: 'disconnected' },
-				{ id: 'ssh', label: 'SSH', unavailableReasonCode: 'disconnected' },
-				{ id: 'local', label: 'This Computer', unavailableReasonCode: 'disconnected' },
-			], [], managementEnabled);
-			return { visibleUnavailableProviders, suppressedAllReasons };
-		}), [
-			{ visibleUnavailableProviders: [], suppressedAllReasons: true },
-			{ visibleUnavailableProviders: [], suppressedAllReasons: true },
-		]);
+	test('suppresses disconnected provider warnings', () => {
+		assert.deepStrictEqual(getAutomationRemoteStatusPresentation([
+			{ id: 'wsl', label: 'WSL', unavailableReasonCode: 'disconnected' },
+			{ id: 'ssh', label: 'SSH', unavailableReasonCode: 'disconnected' },
+			{ id: 'local', label: 'This Computer', unavailableReasonCode: 'disconnected' },
+		]),
+			{ visibleUnavailableProviders: [], suppressedAllReasons: true });
 	});
 
 	test('uses a provider-supplied message instead of naming the provider', () => {

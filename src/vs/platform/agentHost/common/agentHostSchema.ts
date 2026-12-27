@@ -14,7 +14,6 @@ import type { IShellInitScript } from './shellInitScript.js';
 import type { SessionConfigPropertySchema, SessionConfigSchema } from './state/protocol/commands.js';
 import { JsonRpcErrorCodes, ProtocolError } from './state/sessionProtocol.js';
 import { MODEL_ROUTER_DEFAULT_DECISION_MODEL, ModelRouterDecisionModelConfigKey, ModelRouterEnabledConfigKey } from './modelRouterConfig.js';
-import { NeedsYouDecisionsConfigKey, InboxPrioritiesDecisionsConfigKey } from './agentDecisions.js';
 
 // ---- Schema builder --------------------------------------------------------
 
@@ -756,13 +755,6 @@ export const AgentHostGitTurnCheckpointsConfigKey = 'gitTurnCheckpoints';
  */
 export const AgentHostOverlapProviderPreparationConfigKey = 'overlapProviderPreparation';
 
-/**
- * Root config key forwarded from the renderer's
- * `chat.agentHost.experimental.prewarmSessions` setting. When `true`, a new
- * Copilot draft starts its SDK session and MCP servers before the first send.
- */
-export const AgentHostPrewarmSessionsConfigKey = 'prewarmSessions';
-
 export const AgentHostShowExternalSessionsConfigKey = 'showExternalSessions';
 
 export { ChatExternalSessionsMode as AgentHostExternalSessionsMode };
@@ -1234,29 +1226,11 @@ export const platformRootSchema = createSchema({
 		description: localize('agentHost.config.modelRouterDecisionModel.description', "The id of the decision model that picks a model router's route for each turn. Empty uses the default decision model."),
 		default: MODEL_ROUTER_DEFAULT_DECISION_MODEL,
 	}),
-	[NeedsYouDecisionsConfigKey]: schemaProperty<boolean>({
-		type: 'boolean',
-		title: localize('agentHost.config.needsYouDecisions.title', "Needs You Decisions"),
-		description: localize('agentHost.config.needsYouDecisions.description', "Whether directly connected clients may ask Copilot decision models with the host's account whether a finished session needs the user."),
-		default: false,
-	}),
-	[InboxPrioritiesDecisionsConfigKey]: schemaProperty<boolean>({
-		type: 'boolean',
-		title: localize('agentHost.config.inboxPrioritiesDecisions.title', "Inbox Priorities Decisions"),
-		description: localize('agentHost.config.inboxPrioritiesDecisions.description', "Whether directly connected clients may ask Copilot decision models with the host's account which of the user's priorities a session matches."),
-		default: false,
-	}),
 	[AgentHostOverlapProviderPreparationConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
 		title: localize('agentHost.config.overlapProviderPreparation.title', "Overlap Provider Preparation"),
 		description: localize('agentHost.config.overlapProviderPreparation.description', "Whether agents prepare their session for a turn while the turn-start checkpoint is captured, instead of after it."),
 		default: false,
-	}),
-	[AgentHostPrewarmSessionsConfigKey]: schemaProperty<boolean>({
-		type: 'boolean',
-		title: localize('agentHost.config.prewarmSessions.title', "Prewarm Sessions"),
-		description: localize('agentHost.config.prewarmSessions.description', "Whether new Copilot chats start their runtime and MCP servers before the first message."),
-		default: true,
 	}),
 	[AgentHostShowExternalSessionsConfigKey]: schemaProperty<ChatExternalSessionsMode>({
 		type: 'string',

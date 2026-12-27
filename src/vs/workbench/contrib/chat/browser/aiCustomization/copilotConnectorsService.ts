@@ -17,7 +17,6 @@ import { equals } from '../../../../../base/common/objects.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
 import { gitHubCopilotResource } from '../../../../../platform/agentHost/common/githubEndpoints.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { CustomizationMarketplaceMediaType, ICustomizationMarketplaceEntry, ICustomizationMarketplaceProvider, ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
@@ -205,11 +204,6 @@ export interface ICopilotConnectorsService {
 	 * scopes, requesting consent for that account when needed, and resolves to that session.
 	 */
 	authorize(token: CancellationToken): Promise<AuthenticationSession>;
-	/**
-	 * Reconciles live Agent Host sessions with the current Connector authorization. A named Connector also
-	 * restarts its servers, so they use the session credential rebound by {@link authorize}.
-	 */
-	refreshAgentHostSessions(forceConnectorName?: string): Promise<void>;
 	getConnectors(token: CancellationToken): Promise<readonly ICopilotConnector[]>;
 	/** Reads the catalog and its source/account validity token atomically. */
 	getConnectorsSnapshot(token: CancellationToken): Promise<ICopilotConnectorsSnapshot>;
@@ -252,7 +246,6 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		@IProductService private readonly productService: IProductService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IOpenerService private readonly openerService: IOpenerService,
-		@IAgentHostService private readonly agentHostService: IAgentHostService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
 	) {
@@ -432,11 +425,8 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 				return this._connectors;
 			}
 			this._lastRefreshTime = Date.now();
-			const connectedMembershipChanged = this.setConnectors(connectors, true, scoped);
+			this.setConnectors(connectors, true, scoped);
 			this.reportCatalogSnapshot(this._connectors, scoped ? 'scoped' : 'unscoped');
-			if (connectedMembershipChanged) {
-				await this.refreshAgentHostConnectorSessions();
-			}
 			return this._connectors;
 		} finally {
 			operation.dispose();
@@ -490,7 +480,6 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		}
 		const initialStatus = connectors.find(connector => connector.name === name)?.connectionStatus;
 		if (initialStatus === 'connected') {
-			await this.refreshAgentHostConnectorSessions(name);
 			return undefined;
 		}
 		const document = await this.withClient(
@@ -671,15 +660,11 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			return;
 		}
 		this.authenticationAccountId = authenticationAccountId;
-		const connectorAuthorizationChanged = this.updateConnectorAuthorizationSessions(event, authenticationAccountId);
+		this.updateConnectorAuthorizationSessions(event, authenticationAccountId);
 		this.resetCatalogContext();
-		if (connectorAuthorizationChanged) {
-			void this.refreshAgentHostConnectorSessions();
-		}
 	}
 
-	private updateConnectorAuthorizationSessions(event: AuthenticationSessionsChangeEvent, accountId: string): boolean {
-		const wasAuthorized = this.connectorAuthorizationSessionIds.size > 0;
+	private updateConnectorAuthorizationSessions(event: AuthenticationSessionsChangeEvent, accountId: string): void {
 		for (const session of event.removed ?? []) {
 			this.connectorAuthorizationSessionIds.delete(session.id);
 		}
@@ -690,7 +675,6 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 				this.connectorAuthorizationSessionIds.delete(session.id);
 			}
 		}
-		return wasAuthorized !== (this.connectorAuthorizationSessionIds.size > 0);
 	}
 
 	private replaceConnectorAuthorizationSessions(sessions: readonly AuthenticationSession[], accountId: string): void {
@@ -870,33 +854,14 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		};
 	}
 
-	private setConnectors(connectors: readonly ICopilotConnector[], connectionStateKnown: boolean, connectionStateAuthorized = false): boolean {
-		const previousConnected = this._connectionStateAuthorized ? connectedConnectorConfigurations(this._connectors) : [];
-		const nextConnected = connectionStateAuthorized ? connectedConnectorConfigurations(connectors) : [];
-		const connectedMembershipChanged = connectionStateAuthorized && (!this._connectionStateAuthorized || !equals(previousConnected, nextConnected));
+	private setConnectors(connectors: readonly ICopilotConnector[], connectionStateKnown: boolean, connectionStateAuthorized = false): void {
 		if (equals(this._connectors, connectors) && this._connectionStateKnown === connectionStateKnown && this._connectionStateAuthorized === connectionStateAuthorized) {
-			return false;
+			return;
 		}
 		this._connectors = connectors;
 		this._connectionStateKnown = connectionStateKnown;
 		this._connectionStateAuthorized = connectionStateAuthorized;
 		this._onDidChange.fire();
-		return connectedMembershipChanged;
-	}
-
-	refreshAgentHostSessions(forceConnectorName?: string): Promise<void> {
-		return this.refreshAgentHostConnectorSessions(forceConnectorName);
-	}
-
-	private async refreshAgentHostConnectorSessions(forceConnectorName?: string): Promise<void> {
-		if (!this.isEnabled() || this._store.isDisposed || !this.agentHostService.refreshCopilotConnectorSessions) {
-			return;
-		}
-		try {
-			await this.agentHostService.refreshCopilotConnectorSessions(forceConnectorName);
-		} catch (error) {
-			this.logService.warn('[CopilotConnectorsService] Unable to refresh live Agent Host sessions', error);
-		}
 	}
 
 	override dispose(): void {
@@ -987,13 +952,6 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 
 function getAccountIdentity(account: IGitHubDefaultAccount | undefined): string | undefined {
 	return account ? JSON.stringify([account.authenticationProvider.id, account.authenticationProvider.enterprise, account.accountName, account.sessionId]) : undefined;
-}
-
-function connectedConnectorConfigurations(connectors: readonly ICopilotConnector[]): string[] {
-	return connectors
-		.filter(connector => connector.connectionStatus === 'connected')
-		.map(connector => JSON.stringify([connector.name, connector.displayName, connector.mcpServers.map(server => [server.name, server.type, server.url?.toString()]).sort()]))
-		.sort();
 }
 
 function toCopilotConnectorsError(error: unknown, timedOut: boolean): CopilotConnectorsError {

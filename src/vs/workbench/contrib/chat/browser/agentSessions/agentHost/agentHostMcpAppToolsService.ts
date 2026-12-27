@@ -11,13 +11,12 @@ import { Event } from '../../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../../base/common/map.js';
 import { equals } from '../../../../../../base/common/objects.js';
-import { autorun, derivedOpts, IObservable, observableSignalFromEvent, observableValue, transaction } from '../../../../../../base/common/observable.js';
+import { autorun, derivedOpts, IObservable, observableValue, transaction } from '../../../../../../base/common/observable.js';
 import { getComparisonKey, isEqual } from '../../../../../../base/common/resources.js';
 import { hasKey } from '../../../../../../base/common/types.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../../base/common/uuid.js';
 import { localize } from '../../../../../../nls.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { withAgentToolOrigin } from '../../../../../../platform/agentHost/common/meta/agentToolDefinitionMeta.js';
 import type { ToolDefinition } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
@@ -128,12 +127,9 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 		@ILanguageModelToolsService private readonly _toolsService: ILanguageModelToolsService,
 		@ILogService private readonly _logService: ILogService,
 		@IChatService private readonly _chatService: IChatService,
-		@IAgentHostConnectionsService private readonly _connectionsService: IAgentHostConnectionsService,
 	) {
 		super();
-		const sessionIdentities = observableSignalFromEvent(this, this._connectionsService.onDidChangeSessionResolution);
 		this._register(autorun(reader => {
-			sessionIdentities.read(reader);
 			const tools = new ResourceMap<Map<string, MCP.Tool>>();
 			for (const app of this._apps.read(reader)) {
 				const sessionResource = this.getToolSessionResource(app.sessionResource);
@@ -230,11 +226,7 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 
 	/** Shares the tool namespace through authoritative identities without changing per-chat model ownership. */
 	getToolSessionResource(sessionResource: URI): URI {
-		const parent = getAgentHostSessionResource(sessionResource);
-		const identity = this._connectionsService.resolveSessionResourceIdentity(parent);
-		return identity?.backendSessionIsAdvertised
-			? this._connectionsService.findSessionResource(identity.backendSession, identity.connectionAuthority) ?? parent
-			: parent;
+		return getAgentHostSessionResource(sessionResource);
 	}
 
 	private _updateTools(tools: ResourceMap<Map<string, MCP.Tool>>): void {

@@ -36,7 +36,6 @@ import { InMemoryStorageService, IStorageService } from '../../../../../../../pl
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
-import { ICodexAccountService } from '../../../../../../services/agentHost/browser/codexAccountService.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestContextService } from '../../../../../../test/common/workbenchTestServices.js';
 import { AgentSessionProviders, AgentSessionTarget, getAgentSessionProviderDescription } from '../../../../browser/agentSessions/agentSessions.js';
@@ -230,7 +229,6 @@ suite('SessionTypePickerActionItem', () => {
 		instantiation.stub(IWorkspaceContextService, new TestContextService());
 		instantiation.stub(IChatEntitlementService, new TestChatEntitlementService());
 		instantiation.stub(ILanguageModelsService, { getLanguageModelIds: () => [] });
-		instantiation.stub(ICodexAccountService, { account: { status: 'unknown' } });
 		instantiation.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => { } });
 		const action = instantiation.createInstance(MenuItemAction, { id: 'test.harnessPicker', title: 'Harness' }, undefined, undefined, undefined, undefined);
 		const picker = store.add(instantiation.createInstance(SessionTypePickerActionItem, action, position, {

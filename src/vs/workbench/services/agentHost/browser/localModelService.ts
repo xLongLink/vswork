@@ -5,16 +5,15 @@
 
 import { structuralEquals } from '../../../../base/common/equals.js';
 import { disposableTimeout } from '../../../../base/common/async.js';
-import { Event, Relay } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { autorun, derivedOpts, IObservable, ISettableObservable, observableFromEventOpts, observableValue } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
-import { IAgentConnection, IAgentHostService } from '../../../../platform/agentHost/common/agentService.js';
+import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
 import { LOCAL_MODEL_REQUEST_KEY, LocalModelUseInAutoSettingId, type ILocalModelConsent, type ILocalModelFamilyV1, type ILocalModelRequest, type ILocalModelStatusV1 } from '../../../../platform/agentHost/common/localModel.js';
 import { readLocalModelStatusFromRootState } from '../../../../platform/agentHost/common/meta/localModelStatus.js';
 import { ActionType } from '../../../../platform/agentHost/common/state/sessionActions.js';
-import { ROOT_STATE_URI, type RootState } from '../../../../platform/agentHost/common/state/sessionState.js';
+import { ROOT_STATE_URI } from '../../../../platform/agentHost/common/state/sessionState.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
@@ -52,30 +51,21 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 	private readonly _pendingStopIds = new WeakMap<IAgentConnection, IObservable<ReadonlySet<string>>>();
 	/** Drops each pending stop that never took effect. */
 	private readonly _pendingStopTimeouts = this._register(new DisposableMap<string>());
-	/** Root state changes of the ambient host, which swaps its protocol client on every restart. */
-	private readonly _ambientRootStateChanges: Event<unknown>;
 	private _interactionHandler: ILocalModelInteractionHandler | undefined;
 
 	constructor(
-		@IAgentHostService private readonly _agentHostService: IAgentHostService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILogService private readonly _logService: ILogService,
 	) {
 		super();
-		const relay = this._register(new Relay<RootState>());
-		const bind = () => { relay.input = this._agentHostService.rootState.onDidChange; };
-		bind();
-		this._register(this._agentHostService.onAgentHostStart(bind));
-		this._ambientRootStateChanges = Event.any<unknown>(relay.event, this._agentHostService.onAgentHostStart);
 	}
 
 	getStatus(connection: IAgentConnection): IObservable<ILocalModelStatusV1 | undefined> {
 		let status = this._statusByConnection.get(connection);
 		if (!status) {
-			const onDidChange = connection === this._agentHostService ? this._ambientRootStateChanges : connection.rootState.onDidChange;
 			status = observableFromEventOpts<ILocalModelStatusV1 | undefined, unknown>(
 				{ owner: this, debugName: 'localModelStatus', equalsFn: structuralEquals },
-				onDidChange,
+				connection.rootState.onDidChange,
 				() => readLocalModelStatusFromRootState(connection.rootState.value),
 			);
 			this._statusByConnection.set(connection, status);

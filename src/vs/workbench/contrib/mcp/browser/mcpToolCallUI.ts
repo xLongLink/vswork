@@ -5,16 +5,12 @@
 
 import { Gesture } from '../../../../base/browser/touch.js';
 import { decodeBase64 } from '../../../../base/common/buffer.js';
-import { cancelOnDispose, CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
-import { CancellationError } from '../../../../base/common/errors.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
-import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, observableFromEvent, waitForState } from '../../../../base/common/observable.js';
+import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+import { derived, IObservable, observableFromEvent } from '../../../../base/common/observable.js';
 import { isMobile, isWeb, locale } from '../../../../base/common/platform.js';
 import { hasKey } from '../../../../base/common/types.js';
-import { localize } from '../../../../nls.js';
-import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { IAgentHostConnectionsService } from '../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ColorScheme } from '../../../../platform/theme/common/theme.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
@@ -165,116 +161,8 @@ class LocalMcpAppCallTransport extends Disposable implements IMcpAppCallTranspor
 }
 
 /**
- * AHP transport: routes requests over the `mcp://` side channel through the
- * Agent Host connection identified by the render data's authority, and filters
- * {@link IAgentConnection.onMcpNotification} down to this channel.
- *
- * Used for MCP servers owned by an agent host (e.g. Copilot CLI).
- */
-class AhpMcpAppCallTransport extends Disposable implements IMcpAppCallTransport {
-	private readonly _onNotification = this._register(new Emitter<{ readonly method: string; readonly params?: unknown }>());
-	readonly onNotification: Event<{ readonly method: string; readonly params?: unknown }> = this._onNotification.event;
-	private readonly _connectionListener = this._register(new MutableDisposable());
-	private readonly _disposeToken = cancelOnDispose(this._store);
-	private _connection: IAgentConnection | undefined;
-
-	constructor(
-		private readonly _uiData: Extract<IMcpToolCallUIData, { kind: 'agentHost' }>,
-		private readonly _channel: string,
-		@IAgentHostConnectionsService private readonly _agentHostConnectionsService: IAgentHostConnectionsService,
-	) {
-		super();
-		this._register(this._agentHostConnectionsService.onDidChangeConnections(() => this._updateConnection()));
-		this._updateConnection();
-	}
-
-	private _updateConnection(): void {
-		const connection = this._agentHostConnectionsService.getConnectionByAuthority(this._uiData.connectionAuthority);
-		if (this._connection === connection) {
-			return;
-		}
-		this._connection = connection;
-		this._connectionListener.value = connection?.onMcpNotification(n => {
-			if (n.channel === this._channel) {
-				this._onNotification.fire({ method: n.method, params: n.params });
-			}
-		});
-	}
-
-	private _getConnection(): IAgentConnection {
-		this._updateConnection();
-		if (!this._connection) {
-			throw new Error(localize('mcpApp.agentHostConnectionUnavailable', "The Agent Host connection is no longer available."));
-		}
-		return this._connection;
-	}
-
-	async log(params: MCP.LoggingMessageNotificationParams): Promise<void> {
-		// Notifications are one-way; the AHP `mcp://` channel accepts
-		// `notifications/message` from the client. We use the request
-		// path here for symmetry (the host treats `notifications/message`
-		// the same regardless of how it arrived). Failures are swallowed
-		// to avoid surfacing log-pipe errors to the App.
-		try {
-			await this._getConnection().handleMcpRequest(this._channel, 'notifications/message', params as unknown as Record<string, unknown>);
-		} catch {
-			// no-op
-		}
-	}
-
-	async loadResource(token: CancellationToken): Promise<IMcpAppResourceContent> {
-		const disposables = new DisposableStore();
-		const cancellation = disposables.add(new CancellationTokenSource(token));
-		disposables.add(this._disposeToken.onCancellationRequested(() => cancellation.cancel()));
-		try {
-			if (token.isCancellationRequested || this._disposeToken.isCancellationRequested) {
-				throw new CancellationError();
-			}
-			const availableConnection = observableFromEvent(this, this._agentHostConnectionsService.onDidChangeConnections, () => {
-				this._updateConnection();
-				return this._connection;
-			});
-			let connection: IAgentConnection | undefined;
-			do {
-				await waitForState(availableConnection, connection => !!connection, undefined, cancellation.token);
-				if (cancellation.token.isCancellationRequested) {
-					throw new CancellationError();
-				}
-				this._updateConnection();
-				connection = this._connection;
-			} while (!connection);
-			const result = await connection.handleMcpRequest(this._channel, 'resources/read', { uri: this._uiData.resourceUri }) as MCP.ReadResourceResult;
-			return readResourceContentToHtml(result.contents);
-		} finally {
-			cancellation.cancel();
-			disposables.dispose();
-		}
-	}
-
-	async callTool(params: MCP.CallToolRequestParams, _token: CancellationToken): Promise<MCP.CallToolResult> {
-		const result = await this._getConnection().handleMcpRequest(this._channel, 'tools/call', { ...params, arguments: params.arguments || {} }) as MCP.CallToolResult;
-		return result;
-	}
-
-	async readResource(uri: string, _token: CancellationToken): Promise<MCP.ReadResourceResult> {
-		const result = await this._getConnection().handleMcpRequest(this._channel, 'resources/read', { uri }) as MCP.ReadResourceResult;
-		return result;
-	}
-
-	async sampling(params: MCP.CreateMessageRequest['params'], _token: CancellationToken): Promise<MCP.CreateMessageResult> {
-		const result = await this._getConnection().handleMcpRequest(this._channel, 'sampling/createMessage', params as unknown as Record<string, unknown>) as MCP.CreateMessageResult;
-		return result;
-	}
-}
-
-/**
  * Wrapper class that "upgrades" serializable IMcpToolCallUIData into a functional
  * object that can load UI resources and proxy tool/resource calls back to the MCP server.
- *
- * Selects the underlying transport based on whether the renderer was given
- * an AHP `mcp://` channel — agent-host-resident servers route through the
- * owning Agent Host connection, everything else uses the local
- * {@link IMcpService}.
  */
 export class McpToolCallUI extends Disposable {
 	/**
@@ -295,10 +183,11 @@ export class McpToolCallUI extends Disposable {
 	) {
 		super();
 
+		if (_uiData.kind === 'agentHost') {
+			throw new Error('Agent Host MCP apps are unavailable');
+		}
 		this._transport = this._register(
-			_uiData.kind === 'agentHost'
-				? instantiationService.createInstance(AhpMcpAppCallTransport, _uiData, _uiData.channel)
-				: instantiationService.createInstance(LocalMcpAppCallTransport, _uiData)
+			instantiationService.createInstance(LocalMcpAppCallTransport, _uiData)
 		);
 		this.onNotification = this._transport.onNotification;
 

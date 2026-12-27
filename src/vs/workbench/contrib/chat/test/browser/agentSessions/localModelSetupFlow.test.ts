@@ -103,7 +103,7 @@ suite('LocalModelSetupFlow', () => {
 		disposables.add({ dispose: () => connection.dispose() });
 		const active: ILocalModelFamilyV1 = { ...otherFamily, usage: { runningStreams: 2, boundDirectChats: 2, liveAutoRoutes: 1 } };
 		connection.setStatus(createStatus([installedFamily, active], { active: { familyId: active.familyId, contentId: 'q1', servingGeneration: 1, server: 'ready', drain: { runningStreams: 2 } } }));
-		const service = disposables.add(new LocalModelService(connection, new TestConfigurationService(), new NullLogService()));
+		const service = disposables.add(new LocalModelService(new TestConfigurationService(), new NullLogService()));
 		const dialogs = new ScriptedDialogService();
 		disposables.add(service.registerInteractionHandler(new LocalModelSetupFlow(dialogs)));
 		dialogs.answers.push(false, true, false);

@@ -19,7 +19,6 @@ import { IAccessibilityService } from '../../../../../platform/accessibility/com
 import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
 import { autoModeTiers, defaultAutoModeTier, getAutoModeTierDescription, getAutoModeTierLabel } from '../../../../../platform/agentHost/common/autoModeTiers.js';
 import { ILocalModelContextV1, ILocalModelFamilyV1, ILocalModelStatusV1, LOCAL_MODEL_SENTINEL_PROVIDER_NAME, LocalModelEnabledSettingId } from '../../../../../platform/agentHost/common/localModel.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
 import { getReasoningEffortDescription, getReasoningEffortLabel } from '../../../../../platform/agentHost/common/reasoningEffort.js';
 import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
@@ -742,7 +741,6 @@ function renderInputPicker(context: ComponentFixtureContext, initialModel = COPI
 					getStatus: () => constObservable(onDevice.status),
 					getPendingStops: () => constObservable<ReadonlySet<string>>(new Set()),
 				}));
-				registration.defineInstance(IAgentHostService, upcastPartial<IAgentHostService>({}));
 				registration.defineInstance(ITerminalService, upcastPartial<ITerminalService>({}));
 				registration.defineInstance(IContextKeyService, new ChatEnabledContextKeyService());
 			}

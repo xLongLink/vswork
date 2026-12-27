@@ -91,7 +91,6 @@ import { AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING, COPILOT_SKILL_URI_SCHEME,
 import { ChatRequestDynamicVariablePart, ChatRequestSlashPromptPart } from '../../../common/requestParser/chatParserTypes.js';
 import { NullLanguageModelsService } from '../languageModels.js';
 import { ICanvasContext } from '../../../../canvases/common/canvas.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 
 const chatAgentWithUsedContextId = 'ChatProviderWithUsedContext';
 const chatAgentWithUsedContext: IChatAgent = {
@@ -229,7 +228,6 @@ suite('ChatService', () => {
 		instantiationService.stub(ICommandService, { executeCommand: async () => undefined });
 		instantiationService.stub(IChatService, new MockChatService());
 		instantiationService.stub(IChatSessionsService, new MockChatSessionsService());
-		instantiationService.stub(IAgentHostConnectionsService, { resolveSessionResourceIdentity: () => undefined });
 		instantiationService.stub(ILanguageModelsService, new NullLanguageModelsService());
 		instantiationService.stub(IEnvironmentService, { workspaceStorageHome: URI.file('/test/path/to/workspaceStorage') });
 		instantiationService.stub(ILifecycleService, { onWillShutdown: Event.None });
@@ -542,9 +540,6 @@ suite('ChatService', () => {
 				provideChatSessionContent: async resource => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose() { } }),
 			}));
 			instantiationService.stub(IChatSessionsService, sessions);
-			instantiationService.stub(IAgentHostConnectionsService, {
-				resolveSessionResourceIdentity: resource => ({ connectionAuthority: 'private-host', backendSession: resource.with({ scheme: 'copilotcli', fragment: '' }) }),
-			});
 			const events: Record<string, unknown>[] = [];
 			instantiationService.stub(ITelemetryService, {
 				publicLog2: (name, data) => {
@@ -583,11 +578,11 @@ suite('ChatService', () => {
 			assert.deepStrictEqual(selected.map(event => ({
 				action: event.action, source: event.source, agentSessionId: event.agentSessionId, chatSessionId: event.chatSessionId,
 			})), adopt ? [
-				{ action: 'remove', source: 'adoptRequest', agentSessionId: 'source', chatSessionId: 'source#peer-one' },
-				{ action: 'add', source: 'adoptRequest', agentSessionId: 'target', chatSessionId: 'target#peer-two' },
+				{ action: 'remove', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
+				{ action: 'add', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'target#peer-two' },
 			] : [
-				{ action: 'add', source: 'sendRequest', agentSessionId: 'source', chatSessionId: 'source#peer-one' },
-				{ action: 'remove', source: 'sendRequestComplete', agentSessionId: 'source', chatSessionId: 'source#peer-one' },
+				{ action: 'add', source: 'sendRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
+				{ action: 'remove', source: 'sendRequestComplete', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
 			]);
 			if (adopt) {
 				await service.cancelCurrentRequestForSession(target, 'testCleanup');
@@ -7462,13 +7457,10 @@ suite('ChatService', () => {
 			assert.strictEqual(interruptCalls, 1, 'Interrupt callback should be invoked once');
 		});
 
-		test('correlates Stop with the owning host session and pending request, without counting a no-op Stop', async () => {
+		test('correlates Stop with the chat session and pending request, without counting a no-op Stop', async () => {
 			const events: { name: string; data: Record<string, unknown> | undefined }[] = [];
 			instantiationService.stub(ITelemetryService, {
 				publicLog2: (name, data) => events.push({ name, data }),
-			});
-			instantiationService.stub(IAgentHostConnectionsService, {
-				resolveSessionResourceIdentity: () => ({ connectionAuthority: 'private-host', backendSession: URI.parse('copilotcli:/owner-session') }),
 			});
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', id: 'turn-1', prompt: 'hello', participant: remoteScheme }],
@@ -7484,10 +7476,10 @@ suite('ChatService', () => {
 			await service.cancelCurrentRequestForSession(resource, 'cancelAction');
 			assert.deepStrictEqual(events.filter(event => event.name === 'chat.pendingRequestChange'), [{
 				name: 'chat.pendingRequestChange',
-				data: { action: 'add', source: 'remoteSession', chatSessionId: resource.path.slice(1), agentSessionId: 'owner-session' },
+				data: { action: 'add', source: 'remoteSession', chatSessionId: resource.path.slice(1) },
 			}, {
 				name: 'chat.pendingRequestChange',
-				data: { action: 'remove', source: 'cancelAction', requestId: 'turn-1', chatSessionId: resource.path.slice(1), agentSessionId: 'owner-session' },
+				data: { action: 'remove', source: 'cancelAction', requestId: 'turn-1', chatSessionId: resource.path.slice(1) },
 			}]);
 			assert.strictEqual(events.filter(event => event.name === 'chat.stopCancellationNoop').length, 1);
 		});

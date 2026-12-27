@@ -37,7 +37,6 @@ import { ChatCopyKind, IChatService } from '../../common/chatService/chatService
 import { getAgentHostProviderForTelemetry, IChatSessionsService, isAgentHostSessionResource } from '../../common/chatSessionsService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { getChatSessionTelemetryIds } from '../../common/chatService/chatServiceTelemetry.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IChatRequestViewModel, IChatResponseViewModel, isRequestVM, isResponseVM } from '../../common/model/chatViewModel.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { IChatCodeBlockContextProviderService, IChatWidgetService } from '../chat.js';
@@ -166,7 +165,7 @@ export function registerChatCodeBlockActions(): DisposableStore {
 			const aiEditTelemetryService = accessor.get(IAiEditTelemetryService);
 			const chatService = accessor.get(IChatService);
 			const chatSessionsService = accessor.get(IChatSessionsService);
-			const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource, accessor.get(IAgentHostConnectionsService)) : undefined;
+			const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource) : undefined;
 			await clipboardService.writeText(context.code);
 
 			if (isResponseVM(context.element)) {
@@ -239,7 +238,7 @@ export function registerChatCodeBlockActions(): DisposableStore {
 		const chatService = accessor.get(IChatService);
 		const aiEditTelemetryService = accessor.get(IAiEditTelemetryService);
 		const chatSessionsService = accessor.get(IChatSessionsService);
-		const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource, accessor.get(IAgentHostConnectionsService)) : undefined;
+		const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource) : undefined;
 		const element = context.element;
 		const reportCopy = () => {
 			if (!isResponseVM(element)) {
@@ -412,7 +411,7 @@ export function registerChatCodeBlockActions(): DisposableStore {
 			const chatService = accessor.get(IChatService);
 			const aiEditTelemetryService = accessor.get(IAiEditTelemetryService);
 			const chatSessionsService = accessor.get(IChatSessionsService);
-			const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource, accessor.get(IAgentHostConnectionsService)) : undefined;
+			const sessionTelemetry = isResponseVM(context.element) ? getChatSessionTelemetryIds(context.element.sessionResource) : undefined;
 
 			const editor = await editorService.openEditor({ contents: context.code, languageId: context.languageId, resource: undefined, untitledOrigin: 'chat' } satisfies IUntitledTextResourceEditorInput);
 

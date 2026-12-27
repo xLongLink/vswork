@@ -13,7 +13,6 @@ import { Emitter } from '../../../../../../../../base/common/event.js';
 import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../../base/common/lifecycle.js';
 import { constObservable } from '../../../../../../../../base/common/observable.js';
 import { extUri } from '../../../../../../../../base/common/resources.js';
-import { IAgentHostConnectionsService } from '../../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { URI } from '../../../../../../../../base/common/uri.js';
 import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
@@ -99,9 +98,6 @@ suite('ModelPickerTelemetry', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		let resource = URI.parse('remote-private-host-copilotcli:/session-1');
 		const openedSessions: unknown[] = [];
-		instantiationService.stub(IAgentHostConnectionsService, {
-			resolveSessionResourceIdentity: () => ({ connectionAuthority: 'local', backendSession: URI.parse('copilotcli:/owner-1') }),
-		});
 		const events: { name: string; data: unknown }[] = [];
 		const pickerEvents: { name: string; data: unknown }[] = [];
 		const pickerSessionIds: string[] = [];
@@ -286,7 +282,7 @@ suite('ModelPickerTelemetry', () => {
 						openedSessions.push([normalized.chatSessionId, normalized.agentSessionId]);
 					}
 					if (resource.path === '/session-1') {
-						assert.strictEqual(normalized.agentSessionId, 'owner-1');
+						assert.strictEqual(normalized.agentSessionId, undefined);
 						assert.strictEqual(normalized.chatSessionId, 'session-1');
 					}
 					delete normalized.agentSessionId;
@@ -436,15 +432,15 @@ suite('ModelPickerTelemetry', () => {
 		});
 	}
 
-	test('picker opens track the active chat and resolved owner across peer and draft switches', () => {
+	test('picker opens track the active chat across peer and draft switches', () => {
 		const result = createPicker();
 		for (const path of ['owner#peer-one', 'owner#peer-two', 'untitled-draft']) {
 			result.reopenFor(URI.parse(`agent-host-copilotcli:/${path}`));
 		}
 		assert.deepStrictEqual(result.openedSessions, [
-			['session-1', 'owner-1'],
-			['agent-host-copilotcli:/owner#peer-one', 'owner-1'],
-			['agent-host-copilotcli:/owner#peer-two', 'owner-1'],
+			['session-1', undefined],
+			['agent-host-copilotcli:/owner#peer-one', undefined],
+			['agent-host-copilotcli:/owner#peer-two', undefined],
 			['agent-host-copilotcli:/untitled-draft', undefined],
 		]);
 	});

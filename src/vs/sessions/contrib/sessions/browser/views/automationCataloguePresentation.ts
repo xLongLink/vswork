@@ -5,8 +5,6 @@
 
 import { groupByMap } from '../../../../../base/common/collections.js';
 import { localize } from '../../../../../nls.js';
-import { agentHostAuthority, normalizeRemoteAgentHostAddress } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { getEntryAddress, IRemoteAgentHostConnectionInfo, IRemoteAgentHostEntry, RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { type IAutomationDescriptor, type IAutomationRun, type IAutomationSchedule, isAutomationVisible } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import type { IAutomationProviderDescriptor } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { automationTriggerSummary } from '../../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
@@ -29,13 +27,6 @@ export function formatAutomationRunStatus(run: IAutomationRun): string {
 		case 'failed':
 			return localize('automationsAccessibleView.failed', "Failed");
 	}
-}
-
-export function getConnectedAutomationRemoteCount(entries: readonly IRemoteAgentHostEntry[], connections: readonly IRemoteAgentHostConnectionInfo[]): number {
-	const connectedAddresses = new Set(connections
-		.filter(connection => RemoteAgentHostConnectionStatus.isConnected(connection.status))
-		.map(connection => normalizeRemoteAgentHostAddress(connection.address)));
-	return entries.filter(entry => connectedAddresses.has(normalizeRemoteAgentHostAddress(getEntryAddress(entry)))).length;
 }
 
 export function formatSchedule(schedule: IAutomationSchedule): string {
@@ -100,29 +91,16 @@ export function hasEmptyAutomationSection(automations: readonly IAutomationDescr
 }
 
 export interface IAutomationRemoteStatusPresentation {
-	readonly tunnelEntries: readonly IRemoteAgentHostEntry[];
-	readonly replacedTunnelProviderIds: ReadonlySet<string>;
 	readonly visibleUnavailableProviders: readonly IAutomationProviderDescriptor[];
 	readonly suppressedAllReasons: boolean;
 }
 
 export function getAutomationRemoteStatusPresentation(
 	unavailableProviders: readonly IAutomationProviderDescriptor[],
-	configuredEntries: readonly IRemoteAgentHostEntry[],
-	replaceTunnelWarnings: boolean,
 ): IAutomationRemoteStatusPresentation {
-	const tunnelEntries = configuredEntries.filter(entry => entry.connection.type === RemoteAgentHostEntryType.Tunnel);
-	const tunnelProviderIds = new Set(tunnelEntries.map(entry => `agenthost-${agentHostAuthority(getEntryAddress(entry))}`));
-	const replacedTunnelProviderIds = new Set(replaceTunnelWarnings
-		? unavailableProviders
-			.filter(provider => provider.unavailableReasonCode === 'disconnected' && tunnelProviderIds.has(provider.id))
-			.map(provider => provider.id)
-		: []);
 	const visibleUnavailableProviders = unavailableProviders.filter(provider =>
 		provider.unavailableReasonCode !== 'disconnected');
 	return {
-		tunnelEntries,
-		replacedTunnelProviderIds,
 		visibleUnavailableProviders,
 		suppressedAllReasons: unavailableProviders.length > 0 && visibleUnavailableProviders.length === 0,
 	};

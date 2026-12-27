@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../platform/agentHost/common/agentHostConnectionsService.js';
+import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../platform/agentHost/common/agentHostSessionType.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Event } from '../../../../base/common/event.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
@@ -291,9 +291,7 @@ export interface IAgentHostSessionsProvider extends ISessionsProvider {
 	/**
 	 * Establish (or re-establish) the connection for this host on demand.
 	 * Tears down any existing connection first. Present on remote providers
-	 * that manage their own transport (e.g. tunnel relay); providers that
-	 * use the generic {@link IRemoteAgentHostService} reconnect flow may
-	 * leave this undefined.
+	 * that manage their own transport.
 	 */
 	connect?(): Promise<void>;
 	/**

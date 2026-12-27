@@ -11,7 +11,7 @@ import { mock, upcastPartial } from '../../../../../../../../base/test/common/mo
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
 import { ActionListItemKind, IActionListItem } from '../../../../../../../../platform/actionWidget/browser/actionList.js';
 import { IActionWidgetDropdownAction } from '../../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { IAgentConnection, IAgentHostService } from '../../../../../../../../platform/agentHost/common/agentService.js';
+import { IAgentConnection } from '../../../../../../../../platform/agentHost/common/agentService.js';
 import { ILocalModelConsent, ILocalModelFamilyV1, ILocalModelStatusV1, LocalModelEnabledSettingId } from '../../../../../../../../platform/agentHost/common/localModel.js';
 import { ICommandService } from '../../../../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
@@ -585,7 +585,7 @@ suite('ModelPickerLocalModelItems', () => {
 	});
 
 	suite('ModelPickerLocalModels', () => {
-		const localConnection = upcastPartial<IAgentHostService>({});
+		const localConnection = upcastPartial<IAgentConnection>({});
 		const remoteConnection = upcastPartial<IAgentConnection>({});
 
 		function createController(options: { enabled?: boolean; chatEnabled?: boolean; connection?: IAgentConnection; status?: ILocalModelStatusV1 } = {}) {
@@ -594,7 +594,6 @@ suite('ModelPickerLocalModelItems', () => {
 			const { service, calls, consents } = createLocalModelService(new Map([[localConnection as IAgentConnection, localStatus]]), pendingStops);
 			const instantiationService = store.add(new TestInstantiationService());
 			instantiationService.stub(ILocalModelService, service);
-			instantiationService.stub(IAgentHostService, localConnection);
 			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [LocalModelEnabledSettingId]: options.enabled ?? true }));
 			const chatEnabled = options.chatEnabled ?? true;
 			instantiationService.stub(IContextKeyService, new class extends MockContextKeyService { override contextMatchesRules() { return chatEnabled; } }());
@@ -605,7 +604,7 @@ suite('ModelPickerLocalModelItems', () => {
 			instantiationService.stub(ITelemetryService, telemetry);
 			instantiationService.stub(ILogService, new NullLogService());
 			const events: string[] = [];
-			const controller = store.add(instantiationService.createInstance(ModelPickerLocalModels, options.connection, event => events.push(`${event.action}:${event.fromReadiness}:${event.installedFamilies}`)));
+			const controller = store.add(instantiationService.createInstance(ModelPickerLocalModels, options.connection ?? localConnection, event => events.push(`${event.action}:${event.fromReadiness}:${event.installedFamilies}`)));
 			return { controller, calls, consents, events, localStatus, telemetry, pendingStops };
 		}
 
@@ -711,7 +710,7 @@ suite('ModelPickerLocalModelItems', () => {
 	suite('ModelPickerWidget selection', () => {
 
 		function createPicker() {
-			const localConnection = upcastPartial<IAgentHostService>({});
+			const localConnection = upcastPartial<IAgentConnection>({});
 			const family = createFamily({ install });
 			const status = observableValue<ILocalModelStatusV1 | undefined>('status', createStatus([family, { ...otherFamily, context: qwenContext }], activeFor(otherFamily.familyId)));
 			const { service, calls } = createLocalModelService(new Map([[localConnection as IAgentConnection, status]]));
@@ -758,7 +757,6 @@ suite('ModelPickerLocalModelItems', () => {
 			instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [LocalModelEnabledSettingId]: true }));
 			instantiationService.stub(ILocalModelService, service);
-			instantiationService.stub(IAgentHostService, localConnection);
 			instantiationService.stub(IContextKeyService, new class extends MockContextKeyService { override contextMatchesRules() { return true; } }());
 
 			const selections: string[] = [];
@@ -767,6 +765,7 @@ suite('ModelPickerLocalModelItems', () => {
 				setModel: () => { },
 				getModels: () => models,
 				getSessionType: () => SessionType.AgentHostCopilot,
+				getLocalModelConnection: () => localConnection,
 				getPresentationOptions: () => ({
 					showManageModelsAction: false, showUnavailableFeatured: false,
 					showAutoModel: true, showModelIcon: false,

@@ -5,8 +5,7 @@
 
 import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../agentHostConnectionsService.js';
-import { isRemoteAgentHostSessionType } from '../../agentHostSessionType.js';
+import { isRemoteAgentHostSessionType, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../agentHostSessionType.js';
 import { readSessionSpawnDepth, withSessionSpawnDepth } from '../../state/sessionState.js';
 import { toAgentMessageDelegationMeta } from './agentMessageDelegationMeta.js';
 

@@ -10,7 +10,6 @@ import { constObservable, observableValue } from '../../../../../base/common/obs
 import { ExtUri } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -19,7 +18,6 @@ import { IOpenerService, OpenOptions } from '../../../../../platform/opener/comm
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IExtensionRemoteAgentHost, IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { IRemoteAgentHostEntry, IRemoteAgentHostService } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import { AutomationCatalogueState, IAutomationProviderConfiguration, IAutomationProviderDescriptor, IAutomationRefreshOptions, IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
@@ -91,7 +89,6 @@ export function setupModalHistoryServices(instantiationService: TestInstantiatio
 		override readonly pendingResponseVersion = constObservable(0);
 		override hasPendingResponse() { return false; }
 	}());
-	instantiationService.stub(IAgentHostConnectionsService, new class extends mock<IAgentHostConnectionsService>() { }());
 	instantiationService.stub(createDecorator<object>('agentSessions'), { model: { observeSession: () => constObservable(undefined) } });
 	const opened: { resource: string; options: OpenOptions | undefined }[] = [];
 	instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() {
@@ -145,16 +142,6 @@ export class TableAutomationService extends mock<IAutomationService>() {
 	/** Automations on the `cloud` provider are cloud automations. */
 	override getProviderConfiguration(providerId: string | undefined): IAutomationProviderConfiguration | undefined {
 		return providerId === 'cloud' ? upcastPartial<IAutomationProviderConfiguration>({ timeZone: 'UTC' }) : undefined;
-	}
-}
-
-export class TableRemoteService extends mock<IRemoteAgentHostService>() {
-	override readonly onDidChangeConfiguredEntries = Event.None;
-	override readonly onDidChangeConnections = Event.None;
-	override readonly connections = [];
-
-	constructor(override readonly configuredEntries: readonly IRemoteAgentHostEntry[] = []) {
-		super();
 	}
 }
 

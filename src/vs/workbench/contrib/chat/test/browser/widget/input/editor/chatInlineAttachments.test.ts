@@ -31,7 +31,6 @@ import { MoveLinesCommand } from '../../../../../../../../editor/contrib/linesOp
 import { CopyLinesCommand } from '../../../../../../../../editor/contrib/linesOperations/browser/copyLinesCommand.js';
 import { createCodeEditorServices, instantiateTestCodeEditor } from '../../../../../../../../editor/test/browser/testCodeEditor.js';
 import { instantiateTextModel } from '../../../../../../../../editor/test/common/testTextModel.js';
-import { IAgentHostConnectionsService } from '../../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IConfigurationService } from '../../../../../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../../../../../platform/contextkey/common/contextkey.js';
 import { ContextKeyService } from '../../../../../../../../platform/contextkey/browser/contextKeyService.js';
@@ -120,10 +119,6 @@ suite('ChatInlineAttachments', () => {
 		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
 			onDidShowContextMenu: Event.None,
 			onDidHideContextMenu: Event.None,
-		}));
-
-		instantiationService.stub(IAgentHostConnectionsService, upcastPartial<IAgentHostConnectionsService>({
-			resolveSessionResourceIdentity: () => undefined,
 		}));
 		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
 			override readonly extensions = [];

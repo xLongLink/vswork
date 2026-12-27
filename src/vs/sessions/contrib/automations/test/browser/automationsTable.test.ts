@@ -21,8 +21,6 @@ import { IAgentPlugin, IAgentPluginService } from '../../../../../workbench/cont
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IMissionControlEnvironmentService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IExtensionRemoteAgentHostsService } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { getEntryAddress, IRemoteAgentHostEntry, IRemoteAgentHostService, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { agentHostAuthority } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -37,7 +35,6 @@ import { AutomationCatalogueState, AutomationMutationGuard, IAutomationProviderD
 import { IAutomationDialogService, IShowAutomationDialogOptions } from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
 import { IAutomationRunner, IAutomationRunDispatch, IAutomationRunOperation } from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { AutomationsModalCommands } from '../../browser/automationsModalActions.js';
@@ -46,7 +43,7 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { AutomationsModalWidget } from '../../browser/automationsModalWidget.js';
-import { TableAutomationService, TableEnvironmentService, TableExtensionRemoteHostsService, TableRemoteService, tableAutomation, setupModalHistoryServices } from './automationsTableTestUtils.js';
+import { TableAutomationService, TableEnvironmentService, TableExtensionRemoteHostsService, tableAutomation, setupModalHistoryServices } from './automationsTableTestUtils.js';
 import { createDragEvent, fileDataTransfer, ProtectedModeDataTransfer } from './automationDragTestUtils.js';
 import { createTestSession } from '../../../sessions/test/browser/sessionsListTestUtils.js';
 import { SessionArtifactKind, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
@@ -60,7 +57,7 @@ suite('Automations modal table', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** The modal as it opens, on Session history. */
-	function openModal(applyCommand = false, initialAutomations?: readonly IAutomationDescriptor[], remoteAgentHostService: IRemoteAgentHostService = new TableRemoteService(), plugins: readonly IAgentPlugin[] = []) {
+	function openModal(applyCommand = false, initialAutomations?: readonly IAutomationDescriptor[], plugins: readonly IAgentPlugin[] = []) {
 		const container = dom.append(dom.getActiveDocument().body, dom.$('div'));
 		container.style.width = '1100px';
 		container.style.height = '560px';
@@ -83,7 +80,6 @@ suite('Automations modal table', () => {
 			automations.automations.set(initialAutomations, undefined);
 		}
 		const commands: { id: string; args: readonly unknown[] }[] = [];
-		const connect: { result: Promise<boolean> } = { result: Promise.resolve(false) };
 		const contextView = new TestContextViewService();
 		services.stub(IContextViewService, contextView);
 		store.add(toDisposable(() => contextView.hideContextView()));
@@ -120,7 +116,6 @@ suite('Automations modal table', () => {
 				return { whenDispatched: dispatch.result, whenCompleted: Promise.resolve() };
 			}
 		}());
-		services.stub(IRemoteAgentHostService, remoteAgentHostService);
 		services.stub(IMissionControlEnvironmentService, new TableEnvironmentService());
 		services.stub(IExtensionRemoteAgentHostsService, new TableExtensionRemoteHostsService());
 		const configurationService = new TestConfigurationService({ chat: { automations: { enabled: true, cloud: { enabled: true } } } });
@@ -134,9 +129,6 @@ suite('Automations modal table', () => {
 			override readonly onDidExecuteCommand = BaseEvent.None;
 			override async executeCommand<T>(id: string, ...args: readonly unknown[]): Promise<T> {
 				commands.push({ id, args });
-				if (id === 'sessions.connectRemote') {
-					return await connect.result as T;
-				}
 				if ([AutomationsModalCommands.createWithAgent.id, AutomationsModalCommands.run.id, AutomationCommands.createManually.id, AutomationCommands.edit.id, AutomationCommands.run.id, AutomationCommands.showSharedByOthers.id].includes(id)) {
 					const result: unknown = await services.invokeFunction(CommandsRegistry.getCommand(id)!.handler, ...args);
 					return result as T;
@@ -192,12 +184,12 @@ suite('Automations modal table', () => {
 				getActions: () => getFlatActionBarActions(menuService.getMenuActions(contextMenu.menuId!, contextMenu.contextKeyService!, contextMenu.menuActionOptions)),
 			};
 		};
-		return { container, widget, automations, commands, configurationService, contextKeyService, contextView, connect, menuService, contextMenus, editDialogs, form, updates, errors, runs, click, clickCategory, names, filter, sortBy, openContextMenu, historyServices, openedRuns, runOpened: runOpened.p, failures, dispatch, agentDrafts: () => agentDrafts };
+		return { container, widget, automations, commands, configurationService, contextKeyService, contextView, menuService, contextMenus, editDialogs, form, updates, errors, runs, click, clickCategory, names, filter, sortBy, openContextMenu, historyServices, openedRuns, runOpened: runOpened.p, failures, dispatch, agentDrafts: () => agentDrafts };
 	}
 
 	/** The modal with its table open, the way a person gets there: All automations in the sidebar. */
-	function setup(applyCommand = false, initialAutomations?: readonly IAutomationDescriptor[], remoteAgentHostService: IRemoteAgentHostService = new TableRemoteService()) {
-		const fixture = openModal(applyCommand, initialAutomations, remoteAgentHostService);
+	function setup(applyCommand = false, initialAutomations?: readonly IAutomationDescriptor[]) {
+		const fixture = openModal(applyCommand, initialAutomations);
 		fixture.clickCategory('all');
 		return fixture;
 	}
@@ -210,31 +202,11 @@ suite('Automations modal table', () => {
 		return [...container.querySelectorAll('.management-modal-notice')].map(item => `${['progress', 'info', 'warning', 'error'].find(severity => item.classList.contains(severity))}: ${item.textContent}`);
 	}
 
-	/** The environments button's label, such as the connected remote count, or undefined while it is hidden. */
-	function environments(container: HTMLElement): string | undefined {
-		const button = container.querySelector<HTMLElement>('.automations-modal-remotes');
-		return button && !button.hidden ? button.textContent?.trim() : undefined;
-	}
-
 	/** The actions the page header's toolbar shows. */
 	function pageActions(container: HTMLElement): (string | null | undefined)[] {
 		return [...container.querySelectorAll<HTMLElement>('.management-modal-header .action-item')]
 			.filter(item => item.getClientRects().length > 0)
 			.map(item => item.textContent || item.querySelector('[aria-label]')?.getAttribute('aria-label'));
-	}
-
-	/** Turns on remote management, which Manage Remotes needs. */
-	async function enableRemoteManagement(configurationService: TestConfigurationService): Promise<void> {
-		const settings = [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING];
-		for (const setting of settings) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		configurationService.onDidChangeConfigurationEmitter.fire({
-			affectsConfiguration: key => settings.includes(key),
-			affectedKeys: new Set(settings),
-			change: { keys: settings, overrides: [] },
-			source: ConfigurationTarget.USER,
-		});
 	}
 
 	test('row context menu deletes the clicked automation through the existing guarded command', async () => {
@@ -943,74 +915,6 @@ suite('Automations modal table', () => {
 		});
 	});
 
-	test('a disconnected remote count is informational, not a warning', async () => {
-		const entry: IRemoteAgentHostEntry = { name: 'Remote', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'remote', clusterId: 'use' } };
-		const remote = new class extends mock<IRemoteAgentHostService>() {
-			override readonly onDidChangeConfiguredEntries = BaseEvent.None;
-			override readonly onDidChangeConnections = BaseEvent.None;
-			override readonly configuredEntries: readonly IRemoteAgentHostEntry[] = [entry];
-			override readonly connections = [];
-		}();
-		const { container, configurationService, automations } = setup(false, undefined, remote);
-		for (const setting of [RemoteAgentHostsEnabledSettingId, ENVIRONMENT_PICKER_SETTING, ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]) {
-			await configurationService.setUserConfiguration(setting, true);
-		}
-		configurationService.onDidChangeConfigurationEmitter.fire({
-			source: ConfigurationTarget.USER,
-			affectedKeys: new Set([ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING]),
-			change: { keys: [ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING], overrides: [] },
-			affectsConfiguration: key => key === ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING,
-		});
-		// The remote that isn't connected is still listed, as unavailable.
-		const tunnel: IAutomationProviderDescriptor = { id: `agenthost-${agentHostAuthority(getEntryAddress(entry))}`, label: entry.name, unavailableReasonCode: 'disconnected' };
-		automations.unavailableProviders.set([tunnel], undefined);
-
-		const snapshot = () => ({ environments: environments(container), items: statusItems(container) });
-		const informational = snapshot();
-		const disconnected: IAutomationProviderDescriptor = { id: 'wsl', label: 'WSL', unavailableReasonCode: 'disconnected' };
-		automations.unavailableProviders.set([tunnel, disconnected, { id: 'old', label: 'Old host', unavailableReasonCode: 'incompatible' }], undefined);
-		const mixed = snapshot();
-		automations.unavailableProviders.set([tunnel, disconnected], undefined);
-
-		assert.deepStrictEqual({ informational, mixed, disconnectedAgain: snapshot() }, {
-			informational: { environments: '0/1', items: [] },
-			mixed: { environments: '0/1', items: ['warning: Old host needs an update'] },
-			disconnectedAgain: { environments: '0/1', items: [] },
-		});
-	});
-
-	test('environment connect shows progress, falls back when missing, and restores retry after failure', async () => {
-		store.add(CommandsRegistry.registerCommand('sessions.connectRemote', () => true));
-		const entry: IRemoteAgentHostEntry = { name: 'Remote', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'remote', clusterId: 'use' } };
-		const { container, configurationService, automations, contextView, commands, connect } = setup(false, undefined, new TableRemoteService([entry]));
-		await enableRemoteManagement(configurationService);
-		const providerId = `agenthost-${agentHostAuthority(getEntryAddress(entry))}`;
-		automations.unavailableProviders.set([{ id: providerId, label: entry.name, unavailableReasonCode: 'disconnected' }], undefined);
-		const show = () => container.querySelector<HTMLElement>('.automations-modal-remotes')!.click();
-		const button = () => contextView.container?.querySelector<HTMLElement>('.automations-modal-environment-connect');
-		const first = new DeferredPromise<boolean>();
-		connect.result = first.p;
-		show();
-		button()!.click();
-		const pending = { text: contextView.container?.textContent?.includes('Connecting...'), button: !!button() };
-		await first.complete(false);
-		await timeout(0);
-		const fallback = { closed: !contextView.container, commands: commands.map(command => command.id).slice(-3) };
-		show();
-		const retry = !!button();
-		const second = new DeferredPromise<boolean>();
-		connect.result = second.p;
-		button()!.click();
-		await second.complete(true);
-		await timeout(0);
-		assert.deepStrictEqual({ pending, fallback, retry, success: { open: !!contextView.container, retry: !!button(), lastCommand: commands.at(-1)?.id } }, {
-			pending: { text: true, button: false },
-			fallback: { closed: true, commands: ['sessions.connectRemote', 'workbench.action.closeModalEditor', 'sessions.openRemotes'] },
-			retry: true,
-			success: { open: true, retry: true, lastCommand: 'sessions.connectRemote' },
-		});
-	});
-
 	test('follows main visibility for shared automations created by others', async () => {
 		const { automations, names, openContextMenu, menuService, filter, historyServices, clickCategory, container } = setup();
 		filter('all');
@@ -1149,48 +1053,6 @@ suite('Automations modal table', () => {
 		});
 	});
 
-	test('Session history says when sessions may be missing or couldn\'t be refreshed, and offers Refresh and Manage Remotes there', async () => {
-		const devBox: IRemoteAgentHostEntry = { name: 'Dev Box', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'dev-box', clusterId: 'test' } };
-		const { container, automations, configurationService, commands } = setup(false, undefined, new TableRemoteService([devBox]));
-		const requests: DeferredPromise<void>[] = [];
-		automations.foregroundRefresh = () => {
-			const request = new DeferredPromise<void>();
-			requests.push(request);
-			return request.p;
-		};
-		container.querySelector<HTMLElement>('.management-modal-nav-item[data-id="runs"]')!.click();
-		const page = container.querySelector<HTMLElement>('.automations-modal-runs-page')!;
-		const actions = () => [...page.querySelectorAll<HTMLElement>('.automations-modal-history-recovery:not([hidden]) .monaco-button:not([hidden])')];
-		// The page hides the top bar, so the list's notice carries the way to recover.
-		const sessions = () => ({
-			message: page.querySelector('.automations-modal-history-message')?.textContent,
-			actions: actions().map(button => `${button.textContent}${button.classList.contains('disabled') ? ' (disabled)' : ''}`),
-		});
-		const settled = sessions();
-		automations.catalogueState.set('unavailable', undefined);
-		const partial = sessions();
-		await enableRemoteManagement(configurationService);
-		const reconnectable = sessions();
-		automations.historyState.set('error', undefined);
-		const failed = sessions();
-		actions()[0].click();
-		const refreshing = sessions();
-		await requests[0].complete();
-		await timeout(0);
-		actions()[1].click();
-		await timeout(0);
-		assert.deepStrictEqual({ settled, partial, reconnectable, failed, refreshing, refreshed: sessions().actions, opened: commands.map(command => command.id).slice(-2), topbarHidden: container.querySelector<HTMLElement>('.management-modal-filters')!.hidden }, {
-			settled: { message: 'These sessions aren\'t available yet.', actions: [] },
-			partial: { message: 'Some sessions may be unavailable.', actions: ['Refresh'] },
-			reconnectable: { message: 'Some sessions may be unavailable.', actions: ['Refresh', 'Manage Remotes'] },
-			failed: { message: 'Sessions couldn\'t be refreshed. Showing the sessions available.', actions: ['Refresh', 'Manage Remotes'] },
-			refreshing: { message: 'Sessions couldn\'t be refreshed. Showing the sessions available.', actions: ['Refreshing... (disabled)', 'Manage Remotes'] },
-			refreshed: ['Refresh', 'Manage Remotes'],
-			opened: ['workbench.action.closeModalEditor', 'sessions.openRemotes'],
-			topbarHidden: true,
-		});
-	});
-
 	test('a failed session offers Run Again once, and one-time automations say why they cannot run again', async () => {
 		const { container, automations, historyServices, runs, dispatch, filter, row, widget } = setupStates();
 		const failed = createTestSession('On failed', { resourceId: 'local/on-failed', status: SessionStatus.Error }).session;
@@ -1277,7 +1139,7 @@ suite('Automations modal table', () => {
 				blueprint: { version: 2, id: 'review', name: 'Review', description: 'Review changes', prompt: 'Review', schedule: { interval: 'manual', scheduleHour: 9, scheduleMinute: 0, scheduleDay: 0 } },
 			}]),
 		}));
-		const { container, clickCategory, widget } = openModal(false, undefined, undefined, plugins);
+		const { container, clickCategory, widget } = openModal(false, undefined, plugins);
 		clickCategory('templates');
 		const labels = [...container.querySelectorAll<HTMLElement>('.automations-modal-template')].filter(row => row.textContent?.includes('Review changes')).map(row => row.getAttribute('aria-label'));
 		assert.deepStrictEqual({ labels, accessibleView: labels.every(label => label && widget.getAccessibilityContent().includes(label)) }, {

@@ -13,8 +13,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { LanguageFeaturesService } from '../../../../../editor/common/services/languageFeaturesService.js';
 import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
-import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { McpServerStatus } from '../../../../../platform/agentHost/common/state/protocol/state.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IMarkerService } from '../../../../../platform/markers/common/markers.js';
 import { MarkerService } from '../../../../../platform/markers/common/markerService.js';
@@ -59,7 +57,6 @@ suite('MCP Language Features', () => {
 			onDidChangeFocusedSession: Event.None,
 		} as Partial<IChatWidgetService> as IChatWidgetService);
 		instantiationService.stub(IAgentHostCustomizationService, { onDidChangeCustomizations: Event.None, getMcpServers: () => options.agentHostServers ?? [] });
-		instantiationService.stub(IAgentHostConnectionsService, { connections: [], onDidChangeConnections: Event.None });
 		instantiationService.stub(IConfigurationResolverService, { resolvableVariables: new Set(['workspaceFolder']) });
 		instantiationService.stub(ISecretStorageService, { onDidChangeSecret: Event.None, get: async () => undefined });
 		instantiationService.stub(IMcpCopilotGlobalConfigurationService, { getConfigurationResource: async () => options.copilotGlobalResource });
@@ -104,30 +101,6 @@ suite('MCP Language Features', () => {
 				{ line: 3, title: 'More...', tooltip: undefined, args: ['copilot.null.local'] },
 			],
 			markers: [],
-		});
-	});
-
-	test('shows agent host controls for servers from this file, naming the session', async () => {
-		const agentHostSession = URI.parse('agent-host-copilotcli:/session-1');
-		const server = (id: string, sourceUri: URI): AgentHostMcpServer => ({
-			id, name: 'local', sourceUri, enabled: true, status: McpServerStatus.Ready, state: { kind: McpServerStatus.Ready },
-			async setEnabled() { }, start: async () => { }, stop: async () => { },
-		});
-		const collection = { id: 'copilot.null', discoverySource: ExternalDiscoverySource.Copilot, presentation: { origin: configUri } } as Partial<McpCollectionDefinition> as McpCollectionDefinition;
-		const pluginServer = server('plugin/local', URI.file('/plugins/p/.mcp.json'));
-		const provideFor = (agentHostServers: AgentHostMcpServer[]) => setup({ collections: [collection], agentHostSession, agentHostServers }).provide();
-
-		const tooltip = 'Applies to the session "Fix the build"';
-		assert.deepStrictEqual({
-			fromThisFile: await provideFor([pluginServer, server('user/local', configUri)]),
-			onlyFromOtherSource: await provideFor([pluginServer]),
-		}, {
-			fromThisFile: [
-				{ line: 3, title: '$(check) Running', tooltip, args: [agentHostSession, 'user/local'] },
-				{ line: 3, title: 'Stop', tooltip, args: [{ agentHostSession, serverId: 'user/local' }] },
-				{ line: 3, title: 'More...', tooltip, args: [agentHostSession, 'user/local'] },
-			],
-			onlyFromOtherSource: [],
 		});
 	});
 

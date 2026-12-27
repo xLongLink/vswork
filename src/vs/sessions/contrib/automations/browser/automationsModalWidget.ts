@@ -13,17 +13,14 @@ import { ActionRunner } from '../../../../base/common/actions.js';
 import { IntervalTimer } from '../../../../base/common/async.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
-import { Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { URI } from '../../../../base/common/uri.js';
 import { autorun, IReaderWithStore, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
 import { basename, isEqual } from '../../../../base/common/resources.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { localize } from '../../../../nls.js';
-import { IExtensionRemoteAgentHostsService } from '../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { agentHostAuthority } from '../../../../platform/agentHost/common/agentHostUri.js';
-import { getEntryAddress, IRemoteAgentHostService, readSSHRemoteAgentHostEntries, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
+import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
@@ -33,7 +30,6 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { createManagementModalIconButton, IManagementModalNotice, IManagementModalViewState, managementModalIconButtonStyles, ManagementModalRowControls, ManagementModalWidget } from '../../../../workbench/browser/managementModal/managementModal.js';
 import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
@@ -44,12 +40,10 @@ import { IChatService } from '../../../../workbench/contrib/chat/common/chatServ
 import { hasAutomationEventTrigger } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
 import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { IAgentPluginService } from '../../../../workbench/contrib/chat/common/plugins/agentPluginService.js';
-import { ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING, ENVIRONMENT_PICKER_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
-import { CONNECT_REMOTE_COMMAND_ID, OPEN_REMOTES_EDITOR_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { ShowSharedAutomationsByOthersContext } from '../../../common/agentsWindowContextKeys.js';
-import { formatSchedule, getAutomationsViewContent, getAutomationRemoteStatusPresentation, getConnectedAutomationRemoteCount, getUnavailableAutomationsReasons } from '../../sessions/browser/views/automationCataloguePresentation.js';
+import { formatSchedule, getAutomationRemoteStatusPresentation, getAutomationsViewContent, getUnavailableAutomationsReasons } from '../../sessions/browser/views/automationCataloguePresentation.js';
 import { automationRunWithLocalProgress, isLocalAutomationRunStarting } from '../../sessions/browser/views/automationRunProgress.js';
 import { IAutomationTemplate, readAutomationTemplates } from '../../sessions/browser/views/automationTemplates.js';
 import { AutomationCommands, registerAutomationCatalogueRefresh } from './automationCommands.js';
@@ -71,7 +65,6 @@ type AutomationsModalPage = 'automations' | 'runs' | 'templates';
 type AutomationStateFilter = 'enabled' | 'disabled' | 'all';
 
 const PANEL_WIDTH_STORAGE_KEY = 'sessions.automations.modal.panelWidth';
-const CLOSE_MODAL_EDITOR_COMMAND_ID = 'workbench.action.closeModalEditor';
 
 /** What the modal showed when it closed, so reopening it in the same window returns there. */
 export interface IAutomationsModalViewState {
@@ -109,33 +102,22 @@ export class AutomationsModalWidget extends Disposable {
 	/** The environment chosen in the environments popover, which filters the table to it. */
 	private environmentFilter: string | undefined;
 	private environments: readonly IAutomationEnvironment[] = [];
-	private readonly connectingEnvironments = new Set<string>();
 	private renderEnvironmentsPopover: (() => void) | undefined;
 	private readonly refreshButton: Button;
 	/** A refresh the person asked for, so a second request waits for it instead of repeating it. */
 	private userRefresh: Promise<void> | undefined;
 	private readonly refreshing = observableValue(this, false);
-	/** Remote management is on and a remote is disconnected or unavailable, so Manage Remotes can reconnect it. */
-	private readonly canManageRemotes = observableValue(this, false);
-	/** Session history hides the top bar, so its list offers the modal's own Refresh and Manage Remotes. */
 	private readonly historyRecovery: IAutomationsModalHistoryRecovery = {
 		refreshing: this.refreshing,
-		canManageRemotes: this.canManageRemotes,
 		refresh: () => this.refreshNow(),
-		manageRemotes: () => this.openRemotes(),
 	};
 	private readonly refreshError = observableValue<string | undefined>(this, undefined);
 	/** Recomputes what depends on the clock, such as computed next runs and passed end dates. */
 	private readonly clock = observableSignal(this);
-	private readonly environmentChanges = observableSignal(this);
 	private remoteStatus: {
-		readonly managementEnabled: boolean;
-		readonly tunnels: number;
-		readonly connected: number;
 		readonly unavailable: readonly IAutomationProviderDescriptor[];
-		readonly remoteUnavailable: boolean;
 		readonly cloudDisabled: boolean;
-	} = { managementEnabled: false, tunnels: 0, connected: 0, unavailable: [], remoteUnavailable: false, cloudDisabled: false };
+	} = { unavailable: [], cloudDisabled: false };
 	private readonly runsHistory = this._register(new MutableDisposable<AutomationsModalHistory>());
 	private templateRows: HTMLElement[] = [];
 	private readonly detailState: HTMLElement;
@@ -199,14 +181,12 @@ export class AutomationsModalWidget extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IRemoteAgentHostService remoteAgentHostService: IRemoteAgentHostService,
-		@IExtensionRemoteAgentHostsService extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@ILogService private readonly logService: ILogService,
 		@IChatService chatService: IChatService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
-		@IStorageService private readonly storageService: IStorageService,
 		@IAgentPluginService private readonly agentPluginService: IAgentPluginService,
+		@IStorageService storageService: IStorageService,
 		@IOpenerService private readonly openerService: IOpenerService,
 	) {
 		super();
@@ -418,13 +398,10 @@ export class AutomationsModalWidget extends Disposable {
 		}));
 
 		const configurationChanged = observableSignalFromEvent(this, configurationService.onDidChangeConfiguration);
-		const remotesChanged = observableSignalFromEvent(this, Event.any(remoteAgentHostService.onDidChangeConfiguredEntries, remoteAgentHostService.onDidChangeConnections));
 		const sessionsChanged = observableSignalFromEvent(this, sessionsManagementService.onDidChangeSessions);
 		this._register(autorun(reader => {
 			configurationChanged.read(reader);
-			remotesChanged.read(reader);
 			sessionsChanged.read(reader);
-			this.environmentChanges.read(reader);
 			showOthersContext.set(showSharedByOthers.read(reader));
 			hasOthersContext.set(automationService.automations.read(reader).some(automation => automation.ownership === 'repository' && automation.isCreatedByCurrentUser !== true));
 			const { automations, runs } = getAutomationsViewContent(
@@ -517,32 +494,11 @@ export class AutomationsModalWidget extends Disposable {
 				} satisfies AutomationRow;
 			});
 			this.revealPendingCreation();
-			const managementEnabled = !!configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId)
-				&& !!configurationService.getValue<boolean>(ENVIRONMENT_PICKER_SETTING)
-				&& !!configurationService.getValue<boolean>(ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING);
-			const remoteStatus = getAutomationRemoteStatusPresentation(unavailableProviders, remoteAgentHostService.configuredEntries, managementEnabled);
-			// Remote Environments reconnects tunnels, SSH, WSL, extension hosts and dev containers, but doesn't list hosts
-			// added by address in chat.remoteAgentHosts, so Manage Remotes isn't offered for those. An SSH host, WSL
-			// distribution or extension host the user disconnected there keeps its provider without a configured entry,
-			// so the lists Remote Environments shows them from count as well.
-			const remoteAddresses = [
-				...remoteAgentHostService.configuredEntries.filter(entry => entry.connection.type !== RemoteAgentHostEntryType.WebSocket).map(entry => getEntryAddress(entry)),
-				...readSSHRemoteAgentHostEntries(this.storageService).map(entry => getEntryAddress(entry)),
-				...extensionRemoteAgentHostsService.hosts.read(reader).map(host => host.address),
-			];
-			const remoteProviderIds = new Set(remoteAddresses.map(address => `agenthost-${agentHostAuthority(address)}`));
 			this.remoteStatus = {
-				managementEnabled,
-				tunnels: remoteStatus.tunnelEntries.length,
-				connected: getConnectedAutomationRemoteCount(remoteStatus.tunnelEntries, remoteAgentHostService.connections),
-				unavailable: remoteStatus.visibleUnavailableProviders,
-				// A disconnected remote isn't a warning, but Manage Remotes still reconnects it. Dev tunnels count in the remote count instead.
-				remoteUnavailable: unavailableProviders.some(provider => remoteProviderIds.has(provider.id) && !remoteStatus.replacedTunnelProviderIds.has(provider.id)),
+				unavailable: getAutomationRemoteStatusPresentation(unavailableProviders).visibleUnavailableProviders,
 				cloudDisabled: configurationService.getValue<boolean>(CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING) === false,
 			};
-			this.canManageRemotes.set(managementEnabled && (this.remoteStatus.connected < this.remoteStatus.tunnels || this.remoteStatus.remoteUnavailable), undefined);
-			const tunnelProviderIds = new Set(remoteStatus.tunnelEntries.map(entry => `agenthost-${agentHostAuthority(getEntryAddress(entry))}`));
-			this.environments = this.getEnvironments(automationService.availableProviders.read(reader), unavailableProviders, new Set([...remoteProviderIds, ...tunnelProviderIds]));
+			this.environments = this.getEnvironments(automationService.availableProviders.read(reader), unavailableProviders);
 			this.renderRows();
 			this.renderEnvironmentsPopover?.();
 			this.restoreSelection(catalogueState === 'ready');
@@ -687,21 +643,21 @@ export class AutomationsModalWidget extends Disposable {
 	}
 
 	/** Every provider automations can run on: connected ones first in their own order, then the ones that aren't. */
-	private getEnvironments(available: readonly IAutomationProviderDescriptor[], unavailable: readonly IAutomationProviderDescriptor[], remoteIds: ReadonlySet<string>): IAutomationEnvironment[] {
+	private getEnvironments(available: readonly IAutomationProviderDescriptor[], unavailable: readonly IAutomationProviderDescriptor[]): IAutomationEnvironment[] {
 		const unavailableIds = new Set(unavailable.map(provider => provider.id));
 		const environments: IAutomationEnvironment[] = [];
 		for (const provider of [...available, ...unavailable]) {
 			if (environments.some(environment => environment.id === provider.id)) {
 				continue;
 			}
-			const remote = remoteIds.has(provider.id) || provider.id.startsWith('agenthost-');
+			const remote = provider.id.startsWith('agenthost-');
 			const cloud = !!this.automationService.getProviderConfiguration?.(provider.id);
 			const label = cloud ? localize('automations.modal.cloud', "Cloud") : provider.label;
 			if (!unavailableIds.has(provider.id)) {
 				environments.push({ id: provider.id, label, remote, cloud, state: 'connected', count: this.allRows.filter(row => row.automation.target.providerId === provider.id).length });
 				continue;
 			}
-			const connecting = this.connectingEnvironments.has(provider.id) || provider.unavailableReasonCode === 'initializing';
+			const connecting = provider.unavailableReasonCode === 'initializing';
 			environments.push({
 				id: provider.id, label, remote, cloud,
 				state: connecting ? 'connecting' : provider.unavailableReasonCode === 'disconnected' ? 'disconnected' : 'unavailable',
@@ -753,7 +709,7 @@ export class AutomationsModalWidget extends Disposable {
 						const element = key ? focusTargets.get(key) : undefined;
 						return element && !element.hasAttribute('disabled') && !element.classList.contains('disabled') ? element : undefined;
 					};
-					const target = find(focusKey) ?? find(focusKey?.replace(/^connect:/, 'select:')) ?? find(focusKey?.replace(/^select:/, 'connect:'))
+					const target = find(focusKey)
 						?? [...focusTargets.values()].find(element => !element.hasAttribute('disabled'));
 					if (focusKey || !dom.isAncestorOfActiveElement(content)) {
 						target?.focus();
@@ -808,7 +764,6 @@ export class AutomationsModalWidget extends Disposable {
 			dom.append(button, dom.$('span.automations-modal-environment-description')).textContent = description;
 			button.setAttribute('aria-label', `${label}, ${description}`);
 			store.add(dom.addDisposableListener(button, dom.EventType.CLICK, onSelect));
-			return row;
 		};
 		const total = this.allRows.length;
 		addRow('all', Codicon.layers, localize('automations.modal.allEnvironments', "All environments"),
@@ -823,51 +778,9 @@ export class AutomationsModalWidget extends Disposable {
 				: environment.state === 'disconnected' ? localize('automations.modal.environmentDisconnected', "Not connected")
 					: environment.state === 'unavailable' ? environment.detail ?? localize('automations.modal.environmentUnavailable', "Unavailable")
 						: environment.count === 1 ? localize('automations.modal.environmentOne', "1 automation") : localize('automations.modal.environmentMany', "{0} automations", environment.count);
-			const row = addRow(environment.id, icon, environment.label, description, this.environmentFilter === environment.label, connected, () => select(environment.label), environment.state);
-			if (environment.state === 'disconnected') {
-				const connect = store.add(new Button(row, { ...defaultButtonStyles, secondary: true }));
-				connect.element.classList.add('automations-modal-environment-connect');
-				connect.element.dataset.environmentFocus = `connect:${environment.id}`;
-				focusTargets.set(`connect:${environment.id}`, connect.element);
-				connect.label = localize('automations.modal.connect', "Connect");
-				connect.element.setAttribute('aria-label', localize('automations.modal.connectTo', "Connect to {0}", environment.label));
-				store.add(connect.onDidClick(() => void this.connectEnvironment(environment)));
-			}
+			addRow(environment.id, icon, environment.label, description, this.environmentFilter === environment.label, connected, () => select(environment.label), environment.state);
 		}
-		const footer = dom.append(content, dom.$('.automations-modal-environments-footer'));
-		const manage = store.add(new Button(footer, { ...managementModalIconButtonStyles }));
-		manage.element.classList.add('automations-modal-link');
-		manage.element.dataset.environmentFocus = 'manage';
-		focusTargets.set('manage', manage.element);
-		manage.label = localize('automations.modal.manageRemotes', "Manage Remotes");
-		store.add(manage.onDidClick(() => {
-			this.contextViewService.hideContextView();
-			void this.openRemotes();
-		}));
 		return focusTargets;
-	}
-
-	/** Connects a remote from the environments popover; its automations appear once it is connected. */
-	private async connectEnvironment(environment: IAutomationEnvironment): Promise<void> {
-		this.connectingEnvironments.add(environment.id);
-		this.environments = this.environments.map(candidate => candidate.id === environment.id ? { ...candidate, state: 'connecting' } : candidate);
-		this.renderEnvironmentsPopover?.();
-		try {
-			const found = CommandsRegistry.getCommand(CONNECT_REMOTE_COMMAND_ID)
-				? await this.commandService.executeCommand<boolean>(CONNECT_REMOTE_COMMAND_ID, environment.id)
-				: false;
-			if (!found) {
-				this.contextViewService.hideContextView();
-				await this.openRemotes();
-			}
-		} catch (error) {
-			if (!isCancellationError(error)) {
-				this.reportError(error);
-			}
-		} finally {
-			this.connectingEnvironments.delete(environment.id);
-			this.environmentChanges.trigger(undefined);
-		}
 	}
 
 	/** The values a facet can filter by: the workspace or harness of every automation. */
@@ -891,13 +804,8 @@ export class AutomationsModalWidget extends Disposable {
 		const items: IManagementModalNotice[] = [];
 		const state = this.automationService.catalogueState.get();
 		const refreshError = this.refreshError.get();
-		const { managementEnabled, tunnels, unavailable, remoteUnavailable, cloudDisabled } = this.remoteStatus;
-		let recover = localize('automations.modal.status.recover', "Select Refresh to check again.");
-		if (managementEnabled && remoteUnavailable) {
-			recover = unavailable.length === 1
-				? localize('automations.modal.status.recoverRemote', "Reconnect it in Manage Remotes, or select Refresh to check again.")
-				: localize('automations.modal.status.recoverRemotes', "Reconnect remotes in Manage Remotes, or select Refresh to check again.");
-		}
+		const { unavailable, cloudDisabled } = this.remoteStatus;
+		const recover = localize('automations.modal.status.recover', "Select Refresh to check again.");
 		if (state === 'loading') {
 			items.push({ severity: 'progress', text: localize('automations.modal.status.loading', "Loading automations..."), details: localize('automations.modal.status.loadingDetails', "Loading automations from your agent hosts and GitHub.") });
 		}
@@ -910,7 +818,7 @@ export class AutomationsModalWidget extends Disposable {
 			items.push({ severity: 'error', text: localize('automations.modal.status.error', "Some automations couldn't be loaded"), details: localize('automations.modal.status.errorDetails', "The automations catalogue could not be read completely. Select Refresh to try again.") });
 		}
 		// Disconnected and connecting remotes are part of the remote count instead of a warning.
-		const problems = unavailable.filter(provider => provider.unavailableReasonCode !== 'disconnected' && provider.unavailableReasonCode !== 'initializing');
+		const problems = unavailable.filter(provider => provider.unavailableReasonCode !== 'initializing');
 		if (problems.length) {
 			items.push({
 				severity: 'warning',
@@ -920,7 +828,7 @@ export class AutomationsModalWidget extends Disposable {
 		}
 		const remotes = this.remoteCounts();
 		const filtered = this.environmentFilter;
-		this.remotesButton.element.hidden = !(managementEnabled && tunnels > 0 || this.environments.length > 1 || filtered);
+		this.remotesButton.element.hidden = !(this.environments.length > 1 || filtered);
 		const remotesLabel = filtered || (remotes.total ? `${remotes.connected}/${remotes.total}` : localize('automations.modal.allEnvironments', "All environments"));
 		this.remotesButton.label = `$(${Codicon.vm.id}) ${remotesLabel} $(${Codicon.chevronDown.id})`;
 		this.remotesButton.element.classList.toggle('active', !!filtered);
@@ -941,15 +849,6 @@ export class AutomationsModalWidget extends Disposable {
 		this.refreshButton.element.setAttribute('aria-busy', String(busy));
 		this.refreshButton.element.setAttribute('aria-label', busy ? localize('automations.modal.refreshing', "Refreshing Automations") : localize('automations.modal.refresh', "Refresh Automations"));
 		this.widget.setNotices(items);
-	}
-
-	private async openRemotes(): Promise<void> {
-		try {
-			await this.commandService.executeCommand(CLOSE_MODAL_EDITOR_COMMAND_ID);
-			await this.commandService.executeCommand(OPEN_REMOTES_EDITOR_COMMAND_ID);
-		} catch (error) {
-			this.reportError(error);
-		}
 	}
 
 	private async refresh(): Promise<void> {
