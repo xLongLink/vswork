@@ -120,11 +120,11 @@ export default class TypeScriptServiceClientHost extends Disposable {
 			this.languagePerId.set(description.id, manager);
 		}
 
-		import('./languageFeatures/updatePathsOnRename').then(module =>
+		import('./languageFeatures/updatePathsOnRename.js').then(module =>
 			this._register(module.register(this.client, this.fileConfigurationManager, uri => this.handles(uri)))
 		);
 
-		import('./languageFeatures/workspaceSymbols').then(module => this._register(module.register(this.client, allModeIds)));
+		import('./languageFeatures/workspaceSymbols.js').then(module => this._register(module.register(this.client, allModeIds)));
 
 		this.client.ensureServiceStarted();
 		this.client.onReady(() => {

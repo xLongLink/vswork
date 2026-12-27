@@ -5,8 +5,6 @@
 
 import { Viewlet } from './viewlet';
 import { Code } from './code';
-import { ncp } from 'ncp';
-import { promisify } from 'util';
 import { Commands } from './workbench';
 import path = require('path');
 import fs = require('fs');
@@ -107,8 +105,7 @@ export class Extensions extends Viewlet {
 export async function copyExtension(repoPath: string, extensionsPath: string, extId: string): Promise<void> {
 	const dest = path.join(extensionsPath, extId);
 	if (!fs.existsSync(dest)) {
-		const orig = path.join(repoPath, 'extensions', extId);
-
-		return promisify(ncp)(orig, dest);
+		const orig = path.join(repoPath, 'src', 'extensions', extId);
+		await fs.promises.cp(orig, dest, { recursive: true });
 	}
 }
