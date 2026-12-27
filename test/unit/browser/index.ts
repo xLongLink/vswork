@@ -24,75 +24,11 @@ const {
 	trackTestFiles,
 	distributeClaimedTestFiles
 }: typeof import('../parallel.mts') = require('../parallel.mts');
-const minimist = require('minimist');
+const { parseTestArgs }: typeof import('../arguments.mts') = require('../arguments.mts');
 const { promisify }: typeof import('node:util') = require('node:util');
 const { execFile }: typeof import('node:child_process') = require('node:child_process');
 
-const args: {
-	run: string;
-	runList: string;
-	grep: string;
-	runGlob: string;
-	browser: string | string[];
-	reporter: string;
-	'reporter-options': string;
-	tfs: string;
-	'stall-timeout': string;
-	'rerun-failed-files': string;
-	workers: string;
-	worker: string;
-	workerDir: string;
-	build: boolean;
-	debug: boolean;
-	sequential: boolean;
-	help: boolean;
-} = minimist(process.argv.slice(2), {
-	boolean: ['build', 'debug', 'sequential', 'help'],
-	string: [
-		'run',
-		'runList',
-		'grep',
-		'runGlob',
-		'browser',
-		'reporter',
-		'reporter-options',
-		'tfs',
-		'stall-timeout',
-		'rerun-failed-files',
-		'workers',
-		'worker',
-		'workerDir'
-	],
-	default: {
-		build: false,
-		browser: ['chromium', 'firefox', 'webkit'],
-		reporter: process.platform === 'win32' ? 'list' : 'spec',
-		'reporter-options': '',
-		'stall-timeout': '300'
-	},
-	alias: {
-		grep: ['g', 'f'],
-		runGlob: ['glob', 'runGrep'],
-		debug: ['debug-browser'],
-		help: 'h'
-	},
-	describe: {
-		build: 'run with build output (out-build)',
-		run: 'only run tests matching <relative_file_path>',
-		runList: 'only run tests whose files are listed in <file>, one per line',
-		grep: 'only run tests matching <pattern>',
-		debug: 'do not run browsers headless',
-		sequential: 'only run suites for a single browser at a time',
-		browser: 'browsers in which tests should run',
-		reporter: 'the mocha reporter',
-		'reporter-options': 'the mocha reporter options',
-		tfs: 'tfs',
-		'stall-timeout': 'abort with diagnostics when no test progress is reported for <seconds> (0 disables)',
-		'rerun-failed-files': 'rerun the failed tests in a freshly launched browser up to <count> more times',
-		workers: 'run all test files, or those of --runList, in <count> parallel processes, each with its own browser',
-		help: 'show the help'
-	}
-});
+const args = parseTestArgs('browser');
 
 if (args.help) {
 	console.log(`Usage: bun ${process.argv[1]} [options]
@@ -155,7 +91,8 @@ const worker = args.worker && args.workerDir ? { workerId: args.worker, workerDi
 const MAX_RERUN_TARGETS = 50;
 
 const withReporter = (function () {
-	if (args.tfs) {
+	const { tfs } = args;
+	if (tfs) {
 		{
 			const testResultsRoot = process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE;
 			return (browserType: string, runner: EchoRunner, attempt: number) => {
@@ -165,12 +102,12 @@ const withReporter = (function () {
 				new mocha.reporters.Dot(runner);
 				new MochaJUnitReporter(runner, {
 					reporterOptions: {
-						testsuitesTitle: `${args.tfs} ${process.platform}${worker ? ` (worker ${worker.workerId})` : ''}${attempt > 1 ? ` (attempt ${attempt})` : ''}`,
+						testsuitesTitle: `${tfs} ${process.platform}${worker ? ` (worker ${worker.workerId})` : ''}${attempt > 1 ? ` (attempt ${attempt})` : ''}`,
 						// without a results folder, mocha-junit-reporter writes test-results.xml to the working directory
 						mochaFile: testResultsRoot
 							? path.join(
 									testResultsRoot,
-									`test-results/${process.platform}-${process.arch}-${browserType}-${args.tfs.toLowerCase().replace(/[^\w]/g, '-')}${workerSuffix}${attemptSuffix}-results.xml`
+									`test-results/${process.platform}-${process.arch}-${browserType}-${tfs.toLowerCase().replace(/[^\w]/g, '-')}${workerSuffix}${attemptSuffix}-results.xml`
 								)
 							: worker
 								? `test-results-${browserType}${workerSuffix}.xml`
@@ -188,10 +125,6 @@ const outdir = args.build ? 'out-build' : 'out';
 const rootDir = path.resolve(__dirname, '..', '..', '..');
 const out = path.join(rootDir, `${outdir}`);
 
-function ensureIsArray(a: string | string[]) {
-	return Array.isArray(a) ? a : [a];
-}
-
 const testModules = (async function () {
 	const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
 	let isDefaultModules = true;
@@ -200,7 +133,7 @@ const testModules = (async function () {
 	if (args.run) {
 		// use file list (--run)
 		isDefaultModules = false;
-		files = ensureIsArray(args.run).map(file => {
+		files = args.run.map(file => {
 			file = file.replace(/^src/, 'out');
 			file = file.replace(/\.ts$/, '.js');
 			return path.relative(out, file);
@@ -1018,7 +951,7 @@ testModules
 		const workers = !workersApply ? 1 : runList ? getWorkerCountForFiles(workerCount, modules.length) : workerCount;
 
 		// run tests in selected browsers
-		const browsers = Array.isArray(args.browser) ? args.browser : [args.browser];
+		const browsers = args.browser;
 
 		let messages: (string | undefined)[] = [];
 		let didFail = false;
