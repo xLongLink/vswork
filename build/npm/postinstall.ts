@@ -248,6 +248,7 @@ async function main() {
 	log('.', `Running ${parallelTasks.length} pnpm installs with concurrency ${concurrency}...`);
 	await runWithConcurrency(parallelTasks, concurrency);
 
+	child_process.execFileSync(process.execPath, [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
 	finishCloudSandbox();
 }
 
