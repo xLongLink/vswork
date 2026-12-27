@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       os:
-        description: Platform to test and package
+        description: Platform to test and package (Intel Mac runs tests only)
         type: choice
-        options: [windows-2025, macos-15, macos-26]
+        options: [windows-2025, macos-15, macos-26, macos-15-intel]
         required: true
       publish_tag:
         description: Attach to an existing release (leave empty for a dry run)
@@ -29,11 +29,11 @@ jobs:
     with:
       os: ${{ inputs.os }}
       revision: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
-      package: true
+      package: ${{ inputs.os != 'macos-15-intel' }}
 
   attach:
     needs: desktop
-    if: inputs.publish_tag != ''
+    if: inputs.publish_tag != '' && inputs.os != 'macos-15-intel'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
