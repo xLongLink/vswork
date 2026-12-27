@@ -642,6 +642,7 @@ suite('Cloud Sandbox install setup', () => {
 			export function finishCloudSandbox() { fs.appendFileSync('calls', 'finish\\n'); }
 		`);
 		fs.writeFileSync(path.join(npmDirectory, 'electronTypes.ts'), 'export async function ensureElectronTypes() {}');
+		fs.writeFileSync(path.join(npmDirectory, 'browserLibraries.ts'), '');
 		fs.writeFileSync(path.join(npmDirectory, 'dirs.ts'), `
 			export const workspaceMembers = [''], separateRoots = [], separateRootMembers = {}, distroRoots = [], dirs = [''];
 		`);
