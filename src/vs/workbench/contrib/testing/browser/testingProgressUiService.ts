@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { autorun } from '../../../../base/common/observable.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -28,7 +29,7 @@ export class TestingProgressTrigger extends Disposable {
 		super();
 
 		this._register(resultService.onResultsChanged((e) => {
-			if ('started' in e) {
+			if (hasKey(e, { started: true })) {
 				this.attachAutoOpenForNewResults(e.started);
 			}
 		}));

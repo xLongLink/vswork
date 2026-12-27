@@ -21,7 +21,7 @@ import { IContextKey, IContextKeyService } from '../../../../platform/contextkey
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { Extensions as JSONExtensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
+import { IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
 import { Breakpoints } from '../common/breakpoints.js';
@@ -408,7 +408,8 @@ export class AdapterManager extends Disposable implements IAdapterManager {
 			}
 		});
 
-		const picks: ({ label: string; pick?: () => IGuessedDebugger | Promise<IGuessedDebugger | undefined>; type?: string } | MenuItemAction)[] = [];
+		type DebuggerPick = IQuickPickItem & { pick?: () => IGuessedDebugger | Promise<IGuessedDebugger | undefined> };
+		const picks: QuickPickInput<DebuggerPick>[] = [];
 		const dynamic = await this.delegate.configurationManager().getDynamicProviders();
 		if (suggestedCandidates.length > 0) {
 			picks.push(
@@ -454,8 +455,9 @@ export class AdapterManager extends Disposable implements IAdapterManager {
 		}
 
 		const placeHolder = nls.localize('selectDebug', "Select debugger");
-		return this.quickInputService.pick<{ label: string; debugger?: Debugger } | IQuickPickItem>(picks, { activeItem: picks[0], placeHolder }).then(async picked => {
-			if (picked && 'pick' in picked && typeof picked.pick === 'function') {
+		const activeItem = picks.find(item => item.type !== 'separator');
+		return this.quickInputService.pick<DebuggerPick>(picks, { activeItem, placeHolder }).then(async picked => {
+			if (picked?.pick) {
 				return await picked.pick();
 			}
 
@@ -488,7 +490,7 @@ export class AdapterManager extends Disposable implements IAdapterManager {
 	async activateDebuggers(activationEvent: string, debugType?: string): Promise<void> {
 		this.initExtensionActivationsIfNeeded();
 
-		const promises: Promise<any>[] = [
+		const promises = [
 			this.extensionService.activateByEvent(activationEvent),
 			this.extensionService.activateByEvent('onDebug')
 		];

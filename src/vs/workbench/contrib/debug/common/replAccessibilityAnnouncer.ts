@@ -8,6 +8,7 @@ import { IAccessibilityService } from '../../../../platform/accessibility/common
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IDebugService } from './debug.js';
+import { ReplEvaluationResult } from './replModel.js';
 
 export class ReplAccessibilityAnnouncer extends Disposable implements IWorkbenchContribution {
 	static ID = 'debug.replAccessibilityAnnouncer';
@@ -25,7 +26,7 @@ export class ReplAccessibilityAnnouncer extends Disposable implements IWorkbench
 				return;
 			}
 			mutableDispoable.value = session.onDidChangeReplElements((element) => {
-				if (!element || !('originalExpression' in element)) {
+				if (!(element instanceof ReplEvaluationResult)) {
 					// element was removed or hasn't been resolved yet
 					return;
 				}

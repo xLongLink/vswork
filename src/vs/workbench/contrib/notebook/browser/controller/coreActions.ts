@@ -17,7 +17,7 @@ import { isEditorCommandsContext } from '../../../../common/editor.js';
 import { INotebookEditorService } from '../services/notebookEditorService.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '../../../../../base/common/actions.js';
-import { TypeConstraint } from '../../../../../base/common/types.js';
+import { TypeConstraint, hasKey } from '../../../../../base/common/types.js';
 import { IJSONSchema } from '../../../../../base/common/jsonSchema.js';
 import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
 import { ICodeEditor } from '../../../../../editor/browser/editorBrowser.js';
@@ -296,7 +296,7 @@ function sendEntryTelemetry(accessor: ServicesAccessor, id: string, context?: an
 			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: context.source });
 		} else if (URI.isUri(context)) {
 			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: 'cellEditorContextMenu' });
-		} else if (context && 'from' in context && context.from === 'cellContainer') {
+		} else if (context && hasKey(context, { from: true }) && context.from === 'cellContainer') {
 			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: 'cellContainer' });
 		} else {
 			const from = isCellToolbarContext(context) ? 'cellToolbar' : (isEditorCommandsContext(context) ? 'editorToolbar' : 'other');

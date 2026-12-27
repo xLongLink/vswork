@@ -10,7 +10,7 @@ import { MarkdownString } from '../../../../base/common/htmlContent.js';
 import { Lazy } from '../../../../base/common/lazy.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { ITransaction, autorun, observableValue } from '../../../../base/common/observable.js';
-import { isDefined } from '../../../../base/common/types.js';
+import { hasKey, isDefined } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -127,7 +127,7 @@ export class ManagedTestCoverageBars extends Disposable {
 		} else {
 			el.overall.style.display = 'none';
 		}
-		if ('tpcBar' in el) { // compact mode
+		if (hasKey(el, { tpcBar: true })) { // compact mode
 			renderBar(el.tpcBar, overallStat, false, thresholds);
 		} else {
 			renderBar(el.statement, coverUtils.percent(coverage.statement), coverage.statement.total === 0, thresholds);
