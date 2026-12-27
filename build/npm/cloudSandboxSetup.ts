@@ -65,9 +65,9 @@ async function acquireSetupLock(lockFile: string): Promise<() => void> {
 	}
 }
 
-function setupFingerprint(nodeVersion: string): string {
+function setupFingerprint(runtimeVersion: string): string {
 	const hash = createHash('sha256')
-		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, nodeVersion, process.arch, getPinnedBunVersion(root)]));
+		.update(JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, runtimeVersion, process.arch, getPinnedBunVersion(root)]));
 	for (const file of [
 		'build/lib/toolchain.ts', 'build/npm/cloudSandbox.ts', 'build/npm/cloudSandboxSetup.ts', 'build/npm/preinstall.ts',
 	]) {
@@ -105,7 +105,7 @@ if (isCloudSandbox()) {
 	try {
 		const stateFile = path.join(root, '.build/cloud-sandbox-setup');
 		let node = process.execPath;
-		let fingerprint = setupFingerprint(process.versions.node);
+		let fingerprint = setupFingerprint(process.versions.bun ?? process.versions.node);
 		const completed = fs.existsSync(stateFile)
 			&& fs.readFileSync(stateFile, 'utf8') === fingerprint
 			&& hasElectronHeaders();
