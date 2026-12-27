@@ -110,7 +110,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 
 		const prerequisites = createBuildFastPrerequisites(plan.client === 'full', plan.changedPaths);
 		if (prerequisites.tasks.length > 0) {
-			await runBun(repoRoot, ['run', 'gulp', ...prerequisites.tasks], 'prerequisites');
+			await prepareClient(repoRoot, prerequisites.tasks);
 			const generated = await collectSnapshot(repoRoot);
 			const dirty = { ...before.dirty };
 			for (const [task, filePath] of [
@@ -393,14 +393,12 @@ function validateSelectedOutputs(plan: BuildFastPlan, outputs: OutputStatus): vo
 	}
 }
 
+function prepareClient(repoRoot: string, tasks: readonly string[]): Promise<void> {
+	return runBun(repoRoot, ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
+}
+
 async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> {
-	await runBun(repoRoot, [
-		'run',
-		'gulp',
-		'copy-codicons',
-		'compile-api-proposal-names',
-		'compile-extension-point-names',
-	], 'prerequisites');
+	await prepareClient(repoRoot, createBuildFastPrerequisites(true, []).tasks);
 	await waitForTasks([
 		runCommand(repoRoot, process.execPath, [path.join(repoRoot, 'build', 'next', 'index.ts'), 'transpile'], 'client'),
 		...(!clientOnly ? [

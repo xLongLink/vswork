@@ -43,13 +43,22 @@ export async function optimizeSvgFiles(outDir: string, minify: boolean): Promise
 	}
 
 	const { optimize } = await import('svgo');
-	const entries = await fs.promises.readdir(outDir, { recursive: true, withFileTypes: true });
-	const files = entries.filter(entry => entry.isFile() && entry.name.endsWith('.svg'));
+	// Bun's recursive readdir follows directory symlinks into source trees.
+	const directories = [outDir];
+	const files: string[] = [];
+	for (const directory of directories) {
+		for (const entry of await fs.promises.readdir(directory, { withFileTypes: true })) {
+			if (entry.isDirectory()) {
+				directories.push(path.join(directory, entry.name));
+			} else if (entry.isFile() && entry.name.endsWith('.svg')) {
+				files.push(path.join(directory, entry.name));
+			}
+		}
+	}
 	let inputBytes = 0;
 	let outputBytes = 0;
 
-	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, async file => {
-		const filePath = path.join(file.parentPath, file.name);
+	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, async filePath => {
 		try {
 			const input = await fs.promises.readFile(filePath);
 			const result = optimize(input.toString('utf8'), { ...svgOptions, path: filePath });

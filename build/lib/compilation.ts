@@ -21,9 +21,10 @@ import ts from 'typescript';
 import watch from './watch/index.ts';
 import * as tsb from './tsb/index.ts';
 import { createTsgoStream, spawnTsgo } from './tsgo.ts';
-import { apiProposalNamesSource, checkApiProposalNames, generateApiProposalNames } from './apiProposalNames.ts';
-
-import { extractExtensionPointNamesFromFile } from './extractExtensionPoints.ts';
+import { apiProposalNamesSource, checkApiProposalNames, writeApiProposalNames } from './apiProposalNames.ts';
+import { writeExtensionPointNames } from './extractExtensionPoints.ts';
+import { copyCodicons } from './prepareClient.ts';
+import debounce from 'debounce';
 
 
 // --- gulp-tsb: compile and transpile --------------------------------
@@ -251,149 +252,41 @@ class MonacoGenerator {
 	}
 }
 
-function createApiProposalNamesGenerator() {
-	let eol: string;
-
-	try {
-		const src = fs.readFileSync('src/vs/platform/extensions/common/extensionsApiProposals.ts', 'utf-8');
-		const match = /\r?\n/m.exec(src);
-		eol = match ? match[0] : os.EOL;
-	} catch {
-		eol = os.EOL;
-	}
-
-	const proposalFiles: string[] = [];
-
-	const input = through();
-	const output = input
-		.pipe(through((f: File) => {
-			proposalFiles.push(f.path);
-		}, function () {
-			const contents = generateApiProposalNames(proposalFiles, eol);
-
-			const filePath = 'vs/platform/extensions/common/extensionsApiProposals.ts';
-			try {
-				const existing = fs.readFileSync(path.join('src', filePath), 'utf-8');
-				if (existing === contents) {
-					this.emit('end');
-					return;
-				}
-			} catch {
-				// File doesn't exist yet, emit it
-			}
-			this.emit('data', new File({
-				path: filePath,
-				contents: Buffer.from(contents)
-			}));
-			this.emit('end');
-		}));
-
-	return duplexer(input, output);
-}
-
-const apiProposalNamesReporter = createReporter('api-proposal-names');
-
 export const checkApiProposalNamesTask = task.define('check-api-proposal-names', async () => {
 	checkApiProposalNames(process.cwd());
 });
 
-export const compileApiProposalNamesTask = task.define('compile-api-proposal-names', () => {
-	return gulp.src(apiProposalNamesSource)
-		.pipe(createApiProposalNamesGenerator())
-		.pipe(gulp.dest('src'))
-		.pipe(apiProposalNamesReporter.end(true));
+export const compileApiProposalNamesTask = task.define('compile-api-proposal-names', async () => {
+	writeApiProposalNames();
 });
 
-function generateExtensionPointNames() {
-	const collectedNames: string[] = [];
+export const compileExtensionPointNamesTask = task.define('compile-extension-point-names', async () => {
+	writeExtensionPointNames();
+});
 
-	const input = through();
-	const output = input
-		.pipe(through(function (file: File) {
-			const contents = file.contents?.toString('utf-8');
-			if (contents && contents.includes('registerExtensionPoint')) {
-				const sourceFile = ts.createSourceFile(file.path, contents, ts.ScriptTarget.Latest, true);
-				collectedNames.push(...extractExtensionPointNamesFromFile(sourceFile));
-			}
-		}, function () {
-			collectedNames.sort();
-			const content = JSON.stringify(collectedNames, undefined, '\t') + '\n';
-			const filePath = 'vs/workbench/services/extensions/common/extensionPoints.json';
-			try {
-				const existing = fs.readFileSync(path.join('src', filePath), 'utf-8');
-				if (existing.replace(/\r\n/g, '\n') === content) {
-					this.emit('end');
-					return;
-				}
-			} catch {
-				// File doesn't exist yet, emit it
-			}
-			this.emit('data', new File({
-				path: filePath,
-				contents: Buffer.from(content)
-			}));
-			this.emit('end');
-		}));
-
-	return duplexer(input, output);
+function watchRegistry(source: string, generate: () => void) {
+	const watcher = watch(source, { readDelay: 200 });
+	watcher.on('data', debounce(() => generate(), 500));
+	generate();
+	return watcher;
 }
 
-const extensionPointNamesReporter = createReporter('extension-point-names');
-
-export const compileExtensionPointNamesTask = task.define('compile-extension-point-names', () => {
-	return gulp.src('src/vs/workbench/**/*.ts')
-		.pipe(generateExtensionPointNames())
-		.pipe(gulp.dest('src'))
-		.pipe(extensionPointNamesReporter.end(true));
-});
-
 export const watchExtensionPointNamesTask = task.define('watch-extension-point-names', () => {
-	const task = () => gulp.src('src/vs/workbench/**/*.ts')
-		.pipe(generateExtensionPointNames())
-		.pipe(extensionPointNamesReporter.end(true));
-
-	return watch('src/vs/workbench/**/*.ts', { readDelay: 200 })
-		.pipe(util.debounce(task))
-		.pipe(gulp.dest('src'));
+	return watchRegistry('src/vs/workbench/**/*.ts', writeExtensionPointNames);
 });
 
 export const watchApiProposalNamesTask = task.define('watch-api-proposal-names', () => {
-	const task = () => gulp.src(apiProposalNamesSource)
-		.pipe(createApiProposalNamesGenerator())
-		.pipe(apiProposalNamesReporter.end(true));
-
-	return watch(apiProposalNamesSource, { readDelay: 200 })
-		.pipe(util.debounce(task))
-		.pipe(gulp.dest('src'));
+	return watchRegistry(apiProposalNamesSource, writeApiProposalNames);
 });
 
-// Codicons
-const root = path.dirname(path.dirname(import.meta.dirname));
-const codiconSource = path.join(root, 'node_modules', '@vscode', 'codicons', 'dist', 'codicon.ttf');
-const codiconDest = path.join(root, 'src', 'vs', 'base', 'browser', 'ui', 'codicons', 'codicon', 'codicon.ttf');
-
-function copyCodiconsImpl() {
-	try {
-		if (fs.existsSync(codiconSource)) {
-			fs.mkdirSync(path.dirname(codiconDest), { recursive: true });
-			fs.copyFileSync(codiconSource, codiconDest);
-		} else {
-			fancyLog(ansiColors.red('[codicons]'), `codicon.ttf not found in node_modules. Please run 'bun install' to install dependencies.`);
-		}
-	} catch (e) {
-		fancyLog(ansiColors.red('[codicons]'), `Error copying codicon.ttf: ${e}`);
-	}
-}
-
-export const copyCodiconsTask = task.define('copy-codicons', () => {
-	copyCodiconsImpl();
-	return Promise.resolve();
+export const copyCodiconsTask = task.define('copy-codicons', async () => {
+	copyCodicons();
 });
 task.task(copyCodiconsTask);
 
 export const watchCodiconsTask = task.define('watch-codicons', () => {
-	copyCodiconsImpl();
+	copyCodicons();
 	return watch('node_modules/@vscode/codicons/dist/**', { readDelay: 200 })
-		.on('data', () => copyCodiconsImpl());
+		.on('data', copyCodicons);
 });
 task.task(watchCodiconsTask);

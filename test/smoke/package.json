@@ -7,7 +7,7 @@
     "compile": "cd ../automation && bun run compile && cd ../smoke && node ../../node_modules/typescript/bin/tsc6",
     "watch-automation": "cd ../automation && bun run watch",
     "watch-smoke": "node ../../node_modules/typescript/bin/tsc6 --watch --preserveWatchOutput",
-    "watch": "npm-run-all2 -lp watch-automation watch-smoke",
+    "watch": "bun run --parallel watch-automation watch-smoke",
     "mocha": "node ../node_modules/mocha/bin/mocha"
   },
   "dependencies": {
@@ -22,7 +22,6 @@
     "@types/node": "24.x",
     "@types/node-fetch": "^2.5.10",
     "@vscode/test-electron": "^2.4.0",
-    "mocha": "^10.8.2",
-    "npm-run-all2": "^8.0.4"
+    "mocha": "^10.8.2"
   }
 }
