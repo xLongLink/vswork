@@ -14,6 +14,8 @@ on:
       - '**/.npmrc'
       - '**/*.patch'
       - 'build/lib/electron*'
+      - 'build/lib/date.ts'
+      - 'build/lib/prepareClient.ts'
       - 'build/checksums/**'
       - 'build/next/**'
       - 'build/ripple/**'
@@ -139,10 +141,10 @@ jobs:
         if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true'
         run: |
           suites=(quality node)
-          shards=4
+          shards=6
           if [[ '${{ steps.select.outcome }}' == success ]]; then
             files=$(wc -l < .build/test-plan/unit.txt)
-            if (( files < 300 )); then shards=1; elif (( files < 900 )); then shards=2; fi
+            if (( files < 300 )); then shards=1; elif (( files < 900 )); then shards=2; else shards=4; fi
           fi
           for ((i=1; i<=shards; i++)); do suites+=("electron-$i-$shards"); done
           if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.build }}' == true ]]; then
@@ -167,11 +169,11 @@ jobs:
     env:
       CACHE_ONLY: ${{ github.event_name == 'push' && !inputs.revision }}
     outputs:
-      artifact: ${{ steps.install.outputs.artifact }}
       electron: ${{ steps.install.outputs.electron }}
       shared: ${{ steps.share.outcome == 'success' }}
       warm: ${{ steps.warm.outputs.suites }}
       types: ${{ steps.keys.outputs.types }}
+      clientKey: ${{ steps.keys.outputs.client }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -186,7 +188,13 @@ jobs:
         run: node build/ci/scope.ts "$BASE_SHA"
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
-        run: echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
+          client=$({
+            git ls-files -s -- build/next/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json
+            node -p "require('./package.json').scripts['transpile-client-esbuild']"
+          } | sha256sum | cut -d' ' -f1)
+          echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
         if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
         uses: actions/cache/restore@v4
@@ -196,7 +204,7 @@ jobs:
             out
             !out/vs/artcraft
             .build/client-files.json
-          key: client-${{ hashFiles('build/next/*.ts', '!build/next/build-fast.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/lib/prepareClient.ts') }}
+          key: ${{ steps.keys.outputs.client }}
       - name: Prepare shared dependencies
         id: install
         if: steps.scope.outputs.lightweight != 'true'
@@ -284,7 +292,6 @@ jobs:
         uses: ./.github/actions/prepare-linux
         with:
           build-only: ${{ matrix.suite == 'quality' || startsWith(matrix.suite, 'cache-') }}
-          artifact: ${{ needs.dependencies.outputs.artifact }}
           token: ${{ github.token }}
       - name: Check build tools and lint rules
         if: matrix.suite == 'build'
@@ -326,6 +333,7 @@ jobs:
         if: env.RUNTIME == 'true'
         with:
           suite: ${{ matrix.suite }}
+          client-key: ${{ needs.dependencies.outputs.clientKey }}
           electron: ${{ needs.dependencies.outputs.electron }}
           shared: ${{ needs.dependencies.outputs.shared }}
       - name: Cache ArtCraft archive
@@ -412,7 +420,6 @@ jobs:
       - uses: ./.github/actions/prepare-linux
         with:
           build-only: 'true'
-          artifact: ${{ needs.dependencies.outputs.artifact }}
           token: ${{ github.token }}
       - name: Compile extensions
         shell: bash
@@ -446,11 +453,11 @@ jobs:
           node-version: ${{ needs.prepare.outputs.node }}
       - uses: ./.github/actions/prepare-linux
         with:
-          artifact: ${{ needs.dependencies.outputs.artifact }}
           token: ${{ github.token }}
       - uses: ./.github/actions/prepare-runtime
         with:
           suite: extensions
+          client-key: ${{ needs.dependencies.outputs.clientKey }}
           electron: ${{ needs.dependencies.outputs.electron }}
           shared: ${{ needs.dependencies.outputs.shared }}
       - uses: actions/download-artifact@v4
@@ -498,7 +505,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [prepare, dependencies, tests, extensions, desktop, timings]
+    needs: [prepare, dependencies, tests, extensions, desktop]
     if: always() && (github.event_name != 'push' || inputs.revision != '')
     runs-on: ubuntu-24.04
     steps:
@@ -539,7 +546,6 @@ jobs:
       - run: |
           test '${{ needs.prepare.result }}' = success
           test '${{ needs.dependencies.result }}' = success
-          test '${{ needs.timings.result }}' != failure
           test '${{ needs.tests.result }}' = '${{ needs.prepare.outputs.lightweight == 'true' && 'skipped' || 'success' }}'
           test '${{ needs.extensions.result }}' = '${{ needs.prepare.outputs.extensions == 'true' && 'success' || 'skipped' }}'
           test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || inputs.revision) && 'skipped' || 'success' }}'

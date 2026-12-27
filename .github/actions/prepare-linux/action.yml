@@ -10,16 +10,10 @@ inputs:
   build-only:
     description: Omit server and web dependencies for jobs that only use the root and build workspaces
     default: 'false'
-  artifact:
-    description: Install roots supplied by this run instead of the main cache
-    default: ''
   token:
     description: Read-only token for GitHub release downloads
     required: true
 outputs:
-  artifact:
-    description: Install roots uploaded for this run
-    value: ${{ steps.upload.outcome == 'success' && steps.plan.outputs.missing || '' }}
   electron:
     description: Electron runtime version and build
     value: ${{ steps.inputs.outputs.electron }}
@@ -30,21 +24,19 @@ runs:
       shell: bash
       run: node build/ci/installKey.ts >> "$GITHUB_OUTPUT"
     - id: root
-      if: "!contains(inputs.artifact, 'root')"
       uses: actions/cache/restore@v4
       with:
         lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.root }}
         path: .build/root.tar
     - id: build
-      if: "!contains(inputs.artifact, 'build')"
       uses: actions/cache/restore@v4
       with:
         lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.build }}
         path: .build/build.tar
     - id: runtimes
-      if: inputs.build-only != 'true' && !contains(inputs.artifact, 'runtimes')
+      if: inputs.build-only != 'true'
       uses: actions/cache/restore@v4
       with:
         lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
@@ -56,7 +48,6 @@ runs:
         ROOT: ${{ steps.root.outputs.cache-hit }}
         BUILD: ${{ steps.build.outputs.cache-hit }}
         RUNTIMES: ${{ steps.runtimes.outputs.cache-hit }}
-        ARTIFACT: ${{ inputs.artifact }}
         BUILD_ONLY: ${{ inputs.build-only }}
       run: |
         cached=()
@@ -64,7 +55,7 @@ runs:
         for dir in root build runtimes; do
           if [[ "$BUILD_ONLY" == true && "$dir" == runtimes ]]; then continue; fi
           key=${dir^^}
-          if [[ ${!key} == true || "$ARTIFACT" == *"$dir"* ]]; then
+          if [[ ${!key} == true ]]; then
             cached+=("$dir")
           else
             missing+=("$dir")
@@ -92,22 +83,15 @@ runs:
             touch "$RUNNER_TEMP/apt.ready"
           ) >"$RUNNER_TEMP/apt.log" 2>&1 &
         fi
-    - if: inputs.artifact != '' && !(inputs.build-only == 'true' && inputs.artifact == 'runtimes')
-      uses: actions/download-artifact@v4
-      with:
-        name: linux-install
-        path: .build
     - if: inputs.prepare != 'true' || inputs.unpack == 'true' || steps.plan.outputs.missing != ''
       shell: bash
       env:
         CACHED: ${{ (inputs.prepare != 'true' || inputs.unpack == 'true') && steps.plan.outputs.cached || '' }}
-        ARTIFACT: ${{ inputs.artifact }}
       run: |
         npm install -g "$(node -p 'require("./package.json").packageManager')" &
         jobs=("$!")
         for dir in ${CACHED//,/ }; do
           archive=".build/$dir.tar"
-          if [[ "$ARTIFACT" == *"$dir"* ]]; then archive+=.zst; fi
           (tar -xf "$archive" && rm "$archive") &
           jobs+=("$!")
         done
@@ -172,10 +156,6 @@ runs:
         for dir in $MISSING; do
           archive=".build/$dir.tar"
           flags=(--exclude='*/build/Release/obj.target/*.o' --exclude='*/build/Release/.deps')
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            archive+=.zst
-            flags+=(-I 'zstd -T0 -3')
-          fi
           if [[ "$dir" == root ]]; then
             find . \( -path ./build -o -path ./runtimes \) -prune -o -name node_modules -prune -print0 |
               tar "${flags[@]}" -cf "$archive" .build/typings --null -T -
@@ -183,28 +163,17 @@ runs:
             find "$dir" -name node_modules -prune -print0 | tar "${flags[@]}" -cf "$archive" --null -T -
           fi
         done
-    - if: steps.archive.outcome == 'success' && github.event_name == 'pull_request'
-      id: upload
-      uses: actions/upload-artifact@v4
-      with:
-        name: linux-install
-        path: .build/*.tar.zst
-        include-hidden-files: true
-        compression-level: 0
-        retention-days: 1
-        overwrite: true
-        if-no-files-found: error
-    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.root.outputs.cache-hit != 'true'
+    - if: steps.archive.outcome == 'success' && steps.root.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.inputs.outputs.root }}
         path: .build/root.tar
-    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.build.outputs.cache-hit != 'true'
+    - if: steps.archive.outcome == 'success' && steps.build.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.inputs.outputs.build }}
         path: .build/build.tar
-    - if: steps.archive.outcome == 'success' && github.event_name != 'pull_request' && steps.runtimes.outputs.cache-hit != 'true'
+    - if: steps.archive.outcome == 'success' && inputs.build-only != 'true' && steps.runtimes.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.inputs.outputs.runtimes }}
