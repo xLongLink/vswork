@@ -3,10 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as cp from 'child_process';
-import { createRequire } from 'module';
+import { $ } from 'bun';
 import { availableParallelism, freemem } from 'os';
-import { dirname, join } from 'path';
+import { join } from 'path';
 
 //
 // Type checks the sources of every target environment against the lib and type
@@ -35,13 +34,6 @@ const MEMORY_PER_CHECK = 4 * 1024 * 1024 * 1024;
 const MEMORY_HEADROOM = 0.25;
 
 /**
- * Absolute path to the TypeScript 7 (native) compiler entrypoint. It is installed
- * under the `@typescript/native` alias, so resolving it explicitly and invoking it
- * via `node` guarantees we run TS7 rather than the `typescript` (<= 6.x) install.
- */
-const tscPath = join(dirname(createRequire(import.meta.url).resolve('@typescript/native/package.json')), 'bin', 'tsc');
-
-/**
  * The projects overlap heavily but are independent, so they can be checked in
  * parallel. Each check is memory hungry enough that running all of them at once
  * can push a smaller machine into swapping, which costs far more than checking
@@ -54,18 +46,10 @@ function getConcurrency(): number {
 	return Math.max(1, Math.min(PROJECTS.length, availableParallelism(), affordableChecks));
 }
 
-function typeCheck(project: string): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const child = cp.spawn(process.execPath, [tscPath, '--project', join(import.meta.dirname, `tsconfig.${project}.json`), '--pretty', 'false'], { stdio: ['ignore', 'pipe', 'pipe'] });
-
-		let output = '';
-		child.stdout.on('data', data => output += data.toString());
-		child.stderr.on('data', data => output += data.toString());
-
-		child.on('error', reject);
-		// `close` rather than `exit`, so the captured output is complete before it is inspected.
-		child.on('close', code => resolve(code === 0 ? '' : output.trim() || `tsc exited with code ${code ?? 'unknown'}.`));
-	});
+async function typeCheck(project: string): Promise<string> {
+	const config = join(import.meta.dirname, `tsconfig.${project}.json`);
+	const result = await $`bun check --no-script --no-pretty --incremental -p ${config}`.quiet().nothrow();
+	return result.exitCode === 0 ? '' : result.text() + result.stderr.toString() || `bun check failed for ${project}`;
 }
 
 async function typeCheckAll(projects: readonly string[], concurrency: number): Promise<string[]> {

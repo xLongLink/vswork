@@ -758,7 +758,7 @@ function readValue(args: string[], index: number, option: string): string {
 
 function printHelp(): void {
 	console.log([
-		'Usage: node workbench-css-performance.mts [options]',
+		'Usage: bun workbench-css-performance.mts [options]',
 		'',
 		'Options:',
 		'  --rounds <count>         Measured rounds (default: 7)',

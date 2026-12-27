@@ -7,8 +7,7 @@
     "compile": "bun run --cwd ../automation compile && bun run tsc",
     "watch-automation": "cd ../automation && bun run watch",
     "watch-smoke": "bun run tsc --watch --preserveWatchOutput",
-    "watch": "bun run --parallel watch-automation watch-smoke",
-    "mocha": "node ../node_modules/mocha/bin/mocha"
+    "watch": "bun run --parallel watch-automation watch-smoke"
   },
   "dependencies": {
     "graceful-fs": "^4.2.11",

@@ -11,11 +11,11 @@ fi
 cd $ROOT
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
-	NAME=`node -p "require('./product.json').nameLong"`
-	EXE_NAME=`node -p "require('./product.json').nameShort"`
+	NAME=`bun -p "require('./product.json').nameLong"`
+	EXE_NAME=`bun -p "require('./product.json').nameShort"`
 	CODE="./.build/electron/$NAME.app/Contents/MacOS/$EXE_NAME"
 else
-	NAME=`node -p "require('./product.json').applicationName"`
+	NAME=`bun -p "require('./product.json').applicationName"`
 	CODE=".build/electron/$NAME"
 fi
 
@@ -26,7 +26,7 @@ test -d node_modules || bun install
 
 # Get electron
 if [[ -z "${VSCODE_SKIP_PRELAUNCH}" ]]; then
-	EXPECTED_ELECTRON_VERSION=$(node -p "require('./package.json').nativeBuild.target")
+	EXPECTED_ELECTRON_VERSION=$(bun -p "require('./package.json').nativeBuild.target")
 	INSTALLED_ELECTRON_VERSION=$(cat .build/electron/version 2>/dev/null || true)
 	INSTALLED_ELECTRON_VERSION=${INSTALLED_ELECTRON_VERSION#v}
 	if [[ -n "${VSCODE_FORCE_PRELAUNCH:-}" || ! -x "$CODE" || "$INSTALLED_ELECTRON_VERSION" != "$EXPECTED_ELECTRON_VERSION" ]]; then

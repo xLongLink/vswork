@@ -29,7 +29,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		const hooks = Object.keys(manifest.scripts ?? {}).filter(name => /^(pre|post)?(install|prepare)$/.test(name));
 		if (!hooks.length) {
 			delete manifest.scripts;
-		} else if (file === 'package.json' && hooks.length === 1 && hooks[0] === 'postinstall' && manifest.scripts.postinstall === 'node build/npm/postinstall.ts') {
+		} else if (file === 'package.json' && hooks.length === 1 && hooks[0] === 'postinstall' && manifest.scripts.postinstall === 'bun build/npm/postinstall.ts') {
 			// Unknown install hooks can call arbitrary scripts. The standard hook invokes only build/npm code.
 			manifest.scripts = { postinstall: manifest.scripts.postinstall };
 		}

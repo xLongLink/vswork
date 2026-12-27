@@ -166,7 +166,7 @@ runs:
         ccache --show-stats
     - if: inputs.prepare != 'true' || inputs.unpack == 'true'
       shell: bash
-      run: node build/npm/browserLibraries.ts
+      run: bun build/npm/browserLibraries.ts
     - name: Start shared client compilation while saving installs
       if: inputs.prepare == 'true' && inputs.unpack == 'true'
       shell: bash

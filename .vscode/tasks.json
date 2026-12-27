@@ -436,7 +436,7 @@
 		{
 			"label": "oxlint",
 			"type": "shell",
-			"command": "bun run oxlint",
+			"command": "bun run lint",
 			"problemMatcher": {
 				"source": "oxlint",
 				"base": "$eslint-compact"
@@ -444,7 +444,7 @@
 		},
 		{
 			"type": "shell",
-			"command": "node build/lib/preLaunch.ts",
+			"command": "bun build/lib/preLaunch.ts",
 			"label": "Ensure Prelaunch Dependencies",
 			"presentation": {
 				"reveal": "silent",

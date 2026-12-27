@@ -51,7 +51,7 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('build/runtimes/bun.lock'), ['runtimes']);
 	const manifest = (scripts: Record<string, string>) => JSON.stringify({ packageManager: 'bun@1.5.0', scripts });
 	assert.deepEqual(changed('package.json', manifest({ task: 'bun build/tasks.ts' })), []);
-	const postinstall = 'node build/npm/postinstall.ts';
+	const postinstall = 'bun build/npm/postinstall.ts';
 	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'bun run task hygiene' })), ['root']);
 	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'node build/ci/hygiene.ts', 'core-ci': 'node build/ci/core.ts' })), []);
 	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task' })), ['root']);

@@ -37,6 +37,6 @@ suite('tsgo', () => {
 	});
 
 	test('rejects failed compiler runs', async () => {
-		await assert.rejects(spawnTsgo(path.join(root, 'missing.json'), { taskName: 'test', noEmit: true }), /tsgo exited with code/);
+		await assert.rejects(spawnTsgo(path.join(root, 'missing.json'), { taskName: 'test', noEmit: true }), /bun check exited with code/);
 	});
 });

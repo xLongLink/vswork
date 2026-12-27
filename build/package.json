@@ -50,8 +50,8 @@
   "scripts": {
     "copy-policy-dto": "bun lib/policies/copyPolicyDto.ts",
     "pretypecheck": "bun run copy-policy-dto",
-    "typecheck": "cd .. && bun run tsc --project build/tsconfig.json",
-    "watch": "bun run typecheck --watch",
+    "typecheck": "bun check --no-script -p tsconfig.json --incremental",
+    "watch": "bun run copy-policy-dto && cd .. && bun run tsc --project build/tsconfig.json --watch",
     "test": "node --test '{ci,lib,client,bundle,npm,tools/oss}/**/*.test.ts' 'lint/tests/*.test.ts'"
   },
   "workspaces": [

@@ -1,9 +1,9 @@
 {
 	"extends": "./tsconfig.browser.json",
 	"include": [
-		"../../src/**/common/**/*.ts",
-		"../../src/**/browser/**/*.ts",
-		"../../src/**/electron-browser/**/*.ts",
+		"../../src/vs/**/common/**/*.ts",
+		"../../src/vs/**/browser/**/*.ts",
+		"../../src/vs/**/electron-browser/**/*.ts",
 		"../../src/typings/*.d.ts",
 		"../../src/vs/monaco.d.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",

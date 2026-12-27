@@ -65,7 +65,7 @@ const assert = require('assert');
 const path = require('path');
 const util = require('util');
 const coverage = require('../coverage.ts');
-const { trackTestFiles, distributeTestFiles } = require('../parallel.ts');
+const { trackTestFiles, distributeTestFiles } = require('../parallel.mts');
 const { findTestFiles, selectShard } = require('./testFiles.ts');
 const { pathToFileURL } = require('url');
 
@@ -565,7 +565,7 @@ async function runTests(opts) {
 		mocha.timeout(opts.timeout);
 	}
 
-	// a worker process of a parallel run (see parallel.ts) only runs the test files it claims
+	// a worker process of a parallel run (see parallel.mts) only runs the test files it claims
 	const shard = process.env.VSWORK_ELECTRON_SHARD;
 	let testFiles = opts.workerDir || shard ? trackTestFiles(mocha.suite) : undefined;
 

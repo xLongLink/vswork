@@ -336,8 +336,7 @@ export class TaskQuickPick extends Disposable {
 				disposables.dispose();
 				return firstLevelTask;
 			}
-		} while (1);
-		return;
+		} while (true);
 	}
 
 	private async _doPickerFirstLevel(

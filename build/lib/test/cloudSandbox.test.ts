@@ -641,7 +641,7 @@ suite('Cloud Sandbox install setup', () => {
 			name: 'sandbox-install-test', version: '1.0.0', type: 'module',
 			engines: { node: '^24.18.0' },
 			scripts: {
-				postinstall: 'node build/npm/postinstall.ts',
+				postinstall: 'bun build/npm/postinstall.ts',
 			},
 			nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers', modules: [] },
 		}));
@@ -706,7 +706,7 @@ suite('Cloud Sandbox install setup', () => {
 		fs.unlinkSync(path.join(root, 'calls'));
 		// Bun replaces file: dependencies on install, so exercise the cache on the same installed module.
 		const rebuild = (flags = process.env.CXXFLAGS) => {
-			const result = spawnSync(process.execPath, ['build/npm/postinstall.ts'], { ...options, env: { ...env, CXXFLAGS: flags } });
+			const result = spawnSync('bun', ['build/npm/postinstall.ts'], { ...options, env: { ...env, CXXFLAGS: flags } });
 			assert.equal(result.status, 0, result.stdout + result.stderr);
 			const calls = fs.readFileSync(path.join(root, 'calls'), 'utf8');
 			fs.unlinkSync(path.join(root, 'calls'));
@@ -764,12 +764,11 @@ suite('Cloud Sandbox install setup', () => {
 		fs.mkdirSync(path.join(root, 'build/scripts'), { recursive: true });
 		fs.copyFileSync(path.join(repositoryRoot, 'build/scripts/code.sh'), path.join(root, 'build/scripts/code.sh'));
 		fs.mkdirSync(path.join(root, '.build/electron'), { recursive: true });
-		const fakeNode = path.join(root, 'host-bin/node');
-		fs.writeFileSync(fakeNode, '#!/bin/sh\nprintf "code\\n"\n', { mode: 0o755 });
+		fs.writeFileSync(path.join(root, 'product.json'), JSON.stringify({ applicationName: 'code' }));
 		fs.writeFileSync(path.join(root, '.build/electron/code'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
 		const result = spawnSync('bash', ['-c', 'OSTYPE=linux-gnu; source "$0" --test-launch', path.join(root, 'build/scripts/code.sh')], {
 			encoding: 'utf8', timeout: 10_000,
-			env: { ...process.env, PATH: `${path.dirname(fakeNode)}${path.delimiter}${process.env.PATH}`, GITHUB_ENVIRONMENT_ID: 'environment', VSCODE_SKIP_PRELAUNCH: '1' },
+			env: { ...process.env, GITHUB_ENVIRONMENT_ID: 'environment', VSCODE_SKIP_PRELAUNCH: '1' },
 		});
 		assert.deepStrictEqual({
 			status: result.status,

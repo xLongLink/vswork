@@ -2,7 +2,6 @@
 
 .PHONY: web desktop install check test build
 
-PM := $(shell node -p "require('./package.json').packageManager.split('@')[0]")
 PORT ?= 8080-8090
 
 web: build
@@ -12,14 +11,14 @@ desktop: build
 	./build/scripts/code.sh
 
 install:
-	$(PM) install --frozen-lockfile
+	bun install --frozen-lockfile
 
 check:
-	$(PM) run typecheck-client
-	$(PM) run oxlint
+	bun run check
+	bun run lint
 
 test: build
 	./build/scripts/test.sh $(ARGS)
 
 build:
-	$(PM) run build-fast
+	bun run build

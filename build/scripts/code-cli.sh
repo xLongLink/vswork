@@ -11,17 +11,17 @@ function code() {
 	cd $ROOT
 
 	if [[ "$OSTYPE" == "darwin"* ]]; then
-		NAME=`node -p "require('./product.json').nameLong"`
-		EXE_NAME=`node -p "require('./product.json').nameShort"`
+		NAME=`bun -p "require('./product.json').nameLong"`
+		EXE_NAME=`bun -p "require('./product.json').nameShort"`
 		CODE="./.build/electron/$NAME.app/Contents/MacOS/$EXE_NAME"
 	else
-		NAME=`node -p "require('./product.json').applicationName"`
+		NAME=`bun -p "require('./product.json').applicationName"`
 		CODE=".build/electron/$NAME"
 	fi
 
 	# Get electron, compile, built-in extensions
 	if [[ -z "${VSCODE_SKIP_PRELAUNCH}" ]]; then
-		node build/lib/preLaunch.ts
+		bun build/lib/preLaunch.ts
 	fi
 
 	# Manage built-in extensions

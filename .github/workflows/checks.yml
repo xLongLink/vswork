@@ -178,7 +178,6 @@ jobs:
       electron: ${{ steps.install.outputs.electron }}
       shared: ${{ steps.share.outcome == 'success' }}
       warm: ${{ steps.warm.outputs.suites }}
-      types: ${{ steps.keys.outputs.types }}
       clientKey: ${{ steps.keys.outputs.client }}
     steps:
       - uses: actions/checkout@v4
@@ -195,7 +194,6 @@ jobs:
       - id: keys
         if: steps.scope.outputs.lightweight != 'true'
         run: |
-          echo "types=types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-$(git rev-parse HEAD:src)" >> "$GITHUB_OUTPUT"
           client=$(git ls-files -s -- build/client/{index,transpile}.ts build/ci/client.ts build/lib/{date,prepareClient}.ts build/npm/browserLibraries.ts build/bun.lock bun.lock product.json | sha256sum | cut -d' ' -f1)
           echo "client=client-$client" >> "$GITHUB_OUTPUT"
       - id: client
@@ -226,13 +224,6 @@ jobs:
           compression-level: 0
           overwrite: true
           if-no-files-found: error
-      - id: types
-        if: env.CACHE_ONLY == 'true'
-        uses: actions/cache/restore@v4
-        with:
-          lookup-only: true
-          path: .build/client.tsbuildinfo
-          key: ${{ steps.keys.outputs.types }}
       - id: electron
         if: env.CACHE_ONLY == 'true'
         uses: actions/cache/restore@v4
@@ -251,7 +242,6 @@ jobs:
         if: env.CACHE_ONLY == 'true'
         run: |
           suites=()
-          if [[ '${{ steps.types.outputs.cache-hit }}' != true ]]; then suites+=(cache-types); fi
           if [[ '${{ steps.client.outputs.cache-hit }}' != true ]]; then suites+=(cache-client); fi
           if [[ '${{ steps.artcraft.outputs.cache-hit }}' != true ]]; then suites+=(cache-artcraft); fi
           if [[ '${{ steps.electron.outputs.cache-hit }}' != true ]]; then suites+=(cache-electron); fi
@@ -269,7 +259,7 @@ jobs:
     timeout-minutes: 60
     env:
       SUITE: ${{ matrix.suite }}
-      RUNTIME: ${{ matrix.suite != 'quality' && matrix.suite != 'build' && matrix.suite != 'cache-types' && matrix.suite != 'cache-artcraft' }}
+      RUNTIME: ${{ matrix.suite != 'quality' && matrix.suite != 'build' && matrix.suite != 'cache-artcraft' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -297,29 +287,19 @@ jobs:
           bun run --cwd build typecheck
           bun run --cwd build test
           bun test build/client/test/{build-fast,transpile}.test.ts
-      - name: Restore incremental compiler state
-        if: matrix.suite == 'cache-types' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
-        uses: actions/cache@v4
-        with:
-          path: .build/client.tsbuildinfo
-          key: ${{ needs.dependencies.outputs.types }}
-          restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json', 'bun.lock') }}-
       - name: Check lint, formatting, hygiene and client types
-        if: matrix.suite == 'quality' || matrix.suite == 'cache-types'
+        if: matrix.suite == 'quality'
         env:
           CLIENT: ${{ needs.prepare.outputs.client }}
         run: |
-          jobs=()
-          if [[ "$SUITE" == quality ]]; then
-            args=()
-            if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
-            bun run oxlint "${args[@]}" &
-            jobs+=("$!")
-            bun run hygiene "${args[@]}" &
-            jobs+=("$!")
-          fi
-          if [[ "$SUITE" == cache-types || -z "$BASE_SHA" || "$CLIENT" == true ]]; then
-            bun run tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo &
+          args=()
+          if [[ -n "$BASE_SHA" ]]; then args=(--changed-since "$BASE_SHA"); fi
+          bun run lint "${args[@]}" &
+          jobs=("$!")
+          bun run hygiene "${args[@]}" &
+          jobs+=("$!")
+          if [[ -z "$BASE_SHA" || "$CLIENT" == true ]]; then
+            bun run check &
             jobs+=("$!")
           fi
           status=0

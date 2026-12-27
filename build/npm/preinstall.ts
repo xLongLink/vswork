@@ -11,7 +11,7 @@ import { getNodeGypHeadersDirectory, installNodeGypHeaders } from './nodeGypHead
 import { headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
 
 const root = path.join(import.meta.dirname, '..', '..');
-if (!process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
+if (!process.versions.bun && !process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
 	const requiredVersion = getMinimumNodeVersion(root);
 	if (!isSupportedNodeVersion(process.versions.node, requiredVersion)) {
 		console.error(`\x1b[1;31m*** Please use Node.js v${requiredVersion} or newer with the same major version as specified in package.json (engines.node). Currently using v${process.versions.node}.\x1b[0;0m`);

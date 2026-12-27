@@ -123,7 +123,7 @@ async function packageLocalExtension(folder: string, output: string, forWeb: boo
 		const config = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
 		await Promise.all([
 			esbuildExtensions('bundling extension', false, [{ script, cwd: folder }]),
-			...getBuildRootsForExtension(folder).map(dir => spawnTsgo(path.join(dir, config), { taskName: 'typechecking extension (tsgo)', noEmit: true }))
+			...getBuildRootsForExtension(folder).map(dir => spawnTsgo(path.join(dir, config), { taskName: 'typechecking extension', noEmit: true }))
 		]);
 	} else {
 		const manifest = require(path.join(folder, 'package.json'));

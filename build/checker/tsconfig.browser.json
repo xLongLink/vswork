@@ -13,8 +13,8 @@
 	},
 	"include": [
 		"../../src/*.ts",
-		"../../src/**/common/**/*.ts",
-		"../../src/**/browser/**/*.ts",
+		"../../src/vs/**/common/**/*.ts",
+		"../../src/vs/**/browser/**/*.ts",
 		"../../src/typings/*.d.ts",
 		"../../src/vs/monaco.d.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",

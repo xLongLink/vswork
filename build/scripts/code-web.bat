@@ -9,7 +9,7 @@ pushd %~dp0\..\..
 call bun run download-builtin-extensions
 
 :: Node executable
-FOR /F "tokens=*" %%g IN ('node build/lib/node.ts') do (SET NODE=%%g)
+FOR /F "tokens=*" %%g IN ('bun build/lib/node.ts') do (SET NODE=%%g)
 
 if not exist "%NODE%" (
 	:: Download nodejs executable for remote

@@ -27,10 +27,10 @@
  * test files that only pass when the other test files of a run are loaded too.
  */
 
-const cp: typeof import('child_process') = require('child_process');
-const fs: typeof import('fs') = require('fs');
-const os: typeof import('os') = require('os');
-const path: typeof import('path') = require('path');
+import * as cp from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 
 type Suite = import('mocha').Suite;
 type Test = import('mocha').Test;
@@ -539,7 +539,7 @@ function formatDuration(ms: number): string {
 	return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 }
 
-const parallel = {
+export {
 	getWorkerCount,
 	getWorkerCountForFiles,
 	removeArgument,
@@ -551,5 +551,3 @@ const parallel = {
 	createTestFileClaims,
 	distributeClaimedTestFiles
 };
-export type Parallel = typeof parallel;
-module.exports = parallel;

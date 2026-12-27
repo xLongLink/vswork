@@ -16,28 +16,7 @@ import minimatch from 'minimatch';
 import minimist from 'minimist';
 import * as module from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
-import parallel from '../parallel.ts';
-
-interface IWorker {
-	workerId: string;
-	workerDir: string;
-}
-
-/**
- * The functions of parallel.ts that this runner uses. parallel.ts exports them with
- * `module.exports`, which TypeScript does not read, so their signatures are repeated here.
- */
-interface IParallel {
-	getWorkerCount(value: string | undefined): number;
-	getWorkerCountForFiles(count: number, fileCount: number): number;
-	removeArgument(argv: string[], name: string): string[];
-	runInWorkers(options: { name: string; count: number; command: string; args: string[] }): Promise<Pick<IAttemptResult, 'failures' | 'unattributedFailures'>>;
-	writeWorkerReport(worker: IWorker, report: Pick<IAttemptResult, 'failures' | 'unattributedFailures'>): void;
-	trackTestFiles(root: Mocha.Suite): Map<string, unknown>;
-	distributeTestFiles(root: Mocha.Suite, files: Map<string, unknown>, worker: IWorker): void;
-}
-
-const { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, writeWorkerReport, trackTestFiles, distributeTestFiles } = parallel as IParallel;
+import { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, writeWorkerReport, trackTestFiles, distributeTestFiles } from '../parallel.mts';
 
 interface IArgs extends minimist.ParsedArgs {
 	build: boolean;
@@ -241,7 +220,7 @@ function main() {
 		timeout: args.timeout ?? (IS_CI ? 30000 : 5000)
 	});
 
-	// a worker process of a parallel run (see parallel.ts) only runs the test files it claims
+	// a worker process of a parallel run (see parallel.mts) only runs the test files it claims
 	const testFiles = args.workerDir ? trackTestFiles(runner.suite) : undefined;
 
 	async function loadModules(modules: string[]) {

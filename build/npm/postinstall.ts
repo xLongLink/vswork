@@ -12,7 +12,7 @@ import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
 import { getNativeBuildEnv, headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
-import { getPinnedBunVersion } from '../lib/toolchain.ts';
+import { getMinimumNodeVersion, getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
 
@@ -71,7 +71,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
 			throw new Error('The root package.json must pin bun in its packageManager field.');
 		}
 		const storeDir = '/root/vscode/.build/bun-store-container';
-		const buildServer = dir === 'build/runtimes' ? ' && node /root/vscode/build/npm/postinstall.ts --server-native' : '';
+		const buildServer = dir === 'build/runtimes' ? ' && bun /root/vscode/build/npm/postinstall.ts --server-native' : '';
 		const containerPlatform = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM'];
 		log(dir, `Installing dependencies inside container ${process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME']}...`);
 
@@ -255,7 +255,7 @@ async function main() {
 			const env = applyEnv({ ...process.env }, {
 				...getNativeBuildEnv(readNativeBuildConfig(path.join(root, dir))),
 				npm_config_arch: process.arch,
-				npm_config_target: process.versions.node,
+				npm_config_target: getMinimumNodeVersion(root),
 			});
 			if (process.env['CC']) { env.CC = 'gcc'; }
 			if (process.env['CXX']) { env.CXX = 'g++'; }
@@ -283,7 +283,7 @@ async function main() {
 
 	// CI generates these after unpacking all three installations on the test runner.
 	if (!process.env.VSWORK_CACHED_ROOTS) {
-		child_process.execFileSync(process.execPath, [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
+		child_process.execFileSync('bun', [path.join(import.meta.dirname, 'browserLibraries.ts')], { stdio: 'inherit' });
 	}
 	finishCloudSandbox();
 }
