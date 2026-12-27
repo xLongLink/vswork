@@ -18,7 +18,7 @@ const steps = {
 		await packageNonNativeExtensions();
 		await buildExtensionMedia(false, '.build/extensions');
 	},
-	typecheck: () => spawnTsgo(path.join(root, 'src/tsconfig.json'), { taskName: 'tsgo-typecheck', noEmit: true }),
+	typecheck: () => spawnTsgo(path.join(root, 'src/tsconfig.json'), { taskName: 'typecheck', noEmit: true }),
 	transpile: () => transpileClient('out-build'),
 	bundle: runBundle
 };

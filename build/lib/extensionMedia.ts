@@ -27,7 +27,7 @@ export async function buildWebExtensions(watch: boolean) {
 	const roots = scripts.flatMap(({ script }) => getBuildRootsForExtension(path.dirname(script)));
 	await Promise.all([
 		esbuildExtensions('packaging web extension (esbuild)', watch, scripts),
-		...roots.map(dir => spawnTsgo(path.join(dir, 'tsconfig.browser.json'), { taskName: 'typechecking extension (tsgo)', noEmit: true }))
+		...roots.map(dir => spawnTsgo(path.join(dir, 'tsconfig.browser.json'), { taskName: 'typechecking extension', noEmit: true }))
 	]);
 }
 
@@ -102,7 +102,7 @@ export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Prom
 
 	const typeCheckTasks = esbuildMediaScripts.map(({ tsconfig }) => {
 		const tsconfigPath = path.join(extensionsPath, tsconfig);
-		const config = { taskName: 'typechecking extension media (tsgo)', noEmit: true, quiet: !isWatch };
+		const config = { taskName: 'typechecking extension media', noEmit: true, quiet: !isWatch };
 		if (!isWatch) {
 			return spawnTsgo(tsconfigPath, config);
 		} else {

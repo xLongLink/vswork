@@ -23,15 +23,10 @@ const ts7TscPath = path.join(path.dirname(createRequire(import.meta.url).resolve
 
 export function spawnTsgo(projectPath: string, config: { taskName: string; noEmit?: boolean; quiet?: boolean }): Promise<void> {
 	const start = Date.now();
-	const args = [ts7TscPath, '--project', projectPath, '--pretty', 'false', '--incremental'];
-	if (config.noEmit) {
-		// Emitting builds delete their build info before compiling, so concurrent type checks need a separate cache.
-		const tsBuildInfoFile = path.join(path.dirname(projectPath), `${path.basename(projectPath, '.json')}.typecheck.tsbuildinfo`);
-		args.push('--noEmit', '--tsBuildInfoFile', tsBuildInfoFile);
-	} else {
-		args.push('--sourceMap', '--inlineSources');
-	}
-	const child = cp.spawn(process.execPath, args, {
+	const args = config.noEmit
+		? ['check', '--no-script', '--no-pretty', '--project', projectPath, '--incremental']
+		: [ts7TscPath, '--project', projectPath, '--pretty', 'false', '--incremental', '--sourceMap', '--inlineSources'];
+	const child = cp.spawn(config.noEmit ? 'bun' : process.execPath, args, {
 		cwd: root,
 		stdio: ['ignore', 'pipe', 'pipe']
 	});
@@ -54,7 +49,7 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 				.map(line => line.replace(ansiRegex, '').trim())
 				.map(line => line.replace(timestampRegex, ''))
 				.filter(line => line.length > 0)
-				.filter(line => !/Starting compilation|File change detected|Compilation complete/i.test(line));
+				.filter(line => !line.startsWith('✓ No type errors'));
 
 			if (!config.quiet || code !== 0 || lines.length) {
 				fancyLog(`${ansiColors.green(config.taskName)} ${path.relative(root, projectPath)}: ${Date.now() - start}ms`);
@@ -66,7 +61,7 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 			if (code === 0) {
 				resolve();
 			} else {
-				reject(new Error(`tsgo exited with code ${code ?? 'unknown'} for ${projectPath}`));
+				reject(new Error(`${config.noEmit ? 'bun check' : 'tsgo'} exited with code ${code ?? 'unknown'} for ${projectPath}`));
 			}
 		});
 

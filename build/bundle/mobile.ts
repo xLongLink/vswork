@@ -143,7 +143,7 @@ const mobilePolicyHelp = 'The mobile web package only takes reviewed workbench c
 /**
  * Checks the mobile dependency boundary on the source import graph, without building or
  * writing the package: the same entry point, bundle options and boundary plugin as
- * `bundle-mobile`, but without minification, localization or output.
+ * `bun run bundle mobile`, but without minification, localization or output.
  */
 export async function checkMobileBoundary(root: string, entryPoint = mobileEntryPoint): Promise<string[]> {
 	const result = await esbuild.build({

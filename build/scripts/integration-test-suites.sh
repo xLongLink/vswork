@@ -102,7 +102,7 @@ run_suites() {
 	# compile and fetch the built-in extensions when they are missing or out of date, which can replace
 	# the Electron of another lane while it runs. Prepare them once, before the lanes start.
 	if [[ -z "$VSCODE_SKIP_PRELAUNCH" ]]; then
-		node "$ROOT/build/lib/preLaunch.ts"
+		bun "$ROOT/build/lib/preLaunch.ts"
 		export VSCODE_SKIP_PRELAUNCH=1
 	fi
 

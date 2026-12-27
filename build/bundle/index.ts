@@ -294,5 +294,5 @@ if (values.help) {
 	const minify = !!values.minify;
 	await bundleToOutput(target, bundleDirectory(target, minify), minify, values['source-map-base-url']);
 } else {
-	throw new Error('Expected one bundle target. Use bun run bundle --help or bun run bundle-mobile.');
+	throw new Error('Expected one bundle target. Use bun run bundle --help or bun run bundle mobile.');
 }

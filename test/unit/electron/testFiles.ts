@@ -13,7 +13,7 @@ const globAsync = util.promisify(glob);
  * Finds the test files that a run of the Electron unit tests without `--run` loads, in the order in
  * which it loads them: the files that match `--runGlob`, or all test files, except those that match
  * `--excludeRunGlob`, and only those listed in `--runList`. The renderer loads them, and the main
- * process starts as many workers as they need (see parallel.ts).
+ * process starts as many workers as they need (see parallel.mts).
  * @param out the output folder with the compiled test files
  * @returns the files, relative to `out`, and how many files `--runList` lists
  */

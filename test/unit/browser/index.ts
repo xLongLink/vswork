@@ -23,7 +23,7 @@ const {
 	createTestFileClaims,
 	trackTestFiles,
 	distributeClaimedTestFiles
-}: import('../parallel.ts').Parallel = require('../parallel.ts');
+}: typeof import('../parallel.mts') = require('../parallel.mts');
 const yaserver = require('yaserver');
 const http: typeof import('http') = require('http');
 const { randomBytes } = require('crypto');
@@ -98,7 +98,7 @@ const args: {
 });
 
 if (args.help) {
-	console.log(`Usage: node ${process.argv[1]} [options]
+	console.log(`Usage: bun ${process.argv[1]} [options]
 
 Options:
 --build              run with build output (out-build)
@@ -396,7 +396,7 @@ async function runTestsInBrowser(
 	if (browserType !== 'chromium' && browserType !== 'firefox' && browserType !== 'webkit') {
 		throw new Error('Unknown browser: ' + browserType);
 	}
-	// a worker of a parallel run (see parallel.ts) only runs the test files it claims
+	// a worker of a parallel run (see parallel.mts) only runs the test files it claims
 	const claims = worker ? createTestFileClaims(worker) : undefined;
 	const server = await createServer(claims);
 	const browser = await playwright[browserType].launch({

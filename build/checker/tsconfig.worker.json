@@ -13,8 +13,8 @@
 		"skipLibCheck": true
 	},
 	"include": [
-		"../../src/**/common/**/*.ts",
-		"../../src/**/worker/**/*.ts",
+		"../../src/vs/**/common/**/*.ts",
+		"../../src/vs/**/worker/**/*.ts",
 		"../../src/typings/*.d.ts",
 		"../../src/vs/monaco.d.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",

@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { build } from 'esbuild';
-import { readFile } from 'node:fs/promises';
+import { build, write } from 'bun';
 import path from 'node:path';
 
 // Unbundled workbench windows and workers resolve relative ESM imports only.
@@ -18,14 +17,9 @@ export const browserLibraries = [
 
 if (import.meta.main) {
 	const root = path.resolve(import.meta.dirname, '../..');
-	for (const entry of browserLibraries) {
-		await build({
-			absWorkingDir: root,
-			stdin: { contents: await readFile(path.join(root, `${entry}.d.ts`), 'utf8'), resolveDir: root, loader: 'ts' },
-			outfile: `${entry}.js`,
-			bundle: true,
-			format: 'esm',
-			target: 'es2024',
-		});
-	}
+	await Promise.all(browserLibraries.map(async entry => {
+		const base = path.join(root, entry);
+		const { outputs } = await build({ entrypoints: [`${base}.d.ts`], target: 'browser' });
+		await write(`${base}.js`, outputs[0]);
+	}));
 }
