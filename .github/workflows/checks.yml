@@ -192,6 +192,7 @@ jobs:
         run: |
           pnpm -C build run typecheck
           pnpm -C build test
+          pnpm exec bun test build/next/test/{build-fast,transpile}.test.ts
       - name: Restore incremental compiler state
         if: matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         uses: actions/cache@v4
@@ -201,7 +202,7 @@ jobs:
           restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json') }}-
       - name: Type-check client
         if: matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
-        run: pnpm run typecheck-client --incremental --tsBuildInfoFile .build/client.tsbuildinfo
+        run: pnpm exec tsc --project src/tsconfig.json --noEmit --skipLibCheck --incremental --tsBuildInfoFile .build/client.tsbuildinfo
       - name: Restore compiled baseline
         if: env.RUNTIME == 'true' && (env.BASE_SHA != '' || matrix.suite == 'cache')
         uses: actions/cache@v4
