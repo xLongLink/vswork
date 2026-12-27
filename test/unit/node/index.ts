@@ -12,39 +12,12 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import { findFiles } from '../glob.mts';
-import minimist from 'minimist';
+import { parseTestArgs } from '../arguments.mts';
 import * as module from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, writeWorkerReport, trackTestFiles, distributeTestFiles } from '../parallel.mts';
 
-interface IArgs extends minimist.ParsedArgs {
-	build: boolean;
-	coverage: boolean;
-	help: boolean;
-	run?: string | string[];
-	runList?: string;
-	runGlob?: string;
-	grep?: string;
-	timeout?: string;
-	'rerun-failed-files'?: string;
-	workers?: string;
-	worker?: string;
-	workerDir?: string;
-}
-
-const args = minimist<IArgs>(process.argv.slice(2), {
-	boolean: ['build', 'coverage', 'help'],
-	string: ['run', 'runList', 'grep', 'coveragePath', 'coverageFormats', 'timeout', 'rerun-failed-files', 'workers', 'worker', 'workerDir'],
-	alias: {
-		h: 'help',
-		t: 'timeout'
-	},
-	default: {
-		build: false,
-		coverage: false,
-		help: false
-	}
-});
+const args = parseTestArgs('node');
 
 if (args.help) {
 	console.log(`Usage: bun run test-node [options]
@@ -243,7 +216,7 @@ function main() {
 			loadModules(modulesToLoad).then(() => cb(null), cb);
 		};
 	} else if (args.run) {
-		const tests = typeof args.run === 'string' ? [args.run] : args.run;
+		const tests = args.run;
 		const modulesToLoad = tests.map(function (test) {
 			test = test.replace(/^src/, 'out');
 			test = test.replace(/\.ts$/, '.js');

@@ -28,7 +28,7 @@ const { applyReporter, importMochaReporter } = require('../reporter.ts');
 const { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, runEachFileAlone, writeWorkerReport } = require('../parallel.mts');
 const { findTestFiles } = require('./testFiles.ts');
 
-const minimist = require('minimist');
+const { parseTestArgs } = require('../arguments.mts');
 
 protocol.registerSchemesAsPrivileged([
 	{
@@ -41,50 +41,7 @@ protocol.registerSchemesAsPrivileged([
 	}
 ]);
 
-/**
- * @type {{
- * _: string[];
- * grep: string;
- * run: string | string[];
- * runList: string;
- * runGlob: string;
- * excludeRunGlob: string;
- * testSplit: string;
- * testShard: string;
- * dev: boolean;
- * reporter: string;
- * 'reporter-options': string;
- * 'waitServer': string;
- * timeout: string;
- * 'crash-reporter-directory': string;
- * tfs: string;
- * build: boolean;
- * coverage: boolean;
- * coveragePath: string;
- * coverageFormats: string | string[];
- * 'per-test-coverage': boolean;
- * 'rerun-failed-files': string;
- * workers: string;
- * worker: string;
- * workerDir: string;
- * isolate: boolean;
- * help: boolean;
- * }}
- */
-const args = minimist(process.argv.slice(2), {
-	string: ['grep', 'run', 'runList', 'runGlob', 'excludeRunGlob', 'reporter', 'reporter-options', 'waitServer', 'timeout', 'crash-reporter-directory', 'tfs', 'coveragePath', 'coverageFormats', 'testSplit', 'testShard', 'rerun-failed-files', 'workers', 'worker', 'workerDir'],
-	boolean: ['build', 'coverage', 'help', 'dev', 'per-test-coverage', 'isolate'],
-	alias: {
-		'grep': ['g', 'f'],
-		'runGlob': ['glob', 'runGrep'],
-		'dev': ['dev-tools', 'devTools'],
-		'help': 'h'
-	},
-	default: {
-		'reporter': 'spec',
-		'reporter-options': ''
-	}
-});
+const args = parseTestArgs('electron');
 
 const isCI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
 const isolateWorkerDisplays = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
@@ -129,8 +86,7 @@ Options:
 // Treat bare .ts/.js positional arguments as --run values
 const bareFiles = (args._ || []).filter(a => typeof a === 'string' && (a.endsWith('.ts') || a.endsWith('.js')));
 if (bareFiles.length > 0) {
-	const existing = !args.run ? [] : Array.isArray(args.run) ? args.run : [args.run];
-	args.run = [...existing, ...bareFiles];
+	args.run = [...args.run ?? [], ...bareFiles];
 	args._ = (args._ || []).filter(a => !bareFiles.includes(a));
 }
 
@@ -286,7 +242,7 @@ async function runEachTestFileAlone() {
 	/** @type {string[]} */
 	let files;
 	if (args.run) {
-		files = Array.isArray(args.run) ? args.run : [args.run];
+		files = args.run;
 	} else {
 		try {
 			const found = await findTestFiles(args, path.join(__dirname, `../../../${args.build ? 'out-build' : 'out'}`));
