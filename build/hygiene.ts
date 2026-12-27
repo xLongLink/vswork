@@ -7,13 +7,12 @@ import cp from 'child_process';
 import { Readable } from 'stream';
 import { through, merge } from './lib/streams.ts';
 import fs from 'fs';
-import { filter } from './lib/gulp/facade.ts';
 import pall from 'p-all';
 import path from 'path';
 import VinylFile from 'vinyl';
 import vfs from 'vinyl-fs';
 import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
-import { checkNoNewJavaScriptFiles } from './lib/changedFiles.ts';
+import { checkNoNewJavaScriptFiles, createGlobFilter } from './lib/changedFiles.ts';
 import { checkFormatting } from './lib/formatter.ts';
 import { oxlint } from './oxlint.ts';
 import gulpstylelint from './stylelint.ts';
@@ -29,6 +28,19 @@ interface VinylFileWithLines extends VinylFile {
 	__lines: string[];
 }
 
+function filter(globs: readonly string[]) {
+	const matches = createGlobFilter(globs, false);
+	return through(function (file: VinylFile) {
+		if (matches(file.relative)) {
+			this.emit('data', file);
+		}
+	});
+}
+
+export function hygieneFiles(files: readonly string[]): NodeJS.ReadableStream {
+	return files.length ? vfs.src([...files], { base: '.', follow: true, allowEmpty: true }).pipe(filter(all)) : Readable.from([]);
+}
+
 /**
  * Main hygiene function that runs checks on files
  */
@@ -39,7 +51,16 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	console.log(`Starting hygiene (${scope})...`);
 	let errorCount = 0;
 
+	const checkedFiles = new Set<string>();
 	const productJson = through(function (file: VinylFile) {
+		if (!file.stat || file.stat.isDirectory()) {
+			return;
+		}
+		if (file.relative !== 'product.json' || process.env['BUILD_SOURCEVERSION']) {
+			this.emit('data', file);
+			return;
+		}
+		checkedFiles.add(file.relative);
 		const product = JSON.parse(file.contents!.toString('utf8'));
 
 		if (product.extensionsGallery && product.extensionsGallery.serviceUrl !== 'https://open-vsx.org/vscode/gallery') {
@@ -50,7 +71,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('data', file);
 	});
 
+	const checkUnicode = createGlobFilter(unicodeFilter, false);
 	const unicode = through(function (file: VinylFileWithLines) {
+		if (!checkUnicode(file.relative)) {
+			this.emit('data', file);
+			return;
+		}
+		checkedFiles.add(file.relative);
 		const lines = file.contents!.toString('utf8').split(/\r\n|\r|\n/);
 		file.__lines = lines;
 		const allowInComments = lines.some(line => /allow-any-unicode-comment-file/.test(line));
@@ -143,19 +170,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('end');
 	});
 
-	let input: NodeJS.ReadableStream;
-	if (Array.isArray(some) || typeof some === 'string' || !some) {
-		const options = { base: '.', follow: true, allowEmpty: true };
-		if (some) {
-			input = vfs.src(some, options).pipe(filter(Array.from(all))); // split this up to not unnecessarily filter all a second time
-		} else {
-			input = vfs.src(Array.from(all), options);
-		}
-	} else {
-		input = some;
-	}
-
-	const productJsonFilter = filter('product.json', { restore: true });
+	const input = Array.isArray(some) ? hygieneFiles(some) : some ?? vfs.src([...all], { base: '.', follow: true, allowEmpty: true });
 	const sourceFilter = filter([
 		'**',
 		'!**/*.{snap,snap.actual,patch}',
@@ -163,32 +178,24 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		'!**/*.{pdf,pptx,xlsx,dxf,ecproj,fcproj}',
 		'!**/*.*craft',
 	]);
-	const unicodeFilterStream = filter(Array.from(unicodeFilter), { restore: true });
-	const checkedFiles = new Set<string>();
 	const trackCheckedFile = () => through(function (file: VinylFile) {
 		checkedFiles.add(file.relative);
 		this.emit('data', file);
 	});
 
 	const result = input
-		.pipe(filter((f) => Boolean(f.stat && !f.stat.isDirectory())))
 		.pipe(sourceFilter)
-		.pipe(productJsonFilter)
-		.pipe(process.env['BUILD_SOURCEVERSION'] ? through() : trackCheckedFile().pipe(productJson))
-		.pipe(productJsonFilter.restore)
-		.pipe(unicodeFilterStream)
-		.pipe(trackCheckedFile())
+		.pipe(productJson)
 		.pipe(unicode)
-		.pipe(unicodeFilterStream.restore)
-		.pipe(filter(Array.from(indentationFilter)))
+		.pipe(filter(indentationFilter))
 		.pipe(trackCheckedFile())
 		.pipe(indentation)
-		.pipe(filter(Array.from(copyrightFilter)))
+		.pipe(filter(copyrightFilter))
 		.pipe(trackCheckedFile())
 		.pipe(copyrights);
 
 	const streams: NodeJS.ReadWriteStream[] = [
-		result.pipe(filter(Array.from(tsFormattingFilter))).pipe(trackCheckedFile()).pipe(formatting)
+		result.pipe(filter(tsFormattingFilter)).pipe(trackCheckedFile()).pipe(formatting)
 	];
 
 	if (runOxlint) {
@@ -196,7 +203,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		const lintPaths: string[] = [];
 		streams.push(
 			result
-				.pipe(filter(Array.from(lintFilter)))
+				.pipe(filter(lintFilter))
 				.pipe(trackCheckedFile())
 				.pipe(through(function (file: VinylFile) {
 					lintPaths.push(file.relative.replace(/\\/g, '/'));
@@ -215,7 +222,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	}
 
 	streams.push(
-		result.pipe(filter(Array.from(stylelintFilter))).pipe(trackCheckedFile()).pipe(gulpstylelint(((message: string, isError: boolean) => {
+		result.pipe(filter(stylelintFilter)).pipe(trackCheckedFile()).pipe(gulpstylelint(((message: string, isError: boolean) => {
 			if (isError) {
 				console.error(message);
 				errorCount++;
@@ -329,7 +336,7 @@ if (import.meta.main) {
 						.then(
 							(vinyls) => {
 								return new Promise<void>((c, e) =>
-									hygiene(Readable.from(vinyls).pipe(filter(Array.from(all))), true, true)
+									hygiene(Readable.from(vinyls).pipe(filter(all)), true, true)
 										.on('end', () => c())
 										.on('error', e)
 								);

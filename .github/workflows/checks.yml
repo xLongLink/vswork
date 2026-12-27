@@ -393,7 +393,7 @@ jobs:
           EXTENSION_SUITES: ${{ needs.prepare.outputs.extensionSuites }}
         run: |
           IFS=, read -ra suites <<< "$EXTENSION_SUITES"
-          bun run gulp copy-codicons "${suites[@]/#/compile-extension:}" compile-extension-media
+          bun run build-fast-extensions "${suites[@]}"
           xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests --suite "$EXTENSION_SUITES"
 
   compile-extensions:

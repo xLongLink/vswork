@@ -10,6 +10,7 @@ import path from 'path';
 import { before, suite, test, type TestContext } from 'node:test';
 import { checkApiProposalNames, generateApiProposalNames } from '../apiProposalNames.ts';
 import * as task from '../gulp/task.ts';
+import { runCoreCI } from '../../ci/core.ts';
 
 const expectedRegistry = `/*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -205,90 +206,41 @@ async function inDirectory(directory: string, action: () => Promise<void>): Prom
 	}
 }
 
-function instrumentCoreCI(value: task.Task, events: string[], restore: (() => void)[]): void {
-	assert.ok(value._tasks);
-	const tasks = value._tasks;
-	const originalTasks = tasks.slice();
-	restore.push(() => tasks.splice(0, tasks.length, ...originalTasks));
-	for (let i = 0; i < tasks.length; i++) {
-		const child = tasks[i];
-		if (child._tasks) {
-			instrumentCoreCI(child, events, restore);
-		} else {
-			const name = child.taskName || child.displayName || '<anonymous>';
-			// Keep the real composition and check, but never execute a full build in this test.
-			tasks[i] = async () => {
-				if (child === getTask('check-api-proposal-names')) {
-					await task.series(child)();
-				}
-				events.push(name);
-			};
-		}
-	}
-}
-
 suite('API proposal registry tasks', () => {
 	before(async () => {
 		await import('../../gulpfile.ts');
 	});
 
-	const outBuildStages = [
-		'check-api-proposal-names',
-		'tsgo-typecheck',
-		'esbuild-out-build',
-	];
-	const expectedStages: Record<string, string[]> = {
-		'core-ci': [
-			...outBuildStages,
-			'esbuild-vscode-min',
-			'esbuild-vscode-reh-min',
-			'esbuild-vscode-reh-web-min',
-		],
-		// Pull request CI does not build the minified bundles.
-		'core-ci-pr': outBuildStages,
-	};
-
-	for (const [taskName, stages] of Object.entries(expectedStages)) {
-		test(`${taskName} awaits the check exactly once before all consumers`, async context => {
+	for (const pr of [true, false]) {
+		test(`core-ci${pr ? '-pr' : ''} preserves the registry and bundles only product builds`, async context => {
 			const fixture = createFixture(context);
-			const coreCI = getTask(taskName);
 			const events: string[] = [];
-			const restore: (() => void)[] = [];
 			const before = snapshot(fixture.root);
-			try {
-				instrumentCoreCI(coreCI, events, restore);
-				await inDirectory(fixture.root, () => task.series(coreCI)());
-			} finally {
-				restore.reverse().forEach(fn => fn());
-			}
-			assert.deepStrictEqual({
-				first: events[0],
-				stages: events.filter(name => /api-proposal-names|tsgo-typecheck|esbuild-/.test(name)),
-				files: snapshot(fixture.root),
-			}, {
-				first: 'check-api-proposal-names',
-				stages,
-				files: before,
-			});
+			await inDirectory(fixture.root, () => runCoreCI(pr, {
+				async prepare() { events.push('prepare'); },
+				async typecheck() { events.push('typecheck'); },
+				async transpile() {
+					await Promise.resolve();
+					events.push('transpile');
+				},
+				async bundle(_out, _minify, _nls, target = 'desktop') { events.push(target); },
+			}));
+			assert.deepStrictEqual(events, ['prepare', 'typecheck', 'transpile', ...(pr ? [] : ['desktop', 'server', 'server-web'])]);
+			assert.deepStrictEqual(snapshot(fixture.root), before);
 		});
-	}
 
-	test('a failed check stops the actual core-ci task before any consumer runs', async context => {
-		const fixture = createFixture(context, 'stale registry\n');
-		const coreCI = getTask('core-ci');
-		const events: string[] = [];
-		const restore: (() => void)[] = [];
-		const before = snapshot(fixture.root);
-		try {
-			instrumentCoreCI(coreCI, events, restore);
-			await inDirectory(fixture.root, () => assert.rejects(task.series(coreCI), {
+		test(`a stale registry stops core-ci${pr ? '-pr' : ''} before preparing outputs`, async context => {
+			const fixture = createFixture(context, 'stale registry\n');
+			const before = snapshot(fixture.root);
+			const unexpected = async () => assert.fail('Build started with a stale registry');
+			await inDirectory(fixture.root, () => assert.rejects(runCoreCI(pr, {
+				prepare: unexpected, typecheck: unexpected, transpile: unexpected, bundle: unexpected
+			}), {
 				message: /is out of date.*bun run gulp compile-api-proposal-names/
 			}));
-		} finally {
-			restore.reverse().forEach(fn => fn());
-		}
-		assert.deepStrictEqual({ events, files: snapshot(fixture.root) }, { events: [], files: before });
-	});
+			assert.deepStrictEqual(snapshot(fixture.root), before);
+		});
+	}
 
 	for (const eol of ['\n', '\r\n']) {
 		test(`developer regeneration preserves ${eol === '\n' ? 'LF' : 'CRLF'} and skips unchanged output`, async context => {
