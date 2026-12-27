@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as esbuild from 'esbuild';
+import type * as esbuild from 'esbuild';
 import * as path from 'path';
 import * as fs from 'fs';
 import { SourceMapGenerator } from 'source-map';
@@ -393,14 +393,14 @@ function replaceInOutput(
 // Plugin
 // ============================================================================
 
-export function nlsPlugin(options: NLSPluginOptions): esbuild.Plugin {
+export function nlsPlugin(options: NLSPluginOptions, sourceMaps = true) {
 	const { collector } = options;
 	// Entry points in the same bundle can request a shared module concurrently.
-	const modules = new Map<string, Promise<esbuild.OnLoadResult | undefined>>();
+	const modules = new Map<string, ReturnType<typeof load>>();
 
 	return {
 		name: 'nls',
-		setup(build) {
+		setup(build: esbuild.PluginBuild | Bun.PluginBuilder) {
 			// Transform TypeScript files to replace localize() calls with placeholders
 			build.onLoad({ filter: /\.ts$/ }, args => {
 				let result = modules.get(args.path);
@@ -411,50 +411,28 @@ export function nlsPlugin(options: NLSPluginOptions): esbuild.Plugin {
 				return result;
 			});
 
-			async function load(args: esbuild.OnLoadArgs): Promise<esbuild.OnLoadResult | undefined> {
-				// Skip .d.ts files
-				if (args.path.endsWith('.d.ts')) {
-					return undefined;
-				}
-
-				const source = await fs.promises.readFile(args.path, 'utf-8');
-
-				// Compute module ID (e.g., "vs/editor/editor" from "src/vs/editor/editor.ts")
-				const relativePath = path.relative(options.baseDir, args.path);
-				const moduleId = relativePath
-					.replace(/\\/g, '/')
-					.replace(/\.ts$/, '');
-
-				// Transform localize() calls to placeholders
-				const { code, entries: fileEntries, edits } = transformToPlaceholders(source, moduleId);
-
-				// Collect entries
-				for (const entry of fileEntries) {
-					collector.add(entry);
-				}
-
-				if (fileEntries.length > 0) {
-					if (!build.initialOptions.sourcemap) {
-						return { contents: code, loader: 'ts' };
-					}
-					// Generate a source map that maps from the NLS-transformed source
-					// back to the original. Embed it inline so esbuild composes it
-					// with its own bundle source map, making the final map point to
-					// the original TS source.
-					// This inline source map is resolved relative to esbuild's sourcefile
-					// for args.path. Using the full repo-relative path here makes esbuild
-					// resolve it against the file's own directory, which duplicates the
-					// directory segments in the final bundled source map.
-					const sourceName = path.basename(args.path);
-					const sourcemap = generateNLSSourceMap(source, sourceName, edits);
-					const encodedMap = Buffer.from(sourcemap).toString('base64');
-					const contentsWithMap = code + `\n//# sourceMappingURL=data:application/json;base64,${encodedMap}\n`;
-					return { contents: contentsWithMap, loader: 'ts' };
-				}
-
-				// No NLS calls, return undefined to let esbuild handle normally
-				return undefined;
-			}
 		}
 	};
+
+	async function load(args: { path: string }): Promise<{ contents: string; loader: 'ts' } | undefined> {
+		if (args.path.endsWith('.d.ts')) {
+			return undefined;
+		}
+		const source = await fs.promises.readFile(args.path, 'utf-8');
+		const moduleId = path.relative(options.baseDir, args.path).replaceAll('\\', '/').replace(/\.ts$/, '');
+		const { code, entries, edits } = transformToPlaceholders(source, moduleId);
+		if (!entries.length) {
+			return undefined;
+		}
+		for (const entry of entries) {
+			collector.add(entry);
+		}
+		if (!sourceMaps) {
+			return { contents: code, loader: 'ts' };
+		}
+		// Both bundlers resolve inline sources relative to the transformed file.
+		const map = generateNLSSourceMap(source, path.basename(args.path), edits);
+		const contents = code + `\n//# sourceMappingURL=data:application/json;base64,${Buffer.from(map).toString('base64')}\n`;
+		return { contents, loader: 'ts' };
+	}
 }

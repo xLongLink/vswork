@@ -15,7 +15,8 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
-import { compileEarlyBootstraps, compileStandaloneFiles } from '../standalone.ts';
+import { compileEarlyBootstraps, compileLocalizedBootstraps, compileStandaloneFiles } from '../standalone.ts';
+import { createNLSCollector, nlsPlugin } from '../nls-plugin.ts';
 import { transpileFiles } from '../../client/transpile.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -50,6 +51,25 @@ test('early bootstraps load external entry points after initializing the cache a
 	const run = (file: string) => Bun.$`${process.execPath} ${file}`.cwd(out).env(env).text();
 	assert.strictEqual((await run('main.js')).trim(), 'main');
 	assert.strictEqual((await run('bootstrap-fork.js')).trim(), 'Fixture 1.2.3');
+});
+
+test('localized bootstraps map placeholders back to the original TypeScript', async t => {
+	const root = await temporaryDirectory(t);
+	const out = path.join(root, 'out');
+	const entry = path.join(root, 'cli.ts');
+	const source = `import { localize } from './nls.js';\nconsole.log(localize('key', 'Message'));`;
+	await Bun.write(entry, source);
+	await Bun.write(path.join(root, 'nls.ts'), 'export function localize(key: string, message: string) { return key + message; }');
+	const plugin = nlsPlugin({ baseDir: root, collector: createNLSCollector() });
+	const files = await compileLocalizedBootstraps([entry], out, true, true, [plugin]);
+	const js = files.find(file => file.path.endsWith('.js'))!.text;
+	const map = new SourceMapConsumer(JSON.parse(files.find(file => file.path.endsWith('.map'))!.text));
+	const before = js.slice(0, js.indexOf('%%NLS:cli#key%%')).split('\n');
+	assert.ok(js.includes('%%NLS:cli#key%%'));
+	const position = map.originalPositionFor({ line: before.length, column: before.at(-1)!.length });
+	assert.strictEqual(path.resolve(out, position.source!), entry);
+	assert.strictEqual(position.line, 2);
+	assert.strictEqual(map.sourceContentFor(position.source!), source);
 });
 
 suite('standalone preloads', () => {

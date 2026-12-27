@@ -17,7 +17,7 @@ import packageJson from '../../package.json' with { type: 'json' };
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
 import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
-import { compileEarlyBootstraps, compileStandaloneFiles } from './standalone.ts';
+import { compileEarlyBootstraps, compileLocalizedBootstraps, compileStandaloneFiles } from './standalone.ts';
 import { copyMobileLibraries, mobileDirectory, mobilePlugin, mobileQuality, packageMobileExtensions, prepareMobile, writeMobileManifest } from './mobile.ts';
 import { parseArgs } from 'node:util';
 import { bundleDirectory, getBootstrapEntryPointsForTarget, getEntryPointsForTarget, getCssBundleEntryPointsForTarget, isBundleTarget, isExtensionHostBundle, type BuildTarget } from './targets.ts';
@@ -70,7 +70,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 
 	const nlsCollector = createNLSCollector();
 	const sourceMaps = !process.env['VSCODE_NO_SOURCEMAP'];
-	const localization = nlsPlugin({ baseDir: path.join(REPO_ROOT, SRC_DIR), collector: nlsCollector });
+	const localization = nlsPlugin({ baseDir: path.join(REPO_ROOT, SRC_DIR), collector: nlsCollector }, sourceMaps);
 
 	// Get entry points based on target
 	const allEntryPoints = getEntryPointsForTarget(target);
@@ -78,7 +78,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	const bundleCssEntryPoints = getCssBundleEntryPointsForTarget(target);
 
 	// Collect all build results (with write: false)
-	const buildResults: esbuild.BuildResult[] = [];
+	const buildResults: { outputFiles?: Pick<esbuild.OutputFile, 'path' | 'contents' | 'text'>[]; metafile?: esbuild.Metafile }[] = [];
 
 	// Create the file content mapper plugin (injects product config, builtin extensions)
 	const contentMapperPlugin = fileContentMapperPlugin(target, version, commit, buildDate);
@@ -119,18 +119,10 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 		await compileEarlyBootstraps(early.map(entry => path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`)), outDirPath, doMinify, sourceMaps, sourceMapBaseUrl);
 	}
 
-	for (const entry of localized ?? []) {
-		const entryPath = path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`);
-		const outPath = path.join(REPO_ROOT, outDir, `${entry}.js`);
-
-		const result = await esbuild.build({
-			...getBundleOptions(doMinify, 'node', sourceMaps),
-			entryPoints: [entryPath],
-			outfile: outPath,
-			plugins: [localization, inlineMinimistPlugin(), contentMapperPlugin],
-		});
-
-		buildResults.push(result);
+	if (localized) {
+		const entries = localized.map(entry => path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`));
+		const outputFiles = await compileLocalizedBootstraps(entries, outDirPath, doMinify, sourceMaps, [localization, inlineMinimistPlugin(), contentMapperPlugin]);
+		buildResults.push({ outputFiles });
 	}
 
 	report('entry points');
