@@ -5,16 +5,12 @@
 
 // Hosts the Mermaid code block editor the way the Markdown editor does: a web editor protocol host, theme
 // CSS injected into the page's head, and a frame sized to the reported height.
-// Run with `node --test scripts/markdownEditor.browser.test.mts` from this extension's directory.
 
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { it } from 'node:test';
-import esbuild from 'esbuild';
 import { chromium } from 'playwright';
 import { renderMermaidEditorHtml } from '../src/markdownEditor/editorHtml.ts';
-
-const extensionDir = path.join(import.meta.dirname, '..');
+import { bundleScript } from './bundleScript.mts';
 
 const themes = {
 	light: '--vscode-editor-background: #ffffff; --vscode-editorWidget-background: #f8f8f8; --vscode-editor-foreground: #3b3b3b; --vscode-chart-line: #ff0000; --vscode-errorForeground: #f85149; color-scheme: light;',
@@ -22,17 +18,9 @@ const themes = {
 };
 
 it('renders diagrams at their natural size in the VS Code theme, and follows edits, theme changes, and errors', async () => {
-	const build = (contents: string) => esbuild.build({
-		stdin: { contents, resolveDir: extensionDir, loader: 'ts' },
-		bundle: true,
-		write: false,
-		format: 'esm',
-		platform: 'browser',
-		loader: { '.ttf': 'dataurl', '.css': 'text' },
-	});
 	const [guest, host] = await Promise.all([
-		build(`import './preview-src/markdownEditor/index';`),
-		build(`
+		bundleScript(`import './preview-src/markdownEditor/index';`),
+		bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';
 			const frame = document.querySelector('iframe');
@@ -47,7 +35,12 @@ it('renders diagrams at their natural size in the VS Code theme, and follows edi
 	]);
 	const editorHtml = renderMermaidEditorHtml('').replace('<head>', `<head><style data-theme>html:root { ${themes.light} }</style>`);
 
-	const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined, headless: true });
+	// Subpixel text antialiasing adds red fringes to the title sampled by countRedPixels.
+	const browser = await chromium.launch({
+		channel: process.platform === 'win32' ? 'msedge' : undefined,
+		headless: true,
+		args: ['--disable-lcd-text'],
+	});
 	try {
 		const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
 		const errors: string[] = [];
@@ -55,8 +48,8 @@ it('renders diagrams at their natural size in the VS Code theme, and follows edi
 		await page.route('https://mermaid.test/**', route => {
 			const url = route.request().url();
 			const body = url.endsWith('/editor/index.html') ? editorHtml
-				: url.endsWith('/editor/markdown-editor.js') ? guest.outputFiles[0].text
-					: url.endsWith('/host.js') ? host.outputFiles[0].text
+				: url.endsWith('/editor/markdown-editor.js') ? guest
+					: url.endsWith('/host.js') ? host
 						: `<html><body style="margin: 0"><iframe src="/editor/index.html" style="width: 800px; height: 150px; border: none; display: block"></iframe><script type="module" src="/host.js"></script></body></html>`;
 			return route.fulfill({ contentType: url.endsWith('.js') ? 'text/javascript' : 'text/html', body });
 		});
@@ -236,13 +229,7 @@ it('renders diagrams at their natural size in the VS Code theme, and follows edi
 it('keeps subgraph titles clear of SVG text edge labels', async () => {
 	// No Mermaid layout reliably puts an edge label in a title's band, so place titles on a minimal diagram
 	// shaped like Mermaid's output with `htmlLabels: false`: an edge label behind the centered title.
-	const placement = await esbuild.build({
-		stdin: { contents: `import { placeSubgraphTitles } from './preview-src/shared/subgraphTitles'; window.placeSubgraphTitles = placeSubgraphTitles;`, resolveDir: extensionDir, loader: 'ts' },
-		bundle: true,
-		write: false,
-		format: 'iife',
-		platform: 'browser',
-	});
+	const placement = await bundleScript(`import { placeSubgraphTitles } from './preview-src/shared/subgraphTitles'; window.placeSubgraphTitles = placeSubgraphTitles;`, 'iife');
 	const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined, headless: true });
 	try {
 		const page = await browser.newPage();
@@ -251,7 +238,7 @@ it('keeps subgraph titles clear of SVG text edge labels', async () => {
 			<g class="edgePaths"></g>
 			<g class="edgeLabel" transform="translate(108, 26)"><g class="label"><rect class="background" x="-20" y="-10" width="40" height="20"></rect><text>Label</text></g></g>
 		</svg>`);
-		await page.addScriptTag({ content: placement.outputFiles[0].text });
+		await page.addScriptTag({ content: placement });
 		const result = await page.evaluate(() => {
 			const svg = document.querySelector('svg')!;
 			const changed = window.placeSubgraphTitles(svg);
@@ -264,18 +251,10 @@ it('keeps subgraph titles clear of SVG text edge labels', async () => {
 });
 
 it('re-reports natural height when the frame is reused with unchanged height', async () => {
-	const build = (contents: string) => esbuild.build({
-		stdin: { contents, resolveDir: extensionDir, loader: 'ts' },
-		bundle: true,
-		write: false,
-		format: 'esm',
-		platform: 'browser',
-		loader: { '.ttf': 'dataurl', '.css': 'text' },
-	});
 	const initialText = 'flowchart TD\n A[Top] --> B[Middle]\n B --> C[Bottom]';
 	const [guest, host] = await Promise.all([
-		build(`import './preview-src/markdownEditor/index';`),
-		build(`
+		bundleScript(`import './preview-src/markdownEditor/index';`),
+		bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';
 			const frame = document.querySelector('iframe');
@@ -302,8 +281,8 @@ it('re-reports natural height when the frame is reused with unchanged height', a
 		await page.route('https://mermaid-reuse.test/**', route => {
 			const url = route.request().url();
 			const body = url.endsWith('/editor/index.html') ? editorHtml
-				: url.endsWith('/editor/markdown-editor.js') ? guest.outputFiles[0].text
-					: url.endsWith('/host.js') ? host.outputFiles[0].text
+				: url.endsWith('/editor/markdown-editor.js') ? guest
+					: url.endsWith('/host.js') ? host
 						: `<html><body style="margin: 0"><iframe src="/editor/index.html" style="width: 800px; height: 150px; border: none; display: block"></iframe><script type="module" src="/host.js"></script></body></html>`;
 			return route.fulfill({ contentType: url.endsWith('.js') ? 'text/javascript' : 'text/html', body });
 		});

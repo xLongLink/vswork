@@ -4,24 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { it } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import esbuild from 'esbuild';
 import { chromium } from 'playwright';
-
-const extensionDir = fileURLToPath(new URL('..', import.meta.url));
-
-async function bundle(entry: string): Promise<string> {
-	const result = await esbuild.build({
-		entryPoints: [path.join(extensionDir, 'preview-src', entry)],
-		bundle: true,
-		format: 'iife',
-		write: false,
-		logLevel: 'silent',
-	});
-	return result.outputFiles[0].text;
-}
+import { bundlePreviewScript } from './bundlePreviewScript.mts';
 
 function escapeAttribute(value: string): string {
 	return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
@@ -50,10 +35,10 @@ async function previewHtml(initialContent: string): Promise<string> {
 			<script nonce="${nonce}">
 				window.acquireVsCodeApi = () => ({ getState: () => undefined, setState: () => { }, postMessage: () => { } });
 			</script>
-			<script nonce="${nonce}">${escapeScript(await bundle('pre.ts'))}</script>
+			<script nonce="${nonce}">${escapeScript(await bundlePreviewScript('pre.ts'))}</script>
 		</head>
 		<body>
-			<script async nonce="${nonce}">${escapeScript(await bundle('index.ts'))}</script>
+			<script async nonce="${nonce}">${escapeScript(await bundlePreviewScript('index.ts'))}</script>
 		</body>
 		</html>`;
 }

@@ -5,29 +5,17 @@
 
 // Verifies interactive flowchart editing, read-only isolation, live read-only toggling,
 // and that double-clicking a node does not trigger native DOM selection over the diagram.
-// Run with `node --test scripts/interactiveFlowchart.browser.test.mts` from this extension's directory.
 
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { it } from 'node:test';
-import esbuild from 'esbuild';
 import { chromium } from 'playwright';
 import { renderMermaidEditorHtml } from '../src/markdownEditor/editorHtml.ts';
-
-const extensionDir = path.join(import.meta.dirname, '..');
+import { bundleScript } from './bundleScript.mts';
 
 it('keeps read-only mode untouched, toggles interactivity live, and edits labels without stray native selection', async () => {
-	const build = (contents: string) => esbuild.build({
-		stdin: { contents, resolveDir: extensionDir, loader: 'ts' },
-		bundle: true,
-		write: false,
-		format: 'esm',
-		platform: 'browser',
-		loader: { '.ttf': 'dataurl', '.css': 'text' },
-	});
 	const [guest, host] = await Promise.all([
-		build(`import './preview-src/markdownEditor/index';`),
-		build(`
+		bundleScript(`import './preview-src/markdownEditor/index';`),
+		bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';
 			const frame = document.querySelector('iframe');
@@ -57,8 +45,8 @@ it('keeps read-only mode untouched, toggles interactivity live, and edits labels
 		await page.route('https://mermaid-interactive.test/**', route => {
 			const url = route.request().url();
 			const body = url.endsWith('/editor/index.html') ? editorHtml
-				: url.endsWith('/editor/markdown-editor.js') ? guest.outputFiles[0].text
-					: url.endsWith('/host.js') ? host.outputFiles[0].text
+				: url.endsWith('/editor/markdown-editor.js') ? guest
+					: url.endsWith('/host.js') ? host
 						: `<html><body style="margin: 0"><iframe src="/editor/index.html" style="width: 800px; height: 220px; border: none; display: block"></iframe><script type="module" src="/host.js"></script></body></html>`;
 			return route.fulfill({ contentType: url.endsWith('.js') ? 'text/javascript' : 'text/html', body });
 		});
