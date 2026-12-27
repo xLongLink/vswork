@@ -21,7 +21,7 @@ const MARKDOWN_EDITOR_ACTIVE = `activeCustomEditorId == 'vscode.markdown.editor'
 const MARKDOWN_EDITOR_KEYBINDING = `${MARKDOWN_EDITOR_ACTIVE} && markdownEditorFocus`;
 const PACKAGE_JSON_UPDATE_DEBOUNCE_MS = 2_000;
 
-interface GeneratedItem {
+interface GeneratedItem extends Record<string, unknown> {
 	readonly $generated: true;
 }
 
@@ -161,9 +161,9 @@ export function updatePackageNlsJson(
 		: { kind: 'updated', value: updatedPackageNlsJson };
 }
 
-function replaceGeneratedItems<T extends Record<string, unknown>>(
+function replaceGeneratedItems(
 	currentItems: readonly Record<string, unknown>[],
-	generatedItems: readonly T[],
+	generatedItems: readonly GeneratedItem[],
 	identity: (item: Record<string, unknown>) => string,
 	kind: string,
 ): readonly Record<string, unknown>[] {
@@ -253,7 +253,7 @@ const updateManifestFilesDebounced = debounceAsync(
 );
 
 export function updateMarkdownEditorManifestFiles(mode: 'write' | 'check'): Promise<'unchanged' | 'updated'> {
-	return mode === 'write'
+	return mode === 'write' && process.argv.includes('--watch')
 		? updateManifestFilesDebounced()
 		: updateManifestFilesNow(mode);
 }

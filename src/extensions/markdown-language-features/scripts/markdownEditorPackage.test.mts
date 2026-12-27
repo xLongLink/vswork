@@ -12,7 +12,6 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import esbuild from 'esbuild';
 import { markdownEditorOverridePlugin, resolveMarkdownEditorPackage } from './markdownEditorPackage.mts';
 
 test('Markdown editor package selection without dependency links', async t => {
@@ -63,21 +62,19 @@ test('Markdown editor package selection without dependency links', async t => {
 				});
 				assert.equal((await lstat(directory)).isSymbolicLink(), false);
 				assert.equal(fileURLToPath(selected.commandsUrl), join(selected.directory!, 'lib', 'actions.js'));
-				const build = await esbuild.build({
-					stdin: { contents: `export { source } from '@vscode/markdown-editor'; import '@vscode/markdown-editor/theme.css';`, resolveDir: root },
-					outfile: join(root, 'bundle.js'), bundle: true, write: false, format: 'esm',
+				const entry = join(root, 'entry.js');
+				const bundle = (contents: string) => Bun.build({
+					entrypoints: [entry], files: { [entry]: contents }, target: 'browser',
 					plugins: [markdownEditorOverridePlugin(selected.directory!)],
 				});
-				const js = build.outputFiles.find(file => file.path.endsWith('.js'))!.text;
-				const css = build.outputFiles.find(file => file.path.endsWith('.css'))!.text;
+				const build = await bundle(`export { source } from '@vscode/markdown-editor'; import '@vscode/markdown-editor/theme.css';`);
+				const js = await build.outputs.find(file => file.path.endsWith('.js'))!.text();
+				const css = await build.outputs.find(file => file.path.endsWith('.css'))!.text();
 				assert.equal((await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)).source, name);
 				assert.match(css, new RegExp(`--selected-package: ${name}`));
 				assert.match(css, new RegExp(`--base-package: ${name}`));
-				await assert.rejects(esbuild.build({
-					stdin: { contents: `import '@vscode/markdown-editor/not-exported';`, resolveDir: root },
-					bundle: true, write: false, logLevel: 'silent',
-					plugins: [markdownEditorOverridePlugin(selected.directory!)],
-				}), /Could not resolve/);
+				await assert.rejects(bundle(`import '@vscode/markdown-editor/not-exported';`),
+					error => error instanceof AggregateError && error.errors.some(item => item.message.includes('Could not resolve @vscode/markdown-editor/not-exported')));
 
 				await promisify(execFile)(process.execPath, [join(generatorScripts, 'updateMarkdownEditorPackageJson.mts'), '--write'], { timeout: 30_000 });
 				const manifest = JSON.parse(await readFile(join(generatorDirectory, 'package.json'), 'utf8'));
